@@ -26,3 +26,19 @@ Node.js 20 이상에서 `npm run dev` 실행 후 http://127.0.0.1:4173 을 엽�
 최종 이미지 프롬프트: A photorealistic editorial documentary photograph for a premium Korean cultural arts website hero. Wide 16:9, elderly Korean artisan's hands carving an unfinished wooden Buddhist sculpture at a weathered workbench. Hands and wood occupy the right 65%; dark left 35% for headline. Warm late-afternoon natural light, wood shavings, patina, film grain, intimate contemporary arts magazine aesthetic. No visible face, text, logos, borders or interface. Illustrative brand photography, not a specific real person.
 
 실서비스 전환 시 확정된 운영기관·예술가·프로그램 정보, 신청 접수 서버, 잔여석 관리와 알림 연결이 필요합니다.
+
+## JSON-LD 구조화 데이터
+
+`dist/index.html`의 `<head>`에 `WebSite`와 `CollectionPage`를 하나의 `@graph`로 선언합니다. 한국어 사이트명, 실제 배포 URL, 언어, 웹사이트와 페이지의 관계를 설명하며, 두 설명 모두 컨셉·시연용이라는 사실을 명시합니다. JavaScript 실행 전에도 응답 HTML에 포함됩니다.
+
+현재 메뉴는 해시 기반으로 전환하는 한 HTML 문서입니다. 해시별 화면을 별도로 색인되는 페이지라고 선언하지 않으며, 문서 전체를 설명하는 안정적인 그래프를 공유합니다. `Organization`, `LocalBusiness`, 검증되지 않은 `VideoObject` 상세정보, 화면에 없는 `BreadcrumbList`나 검색 URL도 추가하지 않습니다.
+
+시연 프로그램에는 `Event` 및 하위 타입을 부여하지 않습니다. 프로그램 이름·날짜·가격·장소·주최자·출연자·잔여석·예약 액션·`Offer`를 JSON-LD에 내보내지 않습니다. 실제 행사 데이터가 없는 상태에서 `EventCancelled` 또는 `EventPostponed`로 표시하는 우회 방식도 사용하지 않습니다.
+
+`npm run check:schema`는 JSON 파싱, 타입 허용 목록, HTTPS URL과 `@id` 참조, 필수 설명, 시연 프로그램 데이터 제외, 중복 마이크로데이터 및 런타임 JSON-LD 주입 부재를 검사합니다. `npm run check`는 앱 문법 검사도 실행합니다. 타입 허용 목록 확대는 실제 콘텐츠와 공식 지침을 확인한 뒤 별도로 검토해야 합니다.
+
+외부 검증 시 [Schema.org Validator](https://validator.schema.org/)의 코드 스니펫 탭에 HTML을 붙여 넣을 수 있습니다. 사이트는 비공개 로그인 상태이므로 공개 URL 기반 Googlebot/Rich Results 검증은 사이트 본문에 접근하지 못할 수 있습니다. 이 기본 메타데이터만으로 Google 행사·영상 리치 결과가 활성화되는 것은 아닙니다.
+
+참고: [Google 구조화 데이터 일반 지침](https://developers.google.com/search/docs/appearance/structured-data/sd-policies), [Google Event 지침](https://developers.google.com/search/docs/appearance/structured-data/event), [Schema.org CollectionPage](https://schema.org/CollectionPage).
+
+2026-11-09 검증: 로컬 회귀 검사 통과, Schema.org Validator 코드 모드 오류 0개·경고 0개. 구체적인 범위와 한계는 [검증 기록](docs/structured-data-validation.md)에 정리했습니다. 이 환경에서는 npm 명령 없이 `node scripts/validate-structured-data.mjs`로도 재검증할 수 있습니다.
