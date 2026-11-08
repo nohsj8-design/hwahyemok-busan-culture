@@ -1,0 +1,22 @@
+/* Functional layout only; controls use browser-default appearance. */
+.chat-trigger {font:inherit;font-size:12px;white-space:nowrap;padding:6px 0}
+#navigation-chat {width:min(36rem,94vw);max-height:90dvh;padding:1rem;border:1px solid GrayText;background:Canvas;color:CanvasText;box-shadow:none;overflow:auto;word-break:normal}
+#navigation-chat::backdrop {background:rgb(0 0 0 / .25);backdrop-filter:none}
+#navigation-chat h2 {font-size:1.25rem;margin:0}
+#navigation-chat p {line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+#navigation-chat button,#navigation-chat input {all:revert;box-sizing:border-box;font:inherit;max-width:100%}
+#navigation-chat button {cursor:pointer;min-height:32px}
+#navigation-chat button:focus-visible,#navigation-chat input:focus-visible {outline:2px solid Highlight;outline-offset:2px}
+#navigation-chat .chat-heading {display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.75rem}
+#chat-context,#chat-notice {font-size:.8rem;margin:.5rem 0}
+#chat-messages {height:min(42dvh,22rem);overflow:auto;list-style:none;padding:.5rem;margin:1rem 0;border:1px solid GrayText}
+#chat-messages li {margin:0 0 1rem}
+#chat-messages strong {font-size:.8rem}
+#chat-messages p {margin:.3rem 0;font-size:.9rem}
+#navigation-chat .chat-actions,#navigation-chat .chat-prompts {display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}
+#navigation-chat .chat-actions button,#navigation-chat .chat-prompts button {font-size:.8rem;text-align:left}
+#chat-form {display:flex;gap:.5rem;align-items:end;margin-top:1rem}
+#chat-form label {flex:1;min-width:0;font-size:.85rem}
+#chat-input {display:block;width:100%;margin-top:.3rem;padding:.4rem}
+#navigation-chat #chat-reset {margin-top:.75rem;font-size:.8rem}
+@media(max-width:540px){.chat-trigger{font-size:11px}#chat-form{flex-wrap:wrap}#chat-form label{flex-basis:75%}}

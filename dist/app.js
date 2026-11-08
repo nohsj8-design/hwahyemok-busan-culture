@@ -72,3 +72,29 @@ window.addEventListener('hashchange',renderRoute);
 $('.skip').addEventListener('click',e=>{e.preventDefault();$('#main').focus();$('#main').scrollIntoView();});
 document.addEventListener('click',e=>{if(e.target.closest('a[href="#home"]')&&currentRoute==='home'){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});}});
 renderRoute();
+// A small, explicit bridge keeps the navigation helper on real site destinations.
+window.hwahyemokNavigation = {
+  getCatalog: () => ({films,programs}),
+  getContext: () => ({route:currentRoute,savedCount:saved.length,bookingCount:bookings.length,compareCount:compare.length}),
+  activate(action) {
+    if (action.kind === 'route') {
+      if (!['home','films','artists','experiences','about'].includes(action.route)) return;
+      filmFilter = ['전체','손끝의 기록','부산의 소리'].includes(action.filmFilter) ? action.filmFilter : '전체';
+      programFilter = ['전체','전통 공예','인디 음악'].includes(action.programFilter) ? action.programFilter : '전체';
+      sortOrder = ['recommended','price','duration'].includes(action.sort) ? action.sort : 'recommended';
+      // Render synchronously to make navigation deterministic, including the same route.
+      history.pushState(null,'','#'+action.route);
+      renderRoute();
+      $('#main').focus({preventScroll:true});
+    } else if (action.kind === 'film' && films.some(f=>f.id===action.id)) filmModal(action.id);
+    else if (action.kind === 'program' && programs.some(p=>p.id===action.id)) programModal(action.id);
+    else if (action.kind === 'collection' && ['saved','bookings'].includes(action.tab)) openCollection(action.tab);
+    else if (action.kind === 'compare' && Array.isArray(action.ids)) {
+      const ids=[...new Set(action.ids)].filter(id=>programs.some(p=>p.id===id)).slice(0,3);
+      if (ids.length<2) return;
+      compare=ids;updateCompareBar();compareModal();
+    } else if (action.kind === 'search') {
+      searchModal();$('#site-search').value=String(action.query || '').slice(0,300);renderSearch($('#site-search').value);
+    } else if (action.kind === 'info' && ['notice','privacy','credits'].includes(action.page)) textModal(action.page);
+  }
+};

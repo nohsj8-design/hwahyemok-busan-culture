@@ -3,5 +3,5 @@
   "version": "1.0.0",
   "private": true,
   "description": "화혜목 — 부산 예술 영상 큐레이션과 체험 탐색 플랫폼",
-  "scripts": {"dev": "node server.mjs", "check": "node --check dist/app.js && node scripts/validate-structured-data.mjs", "check:schema": "node scripts/validate-structured-data.mjs"}
+  "scripts": {"dev": "node server.mjs", "check": "node --check dist/app.js && node --check dist/chatbot.js && node scripts/validate-structured-data.mjs && node --test scripts/navigation-guide.test.mjs", "check:schema": "node scripts/validate-structured-data.mjs", "test:guide": "node --test scripts/navigation-guide.test.mjs"}
 }

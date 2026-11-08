@@ -41,7 +41,9 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/chatbot.css" />
   <script src="/app.js" defer></script>
+  <script src="/chatbot.js" type="module"></script>
 </head>
 <body>
   <a class="skip" href="#main">본문으로 바로가기</a>
@@ -50,7 +52,7 @@
     <nav class="desktop-nav" aria-label="주 메뉴">
       <a href="#films" data-nav="films">영상으로 발견</a><a href="#artists" data-nav="artists">예술가의 세계</a><a href="#experiences" data-nav="experiences">직접 경험하기<span class="nav-dot"></span></a><a href="#about" data-nav="about">화혜목 이야기</a>
     </nav>
-    <div class="header-actions"><button class="icon-button" data-action="search" aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button class="archive-button" data-action="collection" aria-label="나의 모음집"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>나의 모음집</span><span class="save-count" hidden>0</span></button><button class="icon-button menu-toggle" data-action="menu" aria-label="메뉴 열기"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 17h18"/></svg></button></div>
+    <div class="header-actions"><button class="chat-trigger" type="button" data-chat-open aria-controls="navigation-chat" aria-expanded="false" aria-haspopup="dialog" disabled>탐색 도우미</button><button class="icon-button" data-action="search" aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button class="archive-button" data-action="collection" aria-label="나의 모음집"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>나의 모음집</span><span class="save-count" hidden>0</span></button><button class="icon-button menu-toggle" data-action="menu" aria-label="메뉴 열기"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 17h18"/></svg></button></div>
   </header>
   <main id="main" tabindex="-1"></main>
   <footer class="footer">
@@ -62,5 +64,20 @@
   <div id="compare-bar" class="compare-bar" hidden></div>
   <dialog id="modal" aria-labelledby="modal-title"><div id="modal-content"></div><button class="modal-close icon-button" aria-label="닫기" data-action="close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="navigation-chat" aria-labelledby="chat-title" aria-describedby="chat-notice">
+    <div class="chat-heading"><h2 id="chat-title">사이트 탐색 도우미</h2><button id="chat-close" type="button" aria-label="탐색 도우미 닫기">닫기</button></div>
+    <p id="chat-context"></p>
+    <p id="chat-notice">등록된 사이트 콘텐츠를 안내하는 기본 도우미입니다. 대화는 외부로 전송·저장되지 않으며, 새로고침하면 지워집니다.</p>
+    <ol id="chat-messages" role="log" aria-label="탐색 안내 대화" aria-live="polite" aria-relevant="additions" tabindex="0"></ol>
+    <div class="chat-prompts" aria-label="자주 묻는 탐색 질문">
+      <button type="button" data-chat-prompt="현재 메뉴 안내">현재 메뉴 안내</button>
+      <button type="button" data-chat-prompt="목조각 영상">목조각 영상</button>
+      <button type="button" data-chat-prompt="2만원 이하 체험">2만원 이하 체험</button>
+      <button type="button" data-chat-prompt="체험 비교">체험 비교</button>
+      <button type="button" data-chat-prompt="신청 방법">시연 신청 방법</button>
+    </div>
+    <form id="chat-form"><label for="chat-input">궁금한 메뉴나 콘텐츠<input id="chat-input" type="text" maxlength="300" autocomplete="off" placeholder="예: 90분 이내 체험" required></label><button type="submit">보내기</button></form>
+    <button id="chat-reset" type="button">대화 초기화</button>
+  </dialog>
 </body>
 </html>

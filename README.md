@@ -42,3 +42,16 @@ Node.js 20 이상에서 `npm run dev` 실행 후 http://127.0.0.1:4173 을 엽�
 참고: [Google 구조화 데이터 일반 지침](https://developers.google.com/search/docs/appearance/structured-data/sd-policies), [Google Event 지침](https://developers.google.com/search/docs/appearance/structured-data/event), [Schema.org CollectionPage](https://schema.org/CollectionPage).
 
 2026-11-09 검증: 로컬 회귀 검사 통과, Schema.org Validator 코드 모드 오류 0개·경고 0개. 구체적인 범위와 한계는 [검증 기록](docs/structured-data-validation.md)에 정리했습니다. 이 환경에서는 npm 명령 없이 `node scripts/validate-structured-data.mjs`로도 재검증할 수 있습니다.
+
+## 사이트 탐색 도우미
+
+헤더의 ‘탐색 도우미’에서 메뉴 이동, 공개 영상·예술가 검색, 기획 체험의 예산·시간·지역 조건 탐색, 체험 비교, 저장 영상과 시연 신청 내역 안내를 사용할 수 있습니다. 버튼을 누르면 기존 사이트의 목록·영상 재생·체험 상세·비교·모음집 화면을 실제로 엽니다. ‘목조각 영상 → 이 영상 관련 체험’ 같은 후속 질문도 지원합니다. 신청·취소는 도우미가 대행하지 않고 해당 화면으로 안내합니다.
+
+현재는 별도 시각 디자인을 적용하지 않은 기본 입력창·대화 기록·버튼입니다. 사이트에 등록된 콘텐츠와 한국어 키워드를 이용하는 규칙 기반 도우미이며, 범용 생성형 AI나 외부 API는 연결하지 않습니다. 임의 질문에 대해 사실을 만들어내지 않고 메뉴 선택 또는 사이트 검색으로 안내합니다. 대화는 페이지 메모리에만 유지하며 서버·브라우저 저장소에 기록하지 않고, 새로고침이나 ‘대화 초기화’로 지워집니다. 개인 연락처나 결제를 받지 않습니다.
+
+- `dist/navigation-guide.mjs`: 실제 카탈로그를 입력받는 안내·조건 검색 로직
+- `dist/chatbot.js`: 기본 대화창, 안전한 텍스트 출력과 사이트 동작 연결
+- `dist/chatbot.css`: 대화창 스크롤·모바일 배치에 필요한 최소 레이아웃
+- `node --test scripts/navigation-guide.test.mjs`: 실제 카탈로그를 사용하는 기능 검사
+
+JSON-LD 구조와 시연 프로그램 제외 정책은 유지합니다.
