@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f3f1e9" />
+  <meta name="description" content="오래된 손끝, 새로운 감각. 부산 무형유산 장인과 인디 아티스트를 영상으로 만나고, 나만의 예술 여행을 발견하는 곳. 화혜목." />
+  <meta property="og:title" content="화혜목 — 오래된 손끝, 새로운 감각" />
+  <meta property="og:description" content="화면에서 시작해, 부산에서 만나는 예술." />
+  <meta property="og:image" content="https://hwahyemok-busan-culture.skp-k-2881.chatgpt.site/assets/woodcraft-hero.png" />
+  <title>화혜목 — 오래된 손끝, 새로운 감각</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="/style.css" />
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 바로가기</a>
+  <header class="header">
+    <a href="#home" class="brand" aria-label="화혜목 홈"><span class="brand-symbol" aria-hidden="true">✳</span><span>화혜목</span><small>HWA HYE MOK</small></a>
+    <nav class="desktop-nav" aria-label="주 메뉴">
+      <a href="#films" data-nav="films">영상으로 발견</a><a href="#artists" data-nav="artists">예술가의 세계</a><a href="#experiences" data-nav="experiences">직접 경험하기<span class="nav-dot"></span></a><a href="#about" data-nav="about">화혜목 이야기</a>
+    </nav>
+    <div class="header-actions"><button class="icon-button" data-action="search" aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button class="archive-button" data-action="collection" aria-label="나의 모음집"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>나의 모음집</span><span class="save-count" hidden>0</span></button><button class="icon-button menu-toggle" data-action="menu" aria-label="메뉴 열기"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 17h18"/></svg></button></div>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <footer class="footer">
+    <div class="footer-top"><p>서로 다른 시간이 만나,<br>우리의 취향이 되는 곳.</p><a href="#about">화혜목의 이야기 <span>↗</span></a></div>
+    <div class="footer-wordmark" aria-hidden="true">화혜목<span>✳</span></div>
+    <div class="footer-bottom"><span>© 2026 HWA HYE MOK. MADE OF BUSAN.</span><div><button data-action="notice">이용 안내</button><button data-action="privacy">개인정보 안내</button><button data-action="credits">콘텐츠 출처</button><a href="#home">맨 위로 ↑</a></div></div>
+    <p class="demo-footer">화혜목 컨셉 사이트 · 체험 일정·가격·제휴 유형은 기획 예시이며, 신청은 이 브라우저에만 저장되는 시연입니다.</p>
+  </footer>
+  <div id="compare-bar" class="compare-bar" hidden></div>
+  <dialog id="modal" aria-labelledby="modal-title"><div id="modal-content"></div><button class="modal-close icon-button" aria-label="닫기" data-action="close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
