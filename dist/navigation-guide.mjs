@@ -25,6 +25,7 @@ export function createNavigationGuide({films, programs}) {
   function reply(input, context = {}, previous = {}) {
     const raw = String(input).trim().slice(0,300);
     const q = compact(raw);
+    if (/영상|유튜브|asmr|다큐|예술가|아티스트|미등록 예술가|미등록 예술가|보수동|미등록 예술가/.test(q)) return result('영상과 실존 예술가 소개는 현재 모두 공란입니다. 권리 확인 후 등록 예정이며, 실제 예술가의 제휴·출연은 없습니다.', [routeAction('films','영상 등록 상태'),routeAction('artists','예술가 등록 상태')],{});
     if (!q || matches(q,/^(안녕|안녕하세요|시작|도움말|메뉴|사이트맵|처음부터)[.!?~]*$/)) return start(context);
     if (matches(q,/현재|지금화면|여기서|이화면|사용법|어떻게둘러/)) {
       const route = ROUTES[context.route] ? context.route : 'home';
@@ -50,7 +51,7 @@ export function createNavigationGuide({films, programs}) {
       `${DEMO_NOTICE} 실제 예약 가능한 행사나 잔여석 정보는 제공하지 않습니다. 사이트에서 탐색·비교·신청 흐름만 체험할 수 있어요.`,
       [routeAction('experiences','시연 프로그램 살펴보기'), {kind:'info',page:'notice',label:'이용 안내'}], previous);
     if (matches(q,/신청방법|예약방법|신청어떻게|예약어떻게|어떻게신청|어떻게예약/)) return result(
-      `‘직접 경험하기’에서 프로그램 선택 → 날짜·인원·별명 입력 → 시연 안내 확인 → ‘체험 신청해보기’ 순서로 진행하세요. 결과는 ‘나의 모음집 → 시연 신청’에서 확인합니다. ${DEMO_NOTICE}`,
+      `‘직접 경험하기’에서 프로그램 선택 → 날짜·인원 입력 (별명은 선택) → 시연 안내 확인 → ‘체험 신청해보기’ 순서로 진행하세요. 결과는 ‘나의 모음집 → 시연 신청’에서 확인합니다. ${DEMO_NOTICE}`,
       [routeAction('experiences','프로그램 선택하기'),{kind:'collection',tab:'bookings',label:'시연 신청 내역'}], previous);
     if (matches(q,/이름|뜻|유래|화혜목이|화혜목소개|브랜드|이야기|소개페이지/)) return result(
       '화혜목은 전통 가죽신 ‘화혜신’의 화혜와 목조각의 목을 이어 만든 이름입니다. ‘화혜목 이야기’에서 이름과 플랫폼의 취지를 읽어보세요.',
@@ -60,8 +61,8 @@ export function createNavigationGuide({films, programs}) {
     const asksFilms = matches(q,/영상|동영상|유튜브|asmr|다큐|뮤직비디오|작업과정|브이로그|vlog/);
     const asksPrograms = matches(q,/체험|경험|프로그램|신청|예약|클래스|워크숍|비교|예산|저렴|싼/);
     const relates = matches(q,/관련|이영상|그영상|이체험|그체험|이거|그거/);
-    const craft = matches(q,/전통|공예|무형|장인|목조각|나무|조각|가죽|화혜장|안해표|청원|asmr/);
-    const music = matches(q,/인디|음악|밴드|보수동|세이수미|saysueme|리스닝|공연/);
+    const craft = matches(q,/전통|공예|무형|장인|목조각|나무|조각|가죽|화혜장|미등록 예술가|미등록 예술가|asmr/);
+    const music = matches(q,/인디|음악|밴드|보수동|미등록 예술가|saysueme|리스닝|공연/);
     const budgetMatch = raw.replaceAll(',','').match(/(\d+(?:\.\d+)?)\s*(만|천)?\s*원/);
     const hours = raw.match(/(\d+(?:\.\d+)?)\s*시간/);
     const minutes = raw.match(/(\d+)\s*분/);
@@ -71,10 +72,10 @@ export function createNavigationGuide({films, programs}) {
     const priorProgramIds = previous.programIds?.length ? previous.programIds : context.lastViewed?.kind === 'program' ? [context.lastViewed.id] : [];
     const namedFilms = films.filter(f => {
       const aliases = [f.title, f.original, f.artist, f.artist.replace(/^(목조각장|화혜장) /,''), f.artist.split(' ')[0]];
-      if (f.id === 'wood') aliases.push('청원','목조각');
-      if (f.id === 'shoes') aliases.push('안해표','화혜장','화혜신');
-      if (f.id === 'live') aliases.push('보수동쿨러');
-      if (f.id === 'oldtown') aliases.push('세이수미','say sue me','old town');
+      if (f.id === 'wood') aliases.push('미등록 예술가','목조각');
+      if (f.id === 'shoes') aliases.push('미등록 예술가','화혜장','화혜신');
+      if (f.id === 'live') aliases.push('미등록 예술가');
+      if (f.id === 'oldtown') aliases.push('미등록 예술가','say sue me','old town');
       return aliases.some(alias => compact(alias).length >= 2 && q.includes(compact(alias)));
     });
 
@@ -109,7 +110,7 @@ export function createNavigationGuide({films, programs}) {
       const linkedFilms = namedFilms.length ? namedFilms.map(f=>f.id) : relates ? priorFilmIds : [];
       if (linkedFilms.length) selected = selected.filter(p=>linkedFilms.includes(p.film) || linkedFilms.some(id=>films.find(f=>f.id===id)?.program===p.id));
       if (matches(q,/나무|목조각|조각/)) selected = selected.filter(p=>p.id==='carving');
-      if (matches(q,/가죽|화혜|안해표/)) selected = selected.filter(p=>p.id==='leather');
+      if (matches(q,/가죽|화혜|미등록 예술가/)) selected = selected.filter(p=>p.id==='leather');
       if (relates && !linkedFilms.length && priorProgramIds.length) selected = selected.filter(p=>priorProgramIds.includes(p.id));
       const cheapest = matches(q,/저렴|싼|가격낮|최저/);
       if (cheapest) selected.sort((a,b)=>a.price-b.price);
@@ -123,7 +124,7 @@ export function createNavigationGuide({films, programs}) {
     }
 
     if (matches(q,/예술가|아티스트|누구|작가|장인소개/) && !namedFilms.length && !asksFilms) return result(
-      '‘예술가의 세계’에서 청원 스님·안해표 장인과 보수동쿨러·세이수미의 공개 영상을 만나볼 수 있어요.',
+      '‘예술가의 세계’에서 미등록 예술가·미등록 예술가과 미등록 예술가·미등록 예술가의 공개 영상을 만나볼 수 있어요.',
       [routeAction('artists'),...films.map(f=>({...filmAction(f),label:`${f.artist} 영상`}))],{topic:'artist'});
     if (asksFilms || namedFilms.length || music || craft || matches(q,/추천/)) {
       let selected = films.filter(f=>(!craft || f.category==='손끝의 기록') && (!music || f.category==='부산의 소리'));

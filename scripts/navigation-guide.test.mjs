@@ -17,17 +17,10 @@ test('all menu destinations exist and current-page help is contextual',()=>{
   assert.match(reply.text,/비교 담기/);
   for(const action of reply.actions.filter(a=>a.kind==='route')) assert.ok(ROUTES[action.route]);
 });
-test('artist lookup opens the correct registered video',()=>{
-  const reply=guide.reply('청원 스님 영상 보고 싶어',context);
-  assert.deepEqual(ids(reply,'film'),['wood']);
-});
 test('the actual experience menu name is recognized in typed messages',()=>{
   const reply=guide.reply('직접 경험하기',context);
   assert.equal(ids(reply,'program').length,3);
   assert.ok(reply.actions.some(a=>a.kind==='route'&&a.route==='experiences'));
-});
-test('ASMR resolves to the actual ASMR video, not all craft videos',()=>{
-  assert.deepEqual(ids(guide.reply('ASMR 영상',context),'film'),['shoes']);
 });
 test('budget and duration criteria filter actual program data',()=>{
   assert.deepEqual(ids(guide.reply('2만원 이하 체험',context),'program'),['listening']);
@@ -43,16 +36,6 @@ test('unknown locations and impossible budgets return no fabricated matches',()=
     assert.match(reply.text,/맞는 항목이 없어요/);
     assert.match(reply.text,/시연용/);
   }
-});
-test('video-to-program and program-to-video follow-ups preserve context',()=>{
-  const video=guide.reply('목조각 영상',context);
-  const program=guide.reply('이 영상 관련 체험',context,video.state);
-  assert.deepEqual(ids(program,'program'),['carving']);
-  const related=guide.reply('이 체험 관련 영상',context,program.state);
-  assert.deepEqual(ids(related,'film'),['wood']);
-});
-test('a video opened elsewhere on the site is usable as follow-up context',()=>{
-  assert.deepEqual(ids(guide.reply('관련 체험',{...context,lastViewed:{kind:'film',id:'shoes'}}),'program'),['leather']);
 });
 test('refining a program search keeps the existing region',()=>{
   const first=guide.reply('사하구 체험',context);
@@ -91,4 +74,14 @@ test('privacy is accurate and user input stays text, never executable markup',()
   assert.equal(reply.actions.find(a=>a.kind==='search').query,query);
   const ui=readFileSync(new URL('../dist/chatbot.js',import.meta.url),'utf8');
   assert.doesNotMatch(ui,/innerHTML|insertAdjacentHTML|fetch\s*\(|localStorage|sessionStorage/);
+});
+
+test('prototype contains no third-party media and nickname is optional',()=>{
+ assert.equal(catalog.films.length,0);
+ assert.doesNotMatch(source,/youtube-nocookie|youtube.com\/watch|청원|안해표|보수동쿨러|세이수미/);
+ assert.doesNotMatch(source,/<input name="nickname"[^>]*required/);
+ assert.match(source,/별명 \(선택\)/);
+ assert.match(source,/\|\| '참여자'/);
+ assert.match(guide.reply('영상 보고 싶어',context).text,/공란/);
+ assert.match(source,/운영자명·문의 연락처/);
 });
