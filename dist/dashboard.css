@@ -1,0 +1,39 @@
+/* Dashboard geometry only. All colors retain the existing Hwahyemok palette. */
+@media(min-width:1001px){
+ body{padding-left:230px}
+ .header{position:fixed;inset:0 auto 0 0;width:230px;height:100dvh;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:38px 22px;border-right:1px solid var(--line);border-bottom:0;gap:38px;z-index:20}
+ .brand{align-self:flex-start;margin-left:7px}
+ .desktop-nav{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:0;font-size:13px}
+ .desktop-nav a{padding:15px 14px;border-radius:10px;display:flex;align-items:center;gap:12px}
+ .desktop-nav a:before{content:'◇';font-size:19px;width:22px;text-align:center}
+ .desktop-nav a[data-nav=home]:before{content:'⌂'}.desktop-nav a[data-nav=experiences]:before{content:'▦'}.desktop-nav a[data-nav=about]:before{content:'✳'}
+ .desktop-nav a.active{background:var(--red);color:var(--paper)}.desktop-nav a.active:after{display:none}
+ .header-actions{margin-top:auto;display:flex;flex-wrap:wrap;gap:14px;border-top:1px solid var(--line);padding-top:20px}
+ .menu-toggle{display:none}
+ .prototype-banner{padding:10px 28px;justify-content:flex-start;font-size:10px;border-bottom-width:2px}
+ .dashboard-topbar{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:26px 34px 12px}
+ .dashboard-topbar>div strong{font-size:21px;font-weight:600;letter-spacing:-.7px}.dashboard-topbar>div p{font-size:12px;color:var(--muted);margin-top:7px}
+ .dashboard-search{display:flex;gap:16px;align-items:center;padding:13px 18px;border:1px solid var(--line);border-radius:10px;width:min(40%,380px);text-align:left;font-size:12px;color:var(--muted)}
+ .footer{margin-top:20px;border-radius:18px 18px 0 0}
+}
+.dashboard-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:20px 34px 8px}
+.dashboard-shortcuts a{display:flex;align-items:center;gap:13px;padding:18px;border:1px solid var(--line);border-radius:12px;min-width:0}
+.dashboard-shortcuts .shortcut-icon{display:grid;place-items:center;width:42px;height:42px;flex-shrink:0;border:1px solid var(--line);border-radius:50%;color:var(--red);font-size:22px}
+.dashboard-shortcuts strong{display:block;font-size:13px;font-weight:600}.dashboard-shortcuts small{display:block;font-size:10px;color:var(--muted);margin-top:6px}
+.archive-hero{padding:25px 34px 35px;gap:22px;grid-template-columns:1.35fr 1fr}
+.archive-intro{padding:30px;border:1px solid var(--line);border-radius:15px;min-width:0}.archive-intro h1{font-size:clamp(36px,4.3vw,65px);letter-spacing:-2.8px;margin:20px 0}.archive-intro p{font-size:12px}
+.archive-feature{border-radius:15px;min-height:340px;padding:25px}.archive-feature b{font-size:29px}.archive-feature>span{font-size:9px}
+.archive-feed{padding:24px 34px 55px;border-top:0}.archive-feed .section-heading{margin-bottom:20px}.archive-feed h2{font-size:25px}
+.archive-mosaic{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.archive-slot{border:1px solid var(--line);border-radius:12px;overflow:hidden;padding:9px 9px 16px;min-width:0}.slot-art,.archive-slot:nth-child(2) .slot-art{height:205px;padding:14px;border-radius:8px}.slot-art strong{font-size:24px}.slot-art span,.slot-art small{font-size:8px;letter-spacing:.7px}.archive-slot h3{font-size:15px;padding:0 5px;line-height:1.5}.archive-slot>p{padding:0 5px;font-size:10px}
+.program-card{border-radius:14px;overflow:hidden;border:1px solid var(--line)}.demo-banner,.empty,.editorial{border-radius:12px}.program-image,.prototype-placeholder{border-radius:10px}.filter{min-height:36px}.page-head{padding-top:35px}
+@media(max-width:1000px){
+ .header{height:80px;padding:0 5%;gap:15px}.desktop-nav{display:none}.menu-toggle{display:flex}
+ .dashboard-topbar{display:flex;flex-direction:column;align-items:stretch;gap:17px;padding:24px 5% 0}.dashboard-topbar strong{font-size:22px;letter-spacing:-.7px}.dashboard-topbar p{font-size:12px;color:var(--muted);margin-top:7px}.dashboard-search{border:1px solid var(--line);border-radius:9px;padding:13px 15px;text-align:left;font-size:12px;color:var(--muted)}
+ .dashboard-shortcuts{padding:20px 5% 0;gap:10px}.dashboard-shortcuts a{padding:13px 10px;gap:10px}.dashboard-shortcuts .shortcut-icon{width:34px;height:34px;font-size:18px}.dashboard-shortcuts strong{font-size:11px}
+ .archive-hero{padding:23px 5% 30px;grid-template-columns:1.2fr 1fr}.archive-intro{padding:23px}.archive-feature{min-height:300px}.archive-feature b{font-size:25px}.archive-feed{padding:20px 5% 45px}.archive-mosaic{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mobile-dock{display:flex;position:fixed;inset:auto 0 0;z-index:25;background:var(--paper);border-top:1px solid var(--line);padding:8px 5px calc(8px + env(safe-area-inset-bottom));justify-content:space-around}
+ .mobile-dock a{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:48px;font-size:9px;min-height:43px;justify-content:center}.mobile-dock a span{font-size:20px;line-height:1}.mobile-dock a.active{color:var(--red)}body{padding-bottom:80px}.chat-trigger{bottom:calc(86px + env(safe-area-inset-bottom))!important}#navigation-chat{bottom:calc(150px + env(safe-area-inset-bottom));height:min(580px,calc(100dvh - 180px))}
+}
+@media(min-width:1001px){.mobile-dock{display:none}}
+@media(max-width:540px){.dashboard-shortcuts a{flex-direction:column;text-align:center;border:0;padding:7px 2px;gap:8px}.dashboard-shortcuts small{display:none}.dashboard-shortcuts .shortcut-icon{width:46px;height:46px}.dashboard-shortcuts strong{font-size:10px}.archive-hero{grid-template-columns:1fr;padding-top:20px}.archive-intro{padding:23px}.archive-intro h1{font-size:42px}.archive-feature{min-height:205px}.archive-feature b{font-size:25px}.archive-intro small{margin:15px 0}.slot-art,.archive-slot:nth-child(2) .slot-art{height:180px;padding:12px}.slot-art strong{font-size:19px}.archive-slot h3{font-size:13px}.archive-feed h2{font-size:22px}.prototype-banner{font-size:9px;padding:8px 5%;gap:2px}.prototype-banner span{display:block}.footer-wordmark{font-size:18vw}}
+@media(min-width:1001px){.prototype-banner~.header{position:fixed}}
