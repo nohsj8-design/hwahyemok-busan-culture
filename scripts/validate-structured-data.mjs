@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 
 const html = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
 const app = readFileSync(new URL('../dist/app.js', import.meta.url), 'utf8');
-const origin = 'https://hwahyemok-busan-culture.skp-k-2881.chatgpt.site/';
+const origin = 'https://hwahyemok-busan-culture.vercel.app/';
 const blocks = [...html.matchAll(/<script\b[^>]*\btype\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script\s*>/gi)];
 assert.equal(blocks.length, 1, 'Keep one authoritative, static JSON-LD block.');
 assert.ok(html.indexOf(blocks[0][0]) < html.indexOf('</head>'), 'JSON-LD must be in the initial HTML head.');
@@ -56,6 +56,14 @@ assert.ok(html.includes(graph.get(origin + '#website').name));
 assert.ok(html.includes(`<title>${graph.get(origin + '#webpage').name}</title>`));
 assert.match(html, /화혜목 컨셉 사이트/);
 assert.match(html, /신청은 이 브라우저에만 저장되는 시연/);
+assert.ok(html.includes(`rel="canonical" href="${origin}"`));
+assert.ok(html.includes(`property="og:url" content="${origin}"`));
+for (const field of ['og:image','twitter:image']) {
+  const match = html.match(new RegExp(`(?:property|name)="${field}" content="([^"]+)"`));
+  assert.ok(match, `${field} is required`);
+  assert.equal(new URL(match[1]).origin, new URL(origin).origin);
+}
+assert.doesNotMatch(html, /skp-k-2881\.chatgpt\.site/);
 
 // Reject hidden event markup and client-side JSON-LD injection as well.
 assert.doesNotMatch(html, /\b(?:itemscope|itemtype|itemprop|typeof|vocab)\s*=/i);
