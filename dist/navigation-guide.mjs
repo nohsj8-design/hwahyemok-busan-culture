@@ -18,7 +18,7 @@ export function createNavigationGuide({films, programs}) {
   const programAction = p => ({kind:'program', id:p.id, label:`시연 체험 상세: ${p.title}`});
   const result = (text, actions, state = {}) => ({text, actions, state});
   const start = (context = {}) => result(
-    `현재 메뉴는 ‘${ROUTES[context.route] || '홈'}’입니다. 메뉴 이름이나 관심 있는 예술가·영상·체험을 알려주세요. 예: “목조각 영상”, “2만원 이하 체험”, “신청 방법”.`,
+    `현재 메뉴는 ‘${ROUTES[context.route] || '홈'}’입니다. 메뉴 이름이나 관심 있는 예술가·영상·체험을 알려주세요. 예: “목조각 영상”, “90분 이내 체험”, “신청 방법”.`,
     menuActions()
   );
 
@@ -26,6 +26,7 @@ export function createNavigationGuide({films, programs}) {
     const raw = String(input).trim().slice(0,300);
     const q = compact(raw);
     if (/영상|유튜브|asmr|다큐|예술가|아티스트|미등록 예술가|미등록 예술가|보수동|미등록 예술가/.test(q)) return result('영상과 실존 예술가 소개는 현재 모두 공란입니다. 권리 확인 후 등록 예정이며, 실제 예술가의 제휴·출연은 없습니다.', [routeAction('films','영상 등록 상태'),routeAction('artists','예술가 등록 상태')],{});
+    if (/가격|비용|참가비|예산|저렴|싼|\d+.*원/.test(q)) return result('화혜목 프로그램은 금액을 안내하거나 거래하지 않는 참여 데모입니다. 소요 시간과 지역을 기준으로 둘러보세요.',[routeAction('experiences','참여 데모 보기')],{});
     if (!q || matches(q,/^(안녕|안녕하세요|시작|도움말|메뉴|사이트맵|처음부터)[.!?~]*$/)) return start(context);
     if (matches(q,/현재|지금화면|여기서|이화면|사용법|어떻게둘러/)) {
       const route = ROUTES[context.route] ? context.route : 'home';
@@ -33,7 +34,7 @@ export function createNavigationGuide({films, programs}) {
         home:'영상에서 관심 있는 이야기를 발견하고 관련 체험으로 이어갈 수 있어요.',
         films:'분류로 영상을 고르고, 재생 화면에서 관련 시연 체험을 열 수 있어요. 책갈피로 영상을 저장할 수 있어요.',
         artists:'소개된 예술가의 영상을 볼 수 있어요. 장인과 인디 밴드 중 관심 있는 쪽을 알려주세요.',
-        experiences:'장르와 가격·소요 시간을 확인하고, ‘비교 담기’로 2~3개를 비교할 수 있어요. 신청은 시연입니다.',
+        experiences:'장르와 소요 시간을 확인하고, ‘비교 담기’로 2~3개를 비교할 수 있어요. 신청은 시연입니다.',
         about:'화혜목 이름의 유래와 플랫폼이 제안하는 부산 예술 여행을 읽을 수 있어요.'
       };
       return result(`현재 ‘${ROUTES[route]}’ 화면입니다. ${help[route]}`, menuActions(), previous);
@@ -87,13 +88,7 @@ export function createNavigationGuide({films, programs}) {
       if (craft) constraints.category = '전통 공예';
       if (music) constraints.category = '인디 음악';
       if (area) constraints.area = area;
-      if (budgetMatch) {
-        const value = Number(budgetMatch[1]) * (budgetMatch[2] === '만' ? 10000 : budgetMatch[2] === '천' ? 1000 : 1);
-        const suffix = raw.replaceAll(',','').slice(budgetMatch.index + budgetMatch[0].length).trim();
-        delete constraints.minPrice;delete constraints.maxPrice;
-        constraints[/^(이상|초과)/.test(suffix)?'minPrice':'maxPrice']=value;
-        constraints.priceExclusive=/^(미만|초과)/.test(suffix);
-      }
+
       if (hours || minutes) {
         const value=Number(hours?.[1] || 0)*60+Number(minutes?.[1] || 0);
         const last=minutes || hours;
@@ -103,8 +98,6 @@ export function createNavigationGuide({films, programs}) {
         constraints.durationExclusive=/^(미만|초과)/.test(suffix);
       }
       let selected = programs.filter(p => (!constraints.category || p.category === constraints.category) && (!constraints.area || p.area === constraints.area)
-        && (constraints.maxPrice == null || (constraints.priceExclusive?p.price<constraints.maxPrice:p.price<=constraints.maxPrice))
-        && (constraints.minPrice == null || (constraints.priceExclusive?p.price>constraints.minPrice:p.price>=constraints.minPrice))
         && (constraints.maxDuration == null || (constraints.durationExclusive?p.duration<constraints.maxDuration:p.duration<=constraints.maxDuration))
         && (constraints.minDuration == null || (constraints.durationExclusive?p.duration>constraints.minDuration:p.duration>=constraints.minDuration)));
       const linkedFilms = namedFilms.length ? namedFilms.map(f=>f.id) : relates ? priorFilmIds : [];
@@ -113,14 +106,13 @@ export function createNavigationGuide({films, programs}) {
       if (matches(q,/가죽|화혜|미등록 예술가/)) selected = selected.filter(p=>p.id==='leather');
       if (relates && !linkedFilms.length && priorProgramIds.length) selected = selected.filter(p=>priorProgramIds.includes(p.id));
       const cheapest = matches(q,/저렴|싼|가격낮|최저/);
-      if (cheapest) selected.sort((a,b)=>a.price-b.price);
       const state = {topic:'program', programIds:selected.map(p=>p.id), constraints};
       if (!selected.length) return result(`이 사이트의 기획 프로그램 중 해당 조건에 맞는 항목이 없어요. 조건을 바꾸거나 전체 목록을 확인해보세요. ${DEMO_NOTICE}`, [routeAction('experiences','전체 시연 체험 보기'),{kind:'prompt',query:'전체 체험',label:'조건 초기화'}],state);
-      const descriptions = selected.map(p=>`• ${p.title}: ${p.area}, ${p.duration}분, 1인 ${p.price.toLocaleString('ko-KR')}원 (기획 기준)`).join('\n');
+      const descriptions = selected.map(p=>`• ${p.title}: ${p.area}, ${p.duration}분 (기획 기준)`).join('\n');
       const actions = selected.map(programAction);
       if (selected.length>=2) actions.push({kind:'compare',ids:selected.map(p=>p.id),label:`이 ${selected.length}개 체험 비교하기`});
-      actions.push(routeAction('experiences','체험 목록에서 보기',{programFilter:constraints.category || '전체',sort:cheapest?'price':'recommended'}));
-      return result(`${matches(q,/비교/)?'다음 체험을 시간·장소·비용별로 비교할 수 있어요.':'조건에 맞는 기획 체험을 찾았어요.'}\n${descriptions}\n${DEMO_NOTICE}`,actions,state);
+      actions.push(routeAction('experiences','체험 목록에서 보기',{programFilter:constraints.category || '전체',sort:'recommended'}));
+      return result(`${matches(q,/비교/)?'다음 체험을 시간·장소별로 비교할 수 있어요.':'조건에 맞는 기획 체험을 찾았어요.'}\n${descriptions}\n${DEMO_NOTICE}`,actions,state);
     }
 
     if (matches(q,/예술가|아티스트|누구|작가|장인소개/) && !namedFilms.length && !asksFilms) return result(

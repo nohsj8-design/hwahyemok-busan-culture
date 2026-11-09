@@ -23,14 +23,12 @@ test('the actual experience menu name is recognized in typed messages',()=>{
   assert.ok(reply.actions.some(a=>a.kind==='route'&&a.route==='experiences'));
 });
 test('budget and duration criteria filter actual program data',()=>{
-  assert.deepEqual(ids(guide.reply('2만원 이하 체험',context),'program'),['listening']);
   assert.deepEqual(ids(guide.reply('90분 이내 체험',context),'program'),['leather','listening']);
   assert.deepEqual(ids(guide.reply('1시간 30분 이내 체험',context),'program'),['leather','listening']);
-  assert.deepEqual(ids(guide.reply('2.5만원 미만 체험',context),'program'),['listening']);
   assert.deepEqual(ids(guide.reply('90분 초과 체험',context),'program'),['carving']);
 });
 test('unknown locations and impossible budgets return no fabricated matches',()=>{
-  for(const query of ['해운대구 체험','1만원 이하 체험']){
+  for(const query of ['해운대구 체험']){
     const reply=guide.reply(query,context);
     assert.equal(ids(reply,'program').length,0);
     assert.match(reply.text,/맞는 항목이 없어요/);
@@ -39,7 +37,7 @@ test('unknown locations and impossible budgets return no fabricated matches',()=
 });
 test('refining a program search keeps the existing region',()=>{
   const first=guide.reply('사하구 체험',context);
-  const refined=guide.reply('2만원 이하',context,first.state);
+  const refined=guide.reply('60분 이내',context,first.state);
   assert.equal(ids(refined,'program').length,0);
   const reset=guide.reply('전체 체험',context,refined.state);
   assert.equal(ids(reset,'program').length,3);
@@ -85,3 +83,5 @@ test('prototype contains no third-party media and nickname is optional',()=>{
  assert.match(guide.reply('영상 보고 싶어',context).text,/공란/);
  assert.match(source,/운영자명·문의 연락처/);
 });
+
+test('program data and UI contain no sale prices',()=>{assert.ok(catalog.programs.every(p=>!('price' in p)));assert.ok(!source.includes('p.price'));assert.match(guide.reply('가격 얼마야',context).text,/참여 데모/);assert.equal(guide.reply('2만원 이하 체험',context).actions.filter(a=>a.kind==='program').length,0);});
