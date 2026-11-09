@@ -14,6 +14,7 @@ function context() { return {...navigation.getContext(),lastViewed}; }
 function updateContext() { document.querySelector('#chat-context').textContent = `현재 메뉴: ${ROUTES[context().route] || '홈'}`; }
 function addMessage(speaker,text,actions = []) {
   const item = document.createElement('li');
+  item.className = speaker === 'user' ? 'chat-user' : 'chat-assistant';
   const name = document.createElement('strong');
   name.textContent = speaker === 'user' ? '나' : '탐색 도우미';
   const body = document.createElement('p');
@@ -57,10 +58,11 @@ function activate(action) {
 }
 document.querySelectorAll('[data-chat-open]').forEach(button=>{
   button.addEventListener('click',()=>{
+    if (dialog.open) {closeChat();return;}
     trigger = button;
     updateContext();
     if (!log.children.length) showReply(guide.start(context()));
-    dialog.showModal();
+    dialog.show();
     button.setAttribute('aria-expanded','true');
     input.focus();
     log.scrollTop = log.scrollHeight;
@@ -87,3 +89,4 @@ document.addEventListener('click',e=>{
   }
 },true);
 window.addEventListener('hashchange',()=>{if(dialog.open)updateContext();});
+dialog.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeChat();}});
