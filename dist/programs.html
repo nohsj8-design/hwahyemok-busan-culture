@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f3f1e9" />
+  <meta name="description" content="화혜목 프로토타입. 영상·예술가 콘텐츠 공란, 체험 비교·신청 기능 시연 전용. 실제 예약·결제·제휴 없음." />
+  <meta property="og:title" content="화혜목 — 프로그램 참여" />
+  <link rel="canonical" href="https://hwahyemok-busan-culture.vercel.app/programs.html" />
+  <meta property="og:url" content="https://hwahyemok-busan-culture.vercel.app/programs.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="화혜목 — 프로그램 참여" />
+  <meta name="twitter:description" content="부산 예술 플랫폼 프로토타입 · 실제 예약·결제 없음" />
+  <meta name="twitter:image" content="https://hwahyemok-busan-culture.vercel.app/assets/prototype.svg" />
+  <meta property="og:description" content="부산 예술 플랫폼 프로토타입 · 실제 예약·결제 없음" />
+  <meta property="og:image" content="https://hwahyemok-busan-culture.vercel.app/assets/prototype.svg" />
+  <title>화혜목 — 프로그램 참여</title>
+  <!-- This is a concept platform. Demo programs must never be marked as events or offers. -->
+  <script id="site-structured-data" type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://hwahyemok-busan-culture.vercel.app/#website",
+      "url": "https://hwahyemok-busan-culture.vercel.app/",
+      "name": "화혜목",
+      "alternateName": "HWA HYE MOK",
+      "inLanguage": "ko-KR",
+      "description": "부산 예술 콘텐츠 플랫폼을 기획하고, 오프라인 체험 탐색·비교·신청 흐름을 시연하는 문화 플랫폼 컨셉 사이트입니다. 프로그램 일정·가격·장소·기관 및 기업 연계는 기획 예시이며 실제 예약이나 결제를 제공하지 않습니다."
+    },
+    {
+      "@type": "CollectionPage",
+      "@id": "https://hwahyemok-busan-culture.vercel.app/programs.html#webpage",
+      "url": "https://hwahyemok-busan-culture.vercel.app/programs.html",
+      "name": "화혜목 — 프로그램 참여",
+      "inLanguage": "ko-KR",
+      "isPartOf": {
+        "@id": "https://hwahyemok-busan-culture.vercel.app/#website"
+      },
+      "description": "프로그램 참여 화면의 프로토타입입니다. 영상·예술가 콘텐츠는 공란이며, 프로그램은 실제 행사가 아닌 시연용 기획 예시입니다."
+    }
+  ]
+}
+</script>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/chatbot.css" />
+  <script src="/app.js" defer></script>
+  <script src="/chatbot.js" type="module"></script>
+</head>
+<body>
+  <aside class="prototype-banner" role="note"><strong>PROTOTYPE · 기능 시연 전용</strong><span>실제 예약·결제·기관 제휴·예술가 출연 없음 / 콘텐츠 공란</span></aside>
+  <a class="skip" href="#main">본문으로 바로가기</a>
+  <header class="header">
+    <a href="/main.html" class="brand" aria-label="화혜목 홈"><span class="brand-symbol" aria-hidden="true">✳</span><span>화혜목</span><small>HWA HYE MOK</small></a>
+    <nav class="desktop-nav" aria-label="주 메뉴"><a href="/main.html" data-nav="home">MAIN</a><a href="/heritage.html" data-nav="films">무형유산 예술가</a><a href="/indie.html" data-nav="artists">인디 예술가</a><a href="/programs.html" data-nav="experiences">프로그램 참여</a><a href="/about.html" data-nav="about">화혜목 이야기</a></nav>
+    <div class="header-actions"><button class="chat-trigger" type="button" data-chat-open aria-controls="navigation-chat" aria-expanded="false" aria-haspopup="dialog" disabled>탐색 도우미</button><button class="icon-button" data-action="search" aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button class="archive-button" data-action="collection" aria-label="나의 모음집"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>나의 모음집</span><span class="save-count" hidden>0</span></button><button class="icon-button menu-toggle" data-action="menu" aria-label="메뉴 열기"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 17h18"/></svg></button></div>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <footer class="footer">
+    <div class="footer-top"><p>서로 다른 시간이 만나,<br>우리의 취향이 되는 곳.</p><a href="/about.html">화혜목의 이야기 <span>↗</span></a></div>
+    <div class="footer-wordmark" aria-hidden="true">화혜목<span>✳</span></div>
+    <div class="footer-bottom"><span>© 2026 HWA HYE MOK. MADE OF BUSAN.</span><div><button data-action="notice">이용 안내</button><button data-action="privacy">개인정보 안내</button><button data-action="credits">콘텐츠 출처</button><a href="/main.html">맨 위로 ↑</a></div></div>
+    <p class="demo-footer">화혜목 컨셉 사이트 · 체험 일정·가격·제휴 유형은 기획 예시이며, 신청은 이 브라우저에만 저장되는 시연입니다.</p>
+  </footer>
+  <div id="compare-bar" class="compare-bar" hidden></div>
+  <dialog id="modal" aria-labelledby="modal-title"><div id="modal-content"></div><button class="modal-close icon-button" aria-label="닫기" data-action="close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="navigation-chat" aria-labelledby="chat-title" aria-describedby="chat-notice">
+    <div class="chat-heading"><h2 id="chat-title">사이트 탐색 도우미</h2><button id="chat-close" type="button" aria-label="탐색 도우미 닫기">닫기</button></div>
+    <p id="chat-context"></p>
+    <p id="chat-notice">등록된 사이트 콘텐츠를 안내하는 기본 도우미입니다. 대화는 외부로 전송·저장되지 않으며, 새로고침하면 지워집니다.</p>
+    <ol id="chat-messages" role="log" aria-label="탐색 안내 대화" aria-live="polite" aria-relevant="additions" tabindex="0"></ol>
+    <div class="chat-prompts" aria-label="자주 묻는 탐색 질문">
+      <button type="button" data-chat-prompt="현재 메뉴 안내">현재 메뉴 안내</button>
+      <button type="button" data-chat-prompt="목조각 영상">목조각 영상</button>
+      <button type="button" data-chat-prompt="2만원 이하 체험">2만원 이하 체험</button>
+      <button type="button" data-chat-prompt="체험 비교">체험 비교</button>
+      <button type="button" data-chat-prompt="신청 방법">시연 신청 방법</button>
+    </div>
+    <form id="chat-form"><label for="chat-input">궁금한 메뉴나 콘텐츠<input id="chat-input" type="text" maxlength="300" autocomplete="off" placeholder="예: 90분 이내 체험" required></label><button type="submit">보내기</button></form>
+    <button id="chat-reset" type="button">대화 초기화</button>
+  </dialog>
+</body>
+</html>

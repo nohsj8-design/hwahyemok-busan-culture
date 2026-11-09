@@ -1,8 +1,8 @@
 // Site navigation only. Answers and destinations come from the existing catalog.
 export const DEMO_NOTICE = '체험은 시연용 기획 예시입니다. 실제 운영·예약·결제 또는 예술가 출연이 확정된 행사가 아닙니다.';
 export const ROUTES = {
-  home: '홈', films: '영상으로 발견', artists: '예술가의 세계',
-  experiences: '직접 경험하기', about: '화혜목 이야기'
+  home: 'MAIN', films: '무형유산 예술가', artists: '인디 예술가',
+  experiences: '프로그램 참여', about: '화혜목 이야기'
 };
 const routeAction = (route, label = ROUTES[route], extra = {}) => ({kind:'route', route, label, ...extra});
 const compact = text => text.toLowerCase().replace(/\s/g, '');

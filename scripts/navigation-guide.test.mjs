@@ -13,7 +13,7 @@ const ids=(reply,kind)=>reply.actions.filter(a=>a.kind===kind).map(a=>a.id);
 
 test('all menu destinations exist and current-page help is contextual',()=>{
   const reply=guide.reply('현재 메뉴 안내',context);
-  assert.match(reply.text,/직접 경험하기/);
+  assert.match(reply.text,/프로그램 참여/);
   assert.match(reply.text,/비교 담기/);
   for(const action of reply.actions.filter(a=>a.kind==='route')) assert.ok(ROUTES[action.route]);
 });
