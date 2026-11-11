@@ -37,3 +37,9 @@
 @media(min-width:1001px){.mobile-dock{display:none}}
 @media(max-width:540px){.dashboard-shortcuts a{flex-direction:column;text-align:center;border:0;padding:7px 2px;gap:8px}.dashboard-shortcuts small{display:none}.dashboard-shortcuts .shortcut-icon{width:46px;height:46px}.dashboard-shortcuts strong{font-size:10px}.archive-hero{grid-template-columns:1fr;padding-top:20px}.archive-intro{padding:23px}.archive-intro h1{font-size:42px}.archive-feature{min-height:205px}.archive-feature b{font-size:25px}.archive-intro small{margin:15px 0}.slot-art,.archive-slot:nth-child(2) .slot-art{height:180px;padding:12px}.slot-art strong{font-size:19px}.archive-slot h3{font-size:13px}.archive-feed h2{font-size:22px}.prototype-banner{font-size:9px;padding:8px 5%;gap:2px}.prototype-banner span{display:block}.footer-wordmark{font-size:18vw}}
 @media(min-width:1001px){.prototype-banner~.header{position:fixed}}
+
+/* Keep the existing palette and sidebar; fit the reduced navigation. */
+.dashboard-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr))}
+.archive-mosaic{grid-template-columns:repeat(2,minmax(0,1fr))}
+.archive-slot[hidden]{display:none}
+@media(max-width:540px){.dashboard-shortcuts{grid-template-columns:1fr}.archive-mosaic{grid-template-columns:1fr}}

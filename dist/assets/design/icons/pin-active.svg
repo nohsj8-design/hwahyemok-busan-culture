@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 40" width="32" height="40" fill="none">
+  <title>Active spot pin</title>
+  <circle cx="16" cy="15.5" r="13.2" fill="#ed492c" fill-opacity="0.18"/>
+  <path d="M16 38C16 38 28 23.8 28 15.5A12 12 0 1 0 4 15.5C4 23.8 16 38 16 38Z" fill="#ed492c" stroke="#f4f2eb" stroke-width="1.6"/>
+  <circle cx="16" cy="15.2" r="4.6" fill="#f4f2eb"/>
+  <circle cx="16" cy="15.2" r="2.1" fill="#ed492c"/>
+</svg>

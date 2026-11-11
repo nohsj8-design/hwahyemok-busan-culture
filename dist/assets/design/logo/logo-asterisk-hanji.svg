@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <!-- AI concept · not final. Asterisk with embroidery stitch ticks (hanji world). -->
+  <title>Hwahyemok mark — hanji stitch</title>
+  <polygon points="64.00,67.20 106.00,67.20 106.00,60.80 64.00,60.80" fill="#ed492c"/>
+  <circle cx="106.00" cy="64.00" r="3.2" fill="#ed492c"/>
+  <polygon points="61.74,66.26 91.44,95.96 95.96,91.44 66.26,61.74" fill="#ed492c"/>
+  <circle cx="93.70" cy="93.70" r="3.2" fill="#ed492c"/>
+  <polygon points="60.80,64.00 60.80,106.00 67.20,106.00 67.20,64.00" fill="#ed492c"/>
+  <circle cx="64.00" cy="106.00" r="3.2" fill="#ed492c"/>
+  <polygon points="61.74,61.74 32.04,91.44 36.56,95.96 66.26,66.26" fill="#ed492c"/>
+  <circle cx="34.30" cy="93.70" r="3.2" fill="#ed492c"/>
+  <polygon points="64.00,60.80 22.00,60.80 22.00,67.20 64.00,67.20" fill="#ed492c"/>
+  <circle cx="22.00" cy="64.00" r="3.2" fill="#ed492c"/>
+  <polygon points="66.26,61.74 36.56,32.04 32.04,36.56 61.74,66.26" fill="#ed492c"/>
+  <circle cx="34.30" cy="34.30" r="3.2" fill="#ed492c"/>
+  <polygon points="67.20,64.00 67.20,22.00 60.80,22.00 60.80,64.00" fill="#ed492c"/>
+  <circle cx="64.00" cy="22.00" r="3.2" fill="#ed492c"/>
+  <polygon points="66.26,66.26 95.96,36.56 91.44,32.04 61.74,61.74" fill="#ed492c"/>
+  <circle cx="93.70" cy="34.30" r="3.2" fill="#ed492c"/>
+  <circle cx="64" cy="64" r="7.2" fill="#ed492c"/>
+  <line x1="114.50" y1="61.00" x2="114.50" y2="67.00" stroke="#ed492c" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
+  <line x1="101.83" y1="97.59" x2="97.59" y2="101.83" stroke="#ed492c" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
+  <line x1="67.00" y1="114.50" x2="61.00" y2="114.50" stroke="#ed492c" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
+  <line x1="30.41" y1="101.83" x2="26.17" y2="97.59" stroke="#ed492c" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
+  <line x1="13.50" y1="67.00" x2="13.50" y2="61.00" stroke="#ed492c" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
+  <line x1="26.17" y1="30.41" x2="30.41" y2="26.17" stroke="#ed492c" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
+  <line x1="61.00" y1="13.50" x2="67.00" y2="13.50" stroke="#ed492c" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
+  <line x1="97.59" y1="26.17" x2="101.83" y2="30.41" stroke="#ed492c" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
+
+</svg>

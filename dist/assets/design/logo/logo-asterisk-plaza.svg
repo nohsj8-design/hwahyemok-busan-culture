@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <!-- AI concept · not final. Asterisk in a rotary, with a low arch (Seomyeon / tower world). -->
+  <title>Hwahyemok mark — plaza</title>
+  <circle cx="64" cy="62" r="56" stroke="#242822" stroke-width="1.4" opacity="0.45"/>
+  <path d="M26 100C44 116 84 116 102 100" stroke="#ed492c" stroke-width="2.4" stroke-linecap="round"/>
+  <polygon points="64.00,61.20 100.00,61.00 100.00,55.00 64.00,54.80" fill="#ed492c"/>
+  <circle cx="100.00" cy="58.00" r="3.0" fill="#ed492c"/>
+  <polygon points="61.74,60.26 87.33,85.58 91.58,81.33 66.26,55.74" fill="#ed492c"/>
+  <circle cx="89.46" cy="83.46" r="3.0" fill="#ed492c"/>
+  <polygon points="60.80,58.00 61.00,94.00 67.00,94.00 67.20,58.00" fill="#ed492c"/>
+  <circle cx="64.00" cy="94.00" r="3.0" fill="#ed492c"/>
+  <polygon points="61.74,55.74 36.42,81.33 40.67,85.58 66.26,60.26" fill="#ed492c"/>
+  <circle cx="38.54" cy="83.46" r="3.0" fill="#ed492c"/>
+  <polygon points="64.00,54.80 28.00,55.00 28.00,61.00 64.00,61.20" fill="#ed492c"/>
+  <circle cx="28.00" cy="58.00" r="3.0" fill="#ed492c"/>
+  <polygon points="66.26,55.74 40.67,30.42 36.42,34.67 61.74,60.26" fill="#ed492c"/>
+  <circle cx="38.54" cy="32.54" r="3.0" fill="#ed492c"/>
+  <polygon points="67.20,58.00 67.00,22.00 61.00,22.00 60.80,58.00" fill="#ed492c"/>
+  <circle cx="64.00" cy="22.00" r="3.0" fill="#ed492c"/>
+  <polygon points="66.26,60.26 91.58,34.67 87.33,30.42 61.74,55.74" fill="#ed492c"/>
+  <circle cx="89.46" cy="32.54" r="3.0" fill="#ed492c"/>
+  <circle cx="64" cy="58" r="6.6" fill="#ed492c"/>
+
+</svg>

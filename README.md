@@ -1,63 +1,33 @@
 # 화혜목
 
-현재 메뉴는 MAIN(main.html), 무형유산 예술가(heritage.html), 인디 예술가(indie.html), 프로그램 참여(programs.html), 화혜목 이야기(about.html)의 개별 HTML로 연결됩니다. 루트 index.html과 MAIN은 같은 홈 화면이며, 홈에는 신청·프로그램 카드를 두지 않습니다. 영상은 AI 가상영상 제작 전까지 공란으로 유지합니다. `node scripts/generate-pages.mjs`가 공통 HTML에서 각 파일과 개별 메타데이터를 생성합니다.
+부산 로컬 디지털 문화 체험 프로토타입. 2026-11-11 디자인 핸드오프의 키아트·엠블럼·패턴·아이콘을 기존 정적 사이트에 이식했습니다. 첫 맵은 Claude Code 제작본을 통합한 1인용 3D 광장입니다.
 
-> 2026-11-09 현재: 기능 시연 전용 프로토타입입니다. 외부 영상·썸네일·실존 예술가 소개와 기존 사진 자산은 현재 배포 소스에서 제거했습니다. 영상·예술가 메뉴는 공란 안내를 표시합니다. 체험은 실제 제휴·행사가 없는 가상 예시이며, 별명 입력은 선택입니다. 아래 과거 제작 기록의 영상 설명은 현재 공개 콘텐츠 상태를 의미하지 않습니다.
+## 화면과 동작
 
-현재 개인정보 안내는 브라우저 로컬 저장, 대화 메모리, Vercel 접속 처리 및 외부 글꼴 연결을 구분합니다. 확인되지 않은 운영자·연락처·보유기간·해외 처리 국가를 임의로 적지 않았으며 정식 법률 검토나 개인정보 처리방침 완성을 주장하지 않습니다. 콘텐츠를 다시 게시하기 전에 이용 권한과 소개 범위를 확인해야 합니다.
+- MAIN: 동등한 세 월드 카드, 예술가 공란 및 분야 필터, 잠긴 배지 안내. 모바일은 월드 카드를 가로로 탐색합니다.
+- 기존 네 메뉴: MAIN, 무형유산 예술가, 인디 예술가, 화혜목 이야기. 프로그램 참여 기능은 제거했습니다.
+- 서면: `map.html` → 실제 렌더링 위의 입장 연출 → 캐릭터 설정 → 걷기·연주·그리기. 전체 화면 주소는 `/worlds/seomyeon/index.html`입니다. 역사적으로 정확한 복원이 아닌 1인용 창작 공간입니다.
+- 목공방·화혜 공방은 가제이며 잠김 상태입니다. 입장 버튼을 제공하지 않습니다.
+- 모음집: 사이트 배지는 아직 미획득입니다. 3D 광장 작품집은 별도로 운영하며 캐릭터·활동명(선택)·연주·그림·포스터·소원·설정을 localStorage에 저장합니다. 서버 저장·멀티플레이·채팅은 없습니다.
+- 검색 및 규칙 기반 탐색 도우미, 이용·개인정보·콘텐츠 안내, 사용자 동작에 따른 이전 로컬 시연 기록 삭제.
+- 이름·연락처·예약·결제·기관 제휴·가짜 접속자 수를 추가하지 않았습니다.
 
-부산 무형유산 예술가와 인디 아티스트의 공개 영상을 큐레이션하고, 관련 오프라인 체험을 탐색·비교·시연 신청하는 반응형 컨셉 플랫폼입니다.
+## 로컬 실행·검증
 
-## 실행
+Node.js 20 이상. 의존성 설치 없이 `node server.mjs`로 실행하고 http://127.0.0.1:4173/main.html 을 엽니다.
 
-Node.js 20 이상에서 `npm run dev` 실행 후 http://127.0.0.1:4173 을 엽니다. 외부 패키지 설치나 빌드가 필요하지 않습니다. 배포 파일은 `dist/`에 있습니다.
+`npm run check`로 HTML 생성, JavaScript 구문, JSON-LD 및 13개 회귀 검사를 실행합니다. npm 없이도 package.json에 나열된 Node 명령을 직접 실행할 수 있습니다.
 
-## 구현 범위
+공통 HTML은 `dist/index.html`, 각 화면의 신뢰된 정적 템플릿은 `dist/experience-views.js`, 기존 동작은 `dist/app.js`, 핀·필터 동작은 `dist/experience.js`입니다. 생성기 `scripts/generate-pages.mjs`가 MAIN과 개별 페이지의 URL·JSON-LD를 만듭니다. `dist/experience.css`는 기존 스타일 위에 핸드오프 디자인을 적용합니다. 에셋은 `dist/assets/design/`에 있습니다.
 
-- 홈, 영상 아카이브, 예술가 소개, 체험 탐색, 브랜드 소개
-- 출처를 검증한 YouTube 영상 4편의 임베드와 원본 링크
-- 영상·프로그램 검색, 분류, 프로그램 정렬
-- 영상 저장, 프로그램 최대 3개 비교
-- 날짜·인원·별명·동의를 받는 시연 신청, 총액 계산, 신청 조회와 취소
-- 키보드 접근 가능한 기본 dialog, 모바일 내비게이션, 반응형 레이아웃
+JSON-LD는 WebSite와 CollectionPage만 사용하며 Event·Offer·예약·가격·시연 일정을 게시하지 않습니다. 현재 검사는 로컬 회귀 검사이며 검색엔진의 리치 결과 인증은 아닙니다.
 
-체험명·일정·가격·장소·기업/공공 연계 유형은 서비스 기획 예시입니다. 실제 예약, 결제, 제휴 또는 예술가 출연은 연결되지 않았습니다. 시연 신청과 저장 영상은 브라우저 localStorage에만 저장합니다.
+외부 글꼴(CDN)·Vercel 접속 처리는 브라우저 내 대화·기록과 구분하여 안내합니다. 확인되지 않은 운영자 정보는 기재하지 않았습니다. 향후 콘텐츠 공개·API·분석 도구 추가 시 권리와 개인정보 안내를 다시 확인해야 합니다.
 
-## 콘텐츠
+사용자가 별도로 추가한 `dist/seomyeon.html`, `dist/seomyeon/`은 이번 구현에서 수정하거나 자동 연결하지 않았습니다.
 
-영상과 썸네일 출처는 사이트 하단 ‘콘텐츠 출처’에서 확인할 수 있습니다. 메인 목조각 이미지는 내장 Imagegen 도구로 생성한 브랜드 콘셉트 이미지이며, 실존 예술가의 사진이 아닙니다.
+## 첫 맵 배포
 
-생성 이미지: `dist/assets/woodcraft-hero.jpg` (웹용), `dist/assets/woodcraft-hero.png` (원본).
+원본 폴더에서 index.html, css/, js/만 dist/worlds/seomyeon/에 통합했습니다. 실행용 BAT·PS1·작업 문서는 배포하지 않습니다. 공개본 디버그 전역을 제거했고 js/boot.js가 CDN·WebGL 실패 시 복귀 안내를 제공합니다. scripts/version-world.mjs는 모든 로컬 JS 모듈과 CSS 주소에 콘텐츠 해시를 붙입니다. Vercel은 재검증 캐시 헤더를 사용합니다. 기존 다른 서면 파일은 덮어쓰지 않았고 이번 커밋에도 포함하지 않습니다.
 
-최종 이미지 프롬프트: A photorealistic editorial documentary photograph for a premium Korean cultural arts website hero. Wide 16:9, elderly Korean artisan's hands carving an unfinished wooden Buddhist sculpture at a weathered workbench. Hands and wood occupy the right 65%; dark left 35% for headline. Warm late-afternoon natural light, wood shavings, patina, film grain, intimate contemporary arts magazine aesthetic. No visible face, text, logos, borders or interface. Illustrative brand photography, not a specific real person.
-
-실서비스 전환 시 확정된 운영기관·예술가·프로그램 정보, 신청 접수 서버, 잔여석 관리와 알림 연결이 필요합니다.
-
-## JSON-LD 구조화 데이터
-
-`dist/index.html`의 `<head>`에 `WebSite`와 `CollectionPage`를 하나의 `@graph`로 선언합니다. 한국어 사이트명, 실제 배포 URL, 언어, 웹사이트와 페이지의 관계를 설명하며, 두 설명 모두 컨셉·시연용이라는 사실을 명시합니다. JavaScript 실행 전에도 응답 HTML에 포함됩니다.
-
-현재 메뉴는 해시 기반으로 전환하는 한 HTML 문서입니다. 해시별 화면을 별도로 색인되는 페이지라고 선언하지 않으며, 문서 전체를 설명하는 안정적인 그래프를 공유합니다. `Organization`, `LocalBusiness`, 검증되지 않은 `VideoObject` 상세정보, 화면에 없는 `BreadcrumbList`나 검색 URL도 추가하지 않습니다.
-
-시연 프로그램에는 `Event` 및 하위 타입을 부여하지 않습니다. 프로그램 이름·날짜·가격·장소·주최자·출연자·잔여석·예약 액션·`Offer`를 JSON-LD에 내보내지 않습니다. 실제 행사 데이터가 없는 상태에서 `EventCancelled` 또는 `EventPostponed`로 표시하는 우회 방식도 사용하지 않습니다.
-
-`npm run check:schema`는 JSON 파싱, 타입 허용 목록, HTTPS URL과 `@id` 참조, 필수 설명, 시연 프로그램 데이터 제외, 중복 마이크로데이터 및 런타임 JSON-LD 주입 부재를 검사합니다. `npm run check`는 앱 문법 검사도 실행합니다. 타입 허용 목록 확대는 실제 콘텐츠와 공식 지침을 확인한 뒤 별도로 검토해야 합니다.
-
-외부 검증 시 [Schema.org Validator](https://validator.schema.org/)의 코드 스니펫 탭에 HTML을 붙여 넣을 수 있습니다. 사이트는 비공개 로그인 상태이므로 공개 URL 기반 Googlebot/Rich Results 검증은 사이트 본문에 접근하지 못할 수 있습니다. 이 기본 메타데이터만으로 Google 행사·영상 리치 결과가 활성화되는 것은 아닙니다.
-
-참고: [Google 구조화 데이터 일반 지침](https://developers.google.com/search/docs/appearance/structured-data/sd-policies), [Google Event 지침](https://developers.google.com/search/docs/appearance/structured-data/event), [Schema.org CollectionPage](https://schema.org/CollectionPage).
-
-2026-11-09 검증: 로컬 회귀 검사 통과, Schema.org Validator 코드 모드 오류 0개·경고 0개. 구체적인 범위와 한계는 [검증 기록](docs/structured-data-validation.md)에 정리했습니다. 이 환경에서는 npm 명령 없이 `node scripts/validate-structured-data.mjs`로도 재검증할 수 있습니다.
-
-## 사이트 탐색 도우미
-
-헤더의 ‘탐색 도우미’에서 메뉴 이동, 공개 영상·예술가 검색, 기획 체험의 예산·시간·지역 조건 탐색, 체험 비교, 저장 영상과 시연 신청 내역 안내를 사용할 수 있습니다. 버튼을 누르면 기존 사이트의 목록·영상 재생·체험 상세·비교·모음집 화면을 실제로 엽니다. ‘목조각 영상 → 이 영상 관련 체험’ 같은 후속 질문도 지원합니다. 신청·취소는 도우미가 대행하지 않고 해당 화면으로 안내합니다.
-
-현재는 별도 시각 디자인을 적용하지 않은 기본 입력창·대화 기록·버튼입니다. 사이트에 등록된 콘텐츠와 한국어 키워드를 이용하는 규칙 기반 도우미이며, 범용 생성형 AI나 외부 API는 연결하지 않습니다. 임의 질문에 대해 사실을 만들어내지 않고 메뉴 선택 또는 사이트 검색으로 안내합니다. 대화는 페이지 메모리에만 유지하며 서버·브라우저 저장소에 기록하지 않고, 새로고침이나 ‘대화 초기화’로 지워집니다. 개인 연락처나 결제를 받지 않습니다.
-
-- `dist/navigation-guide.mjs`: 실제 카탈로그를 입력받는 안내·조건 검색 로직
-- `dist/chatbot.js`: 기본 대화창, 안전한 텍스트 출력과 사이트 동작 연결
-- `dist/chatbot.css`: 대화창 스크롤·모바일 배치에 필요한 최소 레이아웃
-- `node --test scripts/navigation-guide.test.mjs`: 실제 카탈로그를 사용하는 기능 검사
-
-JSON-LD 구조와 시연 프로그램 제외 정책은 유지합니다.
+외부 리소스는 unpkg.com(Three.js r160), cdn.jsdelivr.net(FluidR3_GM 샘플·사이트 글꼴), fonts.googleapis.com·fonts.gstatic.com입니다. 비밀키·실제 행사 API·GA4는 연결하지 않았습니다. FluidR3_GM은 MIDI.js Soundfonts 저장소의 CC BY 3.0 안내를 확인했고 도움말과 사이트 출처 안내에 원본 및 라이선스 링크를 유지합니다. 부산탑 원작의 재현 권리 확보 여부는 확인하지 못했으며 정확한 복원·권리 확인 완료를 주장하지 않습니다.

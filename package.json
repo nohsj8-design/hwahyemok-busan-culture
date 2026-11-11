@@ -2,10 +2,10 @@
   "name": "hwahyemok-busan-culture",
   "version": "1.0.0",
   "private": true,
-  "description": "화혜목 — 부산 예술 영상 큐레이션과 체험 탐색 플랫폼",
+  "description": "화혜목 — 부산 로컬 디지털 문화 체험 프로토타입",
   "scripts": {
     "dev": "node server.mjs",
-    "check": "node scripts/generate-pages.mjs && node --check dist/app.js && node --check dist/chatbot.js && node scripts/validate-structured-data.mjs && node --test scripts/navigation-guide.test.mjs",
+    "check": "node scripts/version-world.mjs && node scripts/generate-pages.mjs && node --check dist/app.js && node --check dist/chatbot.js && node --check dist/experience.js && node --check dist/experience-views.js && node scripts/validate-structured-data.mjs && node --test scripts/navigation-guide.test.mjs scripts/pages.test.mjs scripts/experience.test.mjs scripts/world.test.mjs",
     "check:schema": "node scripts/validate-structured-data.mjs",
     "test:guide": "node --test scripts/navigation-guide.test.mjs"
   }

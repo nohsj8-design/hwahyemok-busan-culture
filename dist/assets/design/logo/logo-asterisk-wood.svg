@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <!-- AI concept · not final. Asterisk over wood growth rings (workshop world). -->
+  <title>Hwahyemok mark — wood rings</title>
+  <circle cx="63" cy="65" r="54" stroke="#242822" stroke-width="1.3" opacity="0.55"/>
+  <circle cx="63" cy="65" r="44" stroke="#242822" stroke-width="1.1" opacity="0.4"/>
+  <circle cx="63" cy="65" r="34" stroke="#242822" stroke-width="1.0" opacity="0.3"/>
+  <polygon points="64.00,67.20 106.00,67.20 106.00,60.80 64.00,60.80" fill="#ed492c"/>
+  <circle cx="106.00" cy="64.00" r="3.2" fill="#ed492c"/>
+  <polygon points="61.74,66.26 91.44,95.96 95.96,91.44 66.26,61.74" fill="#ed492c"/>
+  <circle cx="93.70" cy="93.70" r="3.2" fill="#ed492c"/>
+  <polygon points="60.80,64.00 60.80,106.00 67.20,106.00 67.20,64.00" fill="#ed492c"/>
+  <circle cx="64.00" cy="106.00" r="3.2" fill="#ed492c"/>
+  <polygon points="61.74,61.74 32.04,91.44 36.56,95.96 66.26,66.26" fill="#ed492c"/>
+  <circle cx="34.30" cy="93.70" r="3.2" fill="#ed492c"/>
+  <polygon points="64.00,60.80 22.00,60.80 22.00,67.20 64.00,67.20" fill="#ed492c"/>
+  <circle cx="22.00" cy="64.00" r="3.2" fill="#ed492c"/>
+  <polygon points="66.26,61.74 36.56,32.04 32.04,36.56 61.74,66.26" fill="#ed492c"/>
+  <circle cx="34.30" cy="34.30" r="3.2" fill="#ed492c"/>
+  <polygon points="67.20,64.00 67.20,22.00 60.80,22.00 60.80,64.00" fill="#ed492c"/>
+  <circle cx="64.00" cy="22.00" r="3.2" fill="#ed492c"/>
+  <polygon points="66.26,66.26 95.96,36.56 91.44,32.04 61.74,61.74" fill="#ed492c"/>
+  <circle cx="93.70" cy="34.30" r="3.2" fill="#ed492c"/>
+  <circle cx="64" cy="64" r="7.2" fill="#ed492c"/>
+
+</svg>

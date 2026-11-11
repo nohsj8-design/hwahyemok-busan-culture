@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- AI concept · not final. Favicon: coral tile + paper asterisk. -->
+  <rect width="64" height="64" rx="12" fill="#ed492c"/>
+  <g transform="scale(0.5)">
+  <polygon points="64.00,67.20 110.00,67.60 110.00,60.40 64.00,60.80" fill="#f4f2eb"/>
+  <circle cx="110.00" cy="64.00" r="3.6" fill="#f4f2eb"/>
+  <polygon points="61.74,66.26 93.98,99.07 99.07,93.98 66.26,61.74" fill="#f4f2eb"/>
+  <circle cx="96.53" cy="96.53" r="3.6" fill="#f4f2eb"/>
+  <polygon points="60.80,64.00 60.40,110.00 67.60,110.00 67.20,64.00" fill="#f4f2eb"/>
+  <circle cx="64.00" cy="110.00" r="3.6" fill="#f4f2eb"/>
+  <polygon points="61.74,61.74 28.93,93.98 34.02,99.07 66.26,66.26" fill="#f4f2eb"/>
+  <circle cx="31.47" cy="96.53" r="3.6" fill="#f4f2eb"/>
+  <polygon points="64.00,60.80 18.00,60.40 18.00,67.60 64.00,67.20" fill="#f4f2eb"/>
+  <circle cx="18.00" cy="64.00" r="3.6" fill="#f4f2eb"/>
+  <polygon points="66.26,61.74 34.02,28.93 28.93,34.02 61.74,66.26" fill="#f4f2eb"/>
+  <circle cx="31.47" cy="31.47" r="3.6" fill="#f4f2eb"/>
+  <polygon points="67.20,64.00 67.60,18.00 60.40,18.00 60.80,64.00" fill="#f4f2eb"/>
+  <circle cx="64.00" cy="18.00" r="3.6" fill="#f4f2eb"/>
+  <polygon points="66.26,66.26 99.07,34.02 93.98,28.93 61.74,61.74" fill="#f4f2eb"/>
+  <circle cx="96.53" cy="31.47" r="3.6" fill="#f4f2eb"/>
+  <circle cx="64" cy="64" r="8.0" fill="#f4f2eb"/>
+  </g>
+
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" fill="none">
+  <title>Badge celebration burst</title>
+  <circle cx="48" cy="48" r="22" fill="#ed492c" fill-opacity="0.10"/>
+  <g stroke="#ed492c" stroke-width="2" stroke-linecap="round" opacity="0.9">
+    <path d="M48 6v10M48 80v10M6 48h10M80 48h10"/>
+    <path d="M18.5 18.5l7.1 7.1M70.4 70.4l7.1 7.1M18.5 77.5l7.1-7.1M70.4 25.6l7.1-7.1"/>
+  </g>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+  <title>World progress ring empty</title>
+  <circle cx="24" cy="24" r="18" stroke="#2c2e28" stroke-width="3"/>
+  <circle cx="24" cy="24" r="18" stroke="#ed492c" stroke-width="3" stroke-linecap="round"
+    stroke-dasharray="0 113.1" transform="rotate(-90 24 24)"/>
+</svg>

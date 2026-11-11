@@ -55,7 +55,7 @@ for (const node of graph.values()) {
 assert.ok(html.includes(graph.get(origin + '#website').name));
 assert.ok(html.includes(`<title>${graph.get(origin + '#webpage').name}</title>`));
 assert.match(html, /화혜목 컨셉 사이트/);
-assert.match(html, /신청은 이 브라우저에만 저장되는 시연/);
+assert.match(html, /실존 예술가·영상은 공란/);
 assert.ok(html.includes(`rel="canonical" href="${origin}"`));
 assert.ok(html.includes(`property="og:url" content="${origin}"`));
 for (const field of ['og:image','twitter:image']) {
@@ -68,11 +68,7 @@ assert.doesNotMatch(html, /skp-k-2881\.chatgpt\.site/);
 // Reject hidden event markup and client-side JSON-LD injection as well.
 assert.doesNotMatch(html, /\b(?:itemscope|itemtype|itemprop|typeof|vocab)\s*=/i);
 assert.doesNotMatch(app, /application\/ld\+json|site-structured-data|schema\.org/i);
-const programSection = app.match(/const programs = ([\s\S]*?\n\]);/);
-assert.ok(programSection, 'Find demo program data to audit its exclusion.');
-const demoTitles = [...programSection[1].matchAll(/\btitle:'([^']+)'/g)].map(match => match[1]);
-assert.equal(demoTitles.length, 3);
-for (const title of demoTitles) assert.ok(!blocks[0][1].includes(title), `Demo program leaked into JSON-LD: ${title}`);
+assert.doesNotMatch(app, /const programs =|booking-form|function programPage/);
 assert.doesNotMatch(blocks[0][1], /\b\d{4}-\d{2}-\d{2}\b/, 'Do not publish sample program dates as metadata.');
 
 console.log('PASS: initial HTML JSON-LD parses; WebSite + CollectionPage, stable HTTPS IDs, references and Korean descriptions checked.');

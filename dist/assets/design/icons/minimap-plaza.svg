@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" fill="none">
+  <title>Plaza minimap</title>
+  <rect width="160" height="160" rx="14" fill="#141612"/>
+  <circle cx="80" cy="80" r="62" fill="#26281f" stroke="#e4e0d4" stroke-width="2.6"/>
+  <circle cx="80" cy="80" r="34" fill="none" stroke="#6a6c62" stroke-width="1.2"/>
+  <path d="M46 92 Q80 54 114 92" stroke="#c8c4b8" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <rect x="66" y="34" width="8" height="58" fill="#eeeae0"/>
+  <rect x="86" y="34" width="8" height="58" fill="#eeeae0"/>
+  <rect x="66" y="34" width="28" height="8" fill="#eeeae0"/>
+  <rect x="66" y="50" width="28" height="5" fill="#eeeae0"/>
+  <ellipse cx="70" cy="31" rx="4.2" ry="3.4" fill="#2a2c26"/>
+  <ellipse cx="80" cy="29" rx="5" ry="4.2" fill="#1f211c"/>
+  <ellipse cx="90" cy="31" rx="4" ry="3.2" fill="#2a2c26"/>
+  <circle cx="50" cy="112" r="5" fill="#ed492c"/>
+  <circle cx="64" cy="100" r="6" fill="#ed492c" stroke="#f4f2eb" stroke-width="1.6"/>
+  <circle cx="108" cy="110" r="5" fill="#f4f2eb" stroke="#242822" stroke-width="1.4"/>
+  <circle cx="80" cy="122" r="4.2" fill="#8a8a82"/>
+</svg>

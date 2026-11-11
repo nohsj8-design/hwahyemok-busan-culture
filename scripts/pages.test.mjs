@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 const root=new URL('../dist/',import.meta.url);
 test('all menu pages exist and have their own metadata URL',()=>{
- for(const file of ['main.html','heritage.html','indie.html','programs.html','about.html']){
+ for(const file of ['main.html','heritage.html','indie.html','about.html','collection.html','loading.html','map.html','loading-mokgong.html','loading-hwahye.html','404.html']){
   const html=readFileSync(new URL(file,root),'utf8');
   for(const match of html.matchAll(/data-nav="[^"]+"/g)) assert.ok(match);
   const nav=html.match(/<nav class="desktop-nav"[\s\S]*?<\/nav>/)[0];
@@ -17,8 +17,9 @@ test('all menu pages exist and have their own metadata URL',()=>{
 });
 test('MAIN has no program list or application form',()=>{
  const js=readFileSync(new URL('app.js',root),'utf8');
- const home=js.match(/^function home\([^\n]*/m)[0];
+ const home=readFileSync(new URL('experience-views.js',root),'utf8');
  assert.doesNotMatch(home,/programCard|booking-form|experience-grid/);
- assert.match(home,/AI 가상영상/);assert.match(home,/공란/);
- assert.match(home,/ASMR/);assert.match(home,/VLOG/);
+ assert.match(home,/3D 체험/);assert.match(home,/공란/);
+ assert.doesNotMatch(js,/booking-form|function programPage|localStorage\.setItem|localStorage\.clear/);
+ assert.ok(!existsSync(new URL('programs.html',root)));
 });

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- AI concept · not final. World emblem: 꽃신 side-view silhouette. No lettering. -->
+  <title>Hwahye flower-shoe</title>
+  <!-- Filled side view: left heel, right upturned toe. Stroke 2.2 matches sibling emblems. -->
+  <path d="M13 34.5
+           C13 30.2 16.8 28 21.2 29
+           C29.5 30.6 36.5 29.8 41.2 26.8
+           C46.2 23.6 51.8 18.8 54.6 21.6
+           C57.4 24.4 54.6 30.2 49.8 36.2
+           C45.2 41.8 37.2 45.6 27.5 46
+           C19.8 46.3 14.2 44.6 12.8 41
+           C11.8 38.4 13 36.4 13 34.5Z"
+        fill="#ed492c"
+        stroke="#ed492c"
+        stroke-width="2.2"
+        stroke-linejoin="round"
+        stroke-linecap="round"/>
+  <!-- throat opening as a paper-colored counter so the shoe reads as an upper, not a blob -->
+  <path d="M21 32.2 C27.5 29.4 36.5 29.2 43.2 31.4"
+        stroke="#f4f2eb"
+        stroke-width="2.4"
+        stroke-linecap="round"/>
+  <!-- short heel tick, same stroke -->
+  <path d="M16.5 45.6 C17.6 48.2 21.4 48.4 24.2 46.6"
+        stroke="#ed492c"
+        stroke-width="2.2"
+        stroke-linecap="round"/>
+</svg>
