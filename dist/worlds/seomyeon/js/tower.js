@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { TAU, mat, glowMat, signMat, textTex, add, polar, lerp, mod, setInst, rng, env } from './util.js?v=947ddbf31bad';
-import { R } from './data.js?v=947ddbf31bad';
+import { TAU, mat, glowMat, signMat, textTex, add, polar, lerp, mod, setInst, rng, env } from './util.js?v=0081e09f0372';
+import { R } from './data.js?v=0081e09f0372';
 
 /*
  * 부산탑. 부산역사문화대전의 1970년대 사진과 기록(높이 23m, 둘레 24m, 아치형, ‘부’ 자 형상,

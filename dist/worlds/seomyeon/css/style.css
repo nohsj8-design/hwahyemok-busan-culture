@@ -694,3 +694,7 @@ body:has(#loading:not(.out)) #gate{visibility:hidden}
 @keyframes entry-reveal{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:600px){#loading{padding:24px 7vw;align-items:center;overflow:auto}.entry-marks{margin-bottom:24px}.entry-marks img{width:42px;height:42px}#entry-title{font-size:clamp(25px,7vw,38px)}.entry-note{margin-top:16px}.entry-line{margin:20px 0}}
 @media(prefers-reduced-motion:reduce){.entry-copy{animation:none}#loading{transition:none}.gate-card{animation:none}}
+
+/* Keep the entrance reachable in short embedded/mobile viewports. */
+#loading{align-items:flex-start;overflow-y:auto;padding:clamp(18px,5vh,56px) 6vw}.entry-copy{margin-block:auto}
+

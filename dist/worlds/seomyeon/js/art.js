@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { save, persist, MAX } from './store.js?v=947ddbf31bad';
-import { POSTER_KINDS, POSTER_COLORS, POSTER_DEFAULTS, MEDIA, R } from './data.js?v=947ddbf31bad';
-import { DISPLAY_FONT, wrapText, TAU, rng } from './util.js?v=947ddbf31bad';
-import * as ui from './ui.js?v=947ddbf31bad';
+import { save, persist, MAX } from './store.js?v=0081e09f0372';
+import { POSTER_KINDS, POSTER_COLORS, POSTER_DEFAULTS, MEDIA, R } from './data.js?v=0081e09f0372';
+import { DISPLAY_FONT, wrapText, TAU, rng } from './util.js?v=0081e09f0372';
+import * as ui from './ui.js?v=0081e09f0372';
 
 /*
  * 광장의 미술.
