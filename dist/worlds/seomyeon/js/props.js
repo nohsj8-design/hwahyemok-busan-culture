@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { TAU, deg, polar, faceCenter, faceOut, mat, glowMat, signMat, add, textTex, canvasTex, wrapText, DISPLAY_FONT } from './util.js?v=0081e09f0372';
-import { R } from './data.js?v=0081e09f0372';
+import { TAU, deg, polar, faceCenter, faceOut, mat, glowMat, signMat, add, textTex, canvasTex, wrapText, DISPLAY_FONT } from './util.js?v=2dc94ba0912d';
+import { R } from './data.js?v=2dc94ba0912d';
 
 /** 광장의 장소들. stations: 가까이 가면 행동 버튼이 뜨는 자리 */
 export function buildProps(scene, world) {
@@ -71,7 +71,7 @@ export function buildProps(scene, world) {
 
   /* ---------- 포토존 ---------- */
   {
-    const { g, a } = spot(47.5, 29);
+    const { g, a } = spot(137.5, 29);   // face the tower broadside, aligned with the subway entrance
     add(g, new THREE.CylinderGeometry(1.6, 1.7, 0.1, 32), glowMat(0xff5fa8, 1.6, 0.25, 0x8a3a5a), -1.4, 0.05, 2.4);
     add(g, new THREE.CylinderGeometry(1.25, 1.25, 0.11, 32), white, -1.4, 0.06, 2.4);
     const tri = new THREE.Group();

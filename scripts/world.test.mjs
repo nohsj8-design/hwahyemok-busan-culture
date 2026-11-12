@@ -13,7 +13,7 @@ test('world ships only static runtime files and all local module imports resolve
  for(const file of readdirSync(new URL('js/',base))){
   const js=read('js/'+file);
   execFileSync(process.execPath,['--input-type=module','--check'],{input:js});
-  for(const [,dest] of js.matchAll(/['"](\.\/[^'"?]+\.js)\?v=[a-f0-9]{12}['"]/g))assert.ok(existsSync(new URL('js/'+dest,base)),file+': '+dest);
+  for(const [,dest] of js.matchAll(/['"](\.\/[^'"?]+\.m?js)\?v=[a-f0-9]{12}['"]/g))assert.ok(existsSync(new URL('js/'+dest,base)),file+': '+dest);
  }
  assert.doesNotMatch(read('js/main.js'),/window\.__sm|location\.search\.includes\('debug'\)/);
 });

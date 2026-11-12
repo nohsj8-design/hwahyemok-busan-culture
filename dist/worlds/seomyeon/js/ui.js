@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { save, persist, MAX } from './store.js?v=0081e09f0372';
-import { FACTS, IF_STORY, COLORS, HATS, INSTRUMENTS, MEDIA, SKINS, HAIRS, HAIR_COLORS, BODIES, AGES, instOf, mediumOf } from './data.js?v=0081e09f0372';
-import { DISPLAY_FONT } from './util.js?v=0081e09f0372';
-import { CREDIT } from './samples.js?v=0081e09f0372';
+import { save, persist, MAX } from './store.js?v=2dc94ba0912d';
+import { FACTS, IF_STORY, COLORS, HATS, INSTRUMENTS, MEDIA, SKINS, HAIRS, HAIR_COLORS, BODIES, AGES, instOf, mediumOf } from './data.js?v=2dc94ba0912d';
+import { DISPLAY_FONT } from './util.js?v=2dc94ba0912d';
+import { CREDIT } from './samples.js?v=2dc94ba0912d';
 
 const $ = (id) => document.getElementById(id);
 const hex = (c) => '#' + c.toString(16).padStart(6, '0');

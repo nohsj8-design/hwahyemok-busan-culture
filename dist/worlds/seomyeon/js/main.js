@@ -4,24 +4,24 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
-import { TAU, clamp, angDiff, rng, deg } from './util.js?v=0081e09f0372';
-import { R, ROADS, CHEERS, DAY_LEN, DAY_PHASES, instOf, mediumOf, allText } from './data.js?v=0081e09f0372';
-import { save, persist } from './store.js?v=0081e09f0372';
-import { audioInit, audioSet, sfx } from './audio.js?v=0081e09f0372';
-import { getBillboard } from './feeds.js?v=0081e09f0372';
-import { buildWorld } from './world.js?v=0081e09f0372';
-import { buildTower } from './tower.js?v=0081e09f0372';
-import { buildProps } from './props.js?v=0081e09f0372';
-import { buildTraffic } from './traffic.js?v=0081e09f0372';
-import { buildBirds } from './birds.js?v=0081e09f0372';
-import { buildFx } from './fx.js?v=0081e09f0372';
-import { buildMusic } from './music.js?v=0081e09f0372';
-import { buildArt } from './art.js?v=0081e09f0372';
-import { buildLights } from './lights.js?v=0081e09f0372';
-import { buildXmas } from './xmas.js?v=0081e09f0372';
-import { buildStreets } from './streets.js?v=0081e09f0372';
-import { makeAvatar, makeCrowd, lookOf } from './avatar.js?v=0081e09f0372';
-import * as ui from './ui.js?v=0081e09f0372';
+import { TAU, clamp, angDiff, rng, deg } from './util.js?v=2dc94ba0912d';
+import { R, ROADS, CHEERS, DAY_LEN, DAY_PHASES, instOf, mediumOf, allText } from './data.js?v=2dc94ba0912d';
+import { save, persist } from './store.js?v=2dc94ba0912d';
+import { audioInit, audioSet, sfx } from './audio.js?v=2dc94ba0912d';
+import { getBillboard } from './feeds.js?v=2dc94ba0912d';
+import { buildWorld } from './world.js?v=2dc94ba0912d';
+import { buildTower, TOWER_FRONT_YAW } from './tower.js?v=2dc94ba0912d';
+import { buildProps } from './props.js?v=2dc94ba0912d';
+import { buildTraffic } from './traffic.js?v=2dc94ba0912d';
+import { buildBirds } from './birds.js?v=2dc94ba0912d';
+import { buildFx } from './fx.js?v=2dc94ba0912d';
+import { buildMusic } from './music.js?v=2dc94ba0912d';
+import { buildArt } from './art.js?v=2dc94ba0912d';
+import { buildLights } from './lights.js?v=2dc94ba0912d';
+import { buildXmas } from './xmas.js?v=2dc94ba0912d';
+import { buildStreets } from './streets.js?v=2dc94ba0912d';
+import { makeAvatar, makeCrowd, lookOf } from './avatar.js?v=2dc94ba0912d';
+import * as ui from './ui.js?v=2dc94ba0912d';
 
 const $ = (id) => document.getElementById(id);
 // Public build: developer console helpers are intentionally omitted.
@@ -186,6 +186,11 @@ const vA = new THREE.Vector3(), vB = new THREE.Vector3(), vC = new THREE.Vector3
 function cameraUpdate(dt) {
   let dist = cam.dist, pitch = cam.pitch, kPos = 6, kLook = 9;
   if (!S.started) {
+    if ($('loading') && !$('loading').classList.contains('out')) {
+      const distance=window.innerWidth<700?47:43;
+      cam.pos.set(Math.sin(TOWER_FRONT_YAW)*distance,14.5,Math.cos(TOWER_FRONT_YAW)*distance);
+      cam.look.set(0,11.5,0);camera.position.copy(cam.pos);camera.lookAt(cam.look);return;
+    }
     // 입장 화면: 내 아바타를 가까이에서, 탑을 배경으로
     const o = vC.set(player.pos.x, 0, player.pos.z).normalize();
     const wide = window.innerWidth > 760;

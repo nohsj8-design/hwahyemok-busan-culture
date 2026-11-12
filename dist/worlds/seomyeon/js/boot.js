@@ -3,7 +3,7 @@ const timer=setTimeout(()=>{
  const loading=document.querySelector('#loading .ld-sub');
  if(loading)loading.textContent='로딩이 오래 걸립니다. 인터넷 연결과 WebGL 지원을 확인해주세요.';
 },20000);
-try{await import('./main.js?v=0081e09f0372');}
+try{await import('./main.js?v=2dc94ba0912d');}
 catch{
  const stage=document.querySelector('#loading');
  if(stage){stage.classList.remove('out');stage.replaceChildren();
