@@ -70,16 +70,44 @@
         <span class="nav-group-label" id="nav-space-label"><span class="nav-icon" data-icon="space" aria-hidden="true"></span>공간</span>
         <a href="/map.html" data-nav="plaza"><span class="nav-icon" data-icon="seomyeon" aria-hidden="true"></span>서면 광장<span class="nav-pill is-open">입장 가능</span></a>
         <a href="/loading-mokgong.html" data-nav="mokgong"><span class="nav-icon" data-icon="mokgong" aria-hidden="true"></span>목공방<span class="nav-pill is-draft">가제</span></a>
-        <a href="/loading-hwahye.html" data-nav="hwahye"><span class="nav-icon" data-icon="hwahye" aria-hidden="true"></span>화혜 공방<span class="nav-pill is-draft">가제</span></a>
+        <a href="/loading-hwahye.html" data-nav="hwahye" class="active" aria-current="page"><span class="nav-icon" data-icon="hwahye" aria-hidden="true"></span>화혜 공방<span class="nav-pill is-draft">가제</span></a>
       </div>
       <a href="/heritage.html" data-nav="heritage"><span class="nav-icon" data-icon="artists" aria-hidden="true"></span>예술가<span class="nav-pill is-soon">준비 중</span></a>
       <a href="/about.html" data-nav="about"><span class="nav-icon" data-icon="story" aria-hidden="true"></span>화혜목 이야기</a>
     </nav>
     <div class="header-actions"><button class="chat-trigger" type="button" data-chat-open aria-controls="navigation-chat" aria-expanded="false" aria-haspopup="dialog" disabled>탐색 도우미</button><button class="icon-button" data-action="search" aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button class="archive-button" data-action="collection" aria-label="나의 모음집"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>나의 모음집</span><span class="save-count" hidden>0</span></button><button class="icon-button menu-toggle" data-action="menu" aria-label="메뉴 열기"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 17h18"/></svg></button></div>
   </header>
-  <nav class="mobile-dock" aria-label="모바일 하단 메뉴"><a href="/main.html" data-nav="home"><span class="nav-icon" data-icon="main" aria-hidden="true"></span>MAIN</a><a href="/main.html#worlds" data-nav="space"><span class="nav-icon" data-icon="space" aria-hidden="true"></span>공간</a><a href="/heritage.html" data-nav="heritage"><span class="nav-icon" data-icon="artists" aria-hidden="true"></span>예술가</a><a href="/about.html" data-nav="about"><span class="nav-icon" data-icon="story" aria-hidden="true"></span>이야기</a></nav>
-  <main id="main" tabindex="-1"></main>
-  <footer class="footer hwm-footer">
+  <nav class="mobile-dock" aria-label="모바일 하단 메뉴"><a href="/main.html" data-nav="home"><span class="nav-icon" data-icon="main" aria-hidden="true"></span>MAIN</a><a href="/main.html#worlds" data-nav="space" class="active" aria-current="page"><span class="nav-icon" data-icon="space" aria-hidden="true"></span>공간</a><a href="/heritage.html" data-nav="heritage"><span class="nav-icon" data-icon="artists" aria-hidden="true"></span>예술가</a><a href="/about.html" data-nav="about"><span class="nav-icon" data-icon="story" aria-hidden="true"></span>이야기</a></nav>
+  <main id="main" tabindex="-1" class="hwm-soon is-hwahye" data-view="hwahye">
+    <nav class="hwm-crumb" aria-label="현재 위치"><a href="/main.html">MAIN</a><span>/</span><a href="/main.html#worlds">공간</a><span>/</span><b>화혜 공방</b></nav>
+    <div class="hwm-soon-grid">
+      <figure class="hwm-soon-cover">
+        <img src="/assets/redesign/worlds/world-hwahye-cover-locked.webp" alt="문 너머로 보이는 화혜 공방 작업대">
+        <img class="cover-emblem" src="/assets/design/emblems/emblem-hwahye.svg" alt="">
+        <img class="cover-seal" src="/assets/redesign/ui/coming-soon-seal-paper.svg" alt="">
+        <span class="cover-status">가제 · 준비 중</span>
+        <figcaption>AI 콘셉트 이미지 · 최종 공간 아님</figcaption>
+      </figure>
+      <div class="hwm-soon-copy">
+        <div class="eyebrow">WORLD 03 / COMING SOON</div>
+        <h1>화혜 공방 <small>(가제)</small></h1>
+        <span class="hwm-axis">화혜목의 ‘화혜’ · 전통 가죽신 화혜신의 축</span>
+        <p class="lead">한지 문 너머 작업대 위에 수놓은 꽃신과 실타래가 놓여 있습니다. 가죽을 다듬고 비단을 씌워 신 한 켤레를 짓는 손끝을 따라가는 방이 될 예정입니다.</p>
+        <p class="lead">문이 열리면 이곳과 이어질 장인의 자리도 함께 채워집니다.</p>
+        <div class="hwm-soon-state">
+          <img src="/assets/redesign/states/state-hwahye-coming-soon.svg" alt="">
+          <div><strong>아직 문이 열리지 않았습니다</strong><div class="hwm-progress" aria-hidden="true"><i></i></div><small>이름과 구성은 정하는 중 · 열리면 MAIN 공간 카드에 먼저 표시됩니다</small></div>
+        </div>
+      </div>
+    </div>
+    <h2 class="hwm-next-title">여기서 이어 가기</h2>
+    <div class="hwm-next">
+      <a class="hwm-step" href="/about.html"><span class="nav-icon" data-icon="story" aria-hidden="true"></span><strong>화혜목 이야기</strong><p>화혜와 목조각, 두 축이 왜 한 이름이 되었는지 읽어 보세요.</p><i>읽기 →</i></a>
+      <a class="hwm-step is-slot" href="/heritage.html#heritage"><img src="/assets/redesign/artists/artist-slot-heritage.svg" alt=""><strong>이 공방과 이어질 장인 자리</strong><p>아직 비어 있습니다. 소개가 정해지면 이 자리에 붙습니다.</p><i>예술가 · 준비 중</i></a>
+      <div class="hwm-step"><span class="nav-icon" data-icon="space" aria-hidden="true"></span><strong>다른 공간</strong><p>세 공간은 같은 자리에 나란히 있습니다.</p><ul class="hwm-peers"><li><a href="/map.html"><span class="nav-icon" data-icon="seomyeon" aria-hidden="true"></span>서면 광장<span class="nav-pill is-open">입장 가능</span></a></li><li><a href="/loading-mokgong.html"><span class="nav-icon" data-icon="mokgong" aria-hidden="true"></span>목공방<span class="nav-pill is-draft">가제</span></a></li></ul></div>
+    </div>
+  </main>
+  <footer class="footer hwm-footer is-compact">
     <div class="footer-bottom"><div class="footer-identity"><strong>화혜목</strong><span>© 2026 HWA HYE MOK. MADE OF BUSAN.</span></div><div class="footer-links"><button data-action="notice">이용 안내</button><button data-action="privacy">개인정보 안내</button><button data-action="credits">콘텐츠 출처</button><a href="#main">맨 위로 ↑</a></div></div>
     <p class="demo-footer">화혜목 컨셉 사이트 · 부산 로컬 디지털 체험 프로토타입입니다. 실존 예술가 소개는 아직 공란입니다.</p>
   </footer>

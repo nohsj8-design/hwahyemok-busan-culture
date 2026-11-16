@@ -78,8 +78,20 @@
     <div class="header-actions"><button class="chat-trigger" type="button" data-chat-open aria-controls="navigation-chat" aria-expanded="false" aria-haspopup="dialog" disabled>탐색 도우미</button><button class="icon-button" data-action="search" aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button class="archive-button" data-action="collection" aria-label="나의 모음집"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>나의 모음집</span><span class="save-count" hidden>0</span></button><button class="icon-button menu-toggle" data-action="menu" aria-label="메뉴 열기"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 17h18"/></svg></button></div>
   </header>
   <nav class="mobile-dock" aria-label="모바일 하단 메뉴"><a href="/main.html" data-nav="home"><span class="nav-icon" data-icon="main" aria-hidden="true"></span>MAIN</a><a href="/main.html#worlds" data-nav="space"><span class="nav-icon" data-icon="space" aria-hidden="true"></span>공간</a><a href="/heritage.html" data-nav="heritage"><span class="nav-icon" data-icon="artists" aria-hidden="true"></span>예술가</a><a href="/about.html" data-nav="about"><span class="nav-icon" data-icon="story" aria-hidden="true"></span>이야기</a></nav>
-  <main id="main" tabindex="-1"></main>
-  <footer class="footer hwm-footer">
+  <main id="main" tabindex="-1" class="page-screen" data-view="collection">
+    <div class="page-kicker eyebrow">COLLECTION / 나의 모음집</div>
+    <h1>나의 모음집</h1>
+    <p class="page-lead">광장에서 모을 수 있는 배지와 짧은 기록의 자리입니다. 아직 획득한 것이 없으며, 아래는 잠긴 상태의 예시입니다.</p>
+    <div class="filters" style="margin-top:18px;"><button class="filter active" aria-pressed="true" type="button">전체</button><button class="filter" aria-pressed="false" type="button">배지</button><button class="filter" aria-pressed="false" type="button">기억</button></div>
+    <div class="book-grid">
+      <article class="book-card is-locked"><img src="/assets/design/badges/badge-first-step-locked.svg" alt=""><h3>첫 발자국</h3><p>광장에 처음 들어설 때. 아직 잠겨 있습니다.</p></article>
+      <article class="book-card is-locked"><img src="/assets/design/badges/badge-memory-line-locked.svg" alt=""><h3>한 줄의 기억</h3><p>남긴 짧은 기록을 모을 때. 아직 잠겨 있습니다.</p></article>
+      <article class="book-card is-locked"><img src="/assets/design/badges/badge-plaza-sound-locked.svg" alt=""><h3>광장의 소리</h3><p>버스킹 스팟에서 귀를 기울일 때. 아직 잠겨 있습니다.</p></article>
+    </div>
+    <div class="hwm-empty"><img src="/assets/redesign/states/empty-collection.svg" alt=""><div><h2>아직 담은 기록이 없습니다</h2><p>획득하지 않은 배지를 열린 것처럼 보여 주지 않습니다. 서면 광장에서 연주하거나 그림을 남기면 여기로 이어집니다.</p></div><a class="button" href="/map.html">PLAY / 광장 입장</a></div>
+    <div class="hwm-util"><span>광장 기록 관리</span><button class="button outline" data-action="clear-world">광장 기록 지우기</button><span id="world-result" role="status"></span></div>
+  </main>
+  <footer class="footer hwm-footer is-compact">
     <div class="footer-bottom"><div class="footer-identity"><strong>화혜목</strong><span>© 2026 HWA HYE MOK. MADE OF BUSAN.</span></div><div class="footer-links"><button data-action="notice">이용 안내</button><button data-action="privacy">개인정보 안내</button><button data-action="credits">콘텐츠 출처</button><a href="#main">맨 위로 ↑</a></div></div>
     <p class="demo-footer">화혜목 컨셉 사이트 · 부산 로컬 디지털 체험 프로토타입입니다. 실존 예술가 소개는 아직 공란입니다.</p>
   </footer>

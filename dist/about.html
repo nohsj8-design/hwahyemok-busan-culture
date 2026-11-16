@@ -73,13 +73,33 @@
         <a href="/loading-hwahye.html" data-nav="hwahye"><span class="nav-icon" data-icon="hwahye" aria-hidden="true"></span>화혜 공방<span class="nav-pill is-draft">가제</span></a>
       </div>
       <a href="/heritage.html" data-nav="heritage"><span class="nav-icon" data-icon="artists" aria-hidden="true"></span>예술가<span class="nav-pill is-soon">준비 중</span></a>
-      <a href="/about.html" data-nav="about"><span class="nav-icon" data-icon="story" aria-hidden="true"></span>화혜목 이야기</a>
+      <a href="/about.html" data-nav="about" class="active" aria-current="page"><span class="nav-icon" data-icon="story" aria-hidden="true"></span>화혜목 이야기</a>
     </nav>
     <div class="header-actions"><button class="chat-trigger" type="button" data-chat-open aria-controls="navigation-chat" aria-expanded="false" aria-haspopup="dialog" disabled>탐색 도우미</button><button class="icon-button" data-action="search" aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button class="archive-button" data-action="collection" aria-label="나의 모음집"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>나의 모음집</span><span class="save-count" hidden>0</span></button><button class="icon-button menu-toggle" data-action="menu" aria-label="메뉴 열기"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 17h18"/></svg></button></div>
   </header>
-  <nav class="mobile-dock" aria-label="모바일 하단 메뉴"><a href="/main.html" data-nav="home"><span class="nav-icon" data-icon="main" aria-hidden="true"></span>MAIN</a><a href="/main.html#worlds" data-nav="space"><span class="nav-icon" data-icon="space" aria-hidden="true"></span>공간</a><a href="/heritage.html" data-nav="heritage"><span class="nav-icon" data-icon="artists" aria-hidden="true"></span>예술가</a><a href="/about.html" data-nav="about"><span class="nav-icon" data-icon="story" aria-hidden="true"></span>이야기</a></nav>
-  <main id="main" tabindex="-1"></main>
-  <footer class="footer hwm-footer">
+  <nav class="mobile-dock" aria-label="모바일 하단 메뉴"><a href="/main.html" data-nav="home"><span class="nav-icon" data-icon="main" aria-hidden="true"></span>MAIN</a><a href="/main.html#worlds" data-nav="space"><span class="nav-icon" data-icon="space" aria-hidden="true"></span>공간</a><a href="/heritage.html" data-nav="heritage"><span class="nav-icon" data-icon="artists" aria-hidden="true"></span>예술가</a><a href="/about.html" data-nav="about" class="active" aria-current="page"><span class="nav-icon" data-icon="story" aria-hidden="true"></span>이야기</a></nav>
+  <main id="main" tabindex="-1" class="" data-view="about">
+    <header class="story-hero">
+      <img class="story-bg" src="/assets/design/keyart/story-header.jpg" alt="">
+      <div class="story-copy">
+        <div class="eyebrow">ABOUT / 화혜목 이야기</div>
+        <h1>서로 다른 시간이 만나,<br>우리의 취향이 되는 곳.</h1>
+        <p>부산의 무형유산 장인과 인디 작가를 한 자리에서 잇는 자리입니다. 아래는 방향을 밝히는 짧은 글이며, 창작된 연혁이나 인명은 넣지 않았습니다.</p>
+      </div>
+    </header>
+    <section class="story-body">
+      <article class="story-block" style="grid-column:1/-1">
+        <h2>두 개의 축</h2>
+        <div class="hwm-axes">
+          <div class="hwm-axis-card is-heritage"><div class="band" aria-hidden="true"></div><div class="body"><h3>무형유산 장인</h3><p>오래 이어진 손끝의 기술입니다. 화혜목의 ‘화혜’(전통 가죽신)와 ‘목’(불상 목조각)이 이 축에서 왔습니다.</p><div class="chips"><a href="/loading-mokgong.html"><span class="nav-icon" data-icon="mokgong"></span>목공방<span class="nav-pill is-draft">가제</span></a><a href="/loading-hwahye.html"><span class="nav-icon" data-icon="hwahye"></span>화혜 공방<span class="nav-pill is-draft">가제</span></a></div></div></div>
+          <div class="hwm-axis-card is-indie"><div class="band" aria-hidden="true"></div><div class="body"><h3>인디 작가</h3><p>거리와 광장에서 오늘의 창작을 하는 작가들입니다. 첫 공간인 서면 광장이 이 축과 이어집니다.</p><div class="chips"><a href="/map.html"><span class="nav-icon" data-icon="seomyeon"></span>서면 광장<span class="nav-pill is-open">입장 가능</span></a></div></div></div>
+        </div>
+      </article>
+      <article class="story-block"><h2>현대로 넘어온 서면 로터리 부산탑</h2><p>부산의 도시 기억에서 영감을 얻은 상상의 3D 광장입니다. 역사적 고증이나 실제 공간의 정확한 재현을 주장하지 않습니다. 광장에서 걷고 연주하고 그릴 수 있습니다.</p></article>
+      <article class="story-block"><h2>화혜목이라는 이름</h2><p>전통 가죽신 화혜신의 ‘화혜’와 불상 목조각의 ‘목’을 이어 만들었습니다. AI는 이미지와 웹 구현 등 필요한 제작 영역의 도구로 활용합니다. 공방 이름은 가제입니다.</p></article>
+    </section>
+  </main>
+  <footer class="footer hwm-footer is-compact">
     <div class="footer-bottom"><div class="footer-identity"><strong>화혜목</strong><span>© 2026 HWA HYE MOK. MADE OF BUSAN.</span></div><div class="footer-links"><button data-action="notice">이용 안내</button><button data-action="privacy">개인정보 안내</button><button data-action="credits">콘텐츠 출처</button><a href="#main">맨 위로 ↑</a></div></div>
     <p class="demo-footer">화혜목 컨셉 사이트 · 부산 로컬 디지털 체험 프로토타입입니다. 실존 예술가 소개는 아직 공란입니다.</p>
   </footer>

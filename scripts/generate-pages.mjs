@@ -1,7 +1,32 @@
 import {readFileSync,writeFileSync} from 'node:fs';
+import vm from 'node:vm';
 const base=new URL('../dist/',import.meta.url);
 const template=readFileSync(new URL('index.html',base),'utf8');
-writeFileSync(new URL('main.html',base),template);
+const context={window:{}};
+vm.runInNewContext(readFileSync(new URL('experience-views.js',base),'utf8'),context);
+const views=context.window.hwahyemokViews;
+function renderInitialPage(html,route){
+ const view=route==='indie'?'heritage':route;
+ const className={plaza:'plaza-stage',collection:'page-screen',mokgong:'hwm-soon is-mokgong',hwahye:'hwm-soon is-hwahye'}[route]||'';
+ let content=views[view];
+ if(route==='indie'){
+  content=content.replace(/<article\b([^>]*data-slot="heritage"[^>]*)>/g,'<article$1 hidden>')
+   .replace(/<button\b[^>]*data-artist-filter="([^"]+)"[^>]*>/g,(tag,filter)=>tag.replace(/class="[^"]*"/,'class="filter'+(filter==='indie'?' active':'')+'"').replace(/aria-pressed="[^"]*"/,'aria-pressed="'+(filter==='indie')+'"'));
+ }
+ html=html.replace(/<main\b[^>]*id="main"[^>]*>[\s\S]*?<\/main>/,()=>`<main id="main" tabindex="-1" class="${className}" data-view="${route}">${content}</main>`);
+ html=html.replace(/<body\b[^>]*>/,'<body'+(['plaza','loading'].includes(route)?' class="in-plaza"':'')+'>');
+ html=html.replace(/<footer class="([^"]*)"/,(_,classes)=>'<footer class="'+classes.replace(/\s*is-compact/g,'')+(route==='home'?'':' is-compact')+'"');
+ const navKey={indie:'heritage',loading:'plaza'}[route]||route;
+ const dockKey=['plaza','loading','mokgong','hwahye'].includes(route)?'space':navKey;
+ html=html.replace(/<nav class="(desktop-nav|mobile-dock)"[\s\S]*?<\/nav>/g,(nav,type)=>nav.replace(/<a\b[^>]*data-nav="([^"]+)"[^>]*>/g,(tag,key)=>{
+  tag=tag.replace(/\sclass="active"|\saria-current="page"/g,'');
+  return key===(type==='desktop-nav'?navKey:dockKey)?tag.replace(/>$/,' class="active" aria-current="page">'):tag;
+ }));
+ return html;
+}
+const home=renderInitialPage(template,'home');
+writeFileSync(new URL('index.html',base),home);
+writeFileSync(new URL('main.html',base),home);
 const root='https://hwahyemok-busan-culture.vercel.app/';
 for(const [file,title] of [['heritage.html','예술가'],['indie.html','예술가'],['about.html','화혜목 이야기'],['collection.html','나의 모음집'],['loading.html','광장 입장'],['map.html','서면 광장'],['loading-mokgong.html','목공방 (가제)'],['loading-hwahye.html','화혜 공방 (가제)'],['404.html','페이지 없음']]){
  let html=template;
@@ -14,6 +39,7 @@ for(const [file,title] of [['heritage.html','예술가'],['indie.html','예술�
  html=html.replace(/(<link rel="canonical" href=")[^"]+/, '$1'+root+file).replace(/(<meta property="og:url" content=")[^"]+/,'$1'+root+file);
  html=html.replace(/<title>[^<]+<\/title>/,'<title>화혜목 — '+title+'</title>');
  html=html.replace(/(<meta (?:property="og:title"|name="twitter:title") content=")[^"]+/g,'$1화혜목 — '+title);
- writeFileSync(new URL(file,base),html);
+ const route={'heritage.html':'heritage','indie.html':'indie','about.html':'about','collection.html':'collection','loading.html':'loading','map.html':'plaza','loading-mokgong.html':'mokgong','loading-hwahye.html':'hwahye','404.html':'notfound'}[file];
+ writeFileSync(new URL(file,base),renderInitialPage(html,route));
 }
 console.log('Generated MAIN, category, story and experience HTML pages.');
