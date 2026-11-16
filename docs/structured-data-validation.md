@@ -14,4 +14,4 @@ JSON 구문, 고유 ID, HTTPS URL, 그래프 참조, 한국어 설명, 허용 �
 
 ## 검증 범위
 
-이 검사는 저장소 파일에 대한 로컬 검사입니다. 현재 변경본의 외부 Schema.org Validator, Googlebot 접근, Search Console 색인 및 리치 결과 검증을 완료했다는 뜻은 아닙니다.
+이 검사는 저장소 파일에 대한 로컬 검사입니다.
