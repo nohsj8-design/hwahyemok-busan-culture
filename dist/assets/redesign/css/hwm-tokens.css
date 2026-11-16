@@ -1,0 +1,32 @@
+/* HWAHYEMOK redesign tokens (2026-11-16). Load AFTER /style.css, /dashboard.css, /experience.css.
+   The colour values are the live site's existing tokens; nothing new is introduced except the tile/asset variables. */
+:root {
+  /* live palette (unchanged) */
+  --paper: #f4f2eb;
+  --ink: #242822;
+  --red: #ed492c;          /* coral */
+  --line: #d6d6cb;
+  --muted: #6f746b;
+  --green: #dfe4d7;
+  /* derived (used by components) */
+  --paper-2: #fffdf8;      /* raised card on paper */
+  --paper-3: #ebe8de;      /* sidebar hover */
+  --ink-2: #141612;        /* world card body (game panel) */
+  --ink-line: #3a3d35;
+  --coral-tint: rgba(237, 73, 44, .12);
+  --coral-line: rgba(237, 73, 44, .38);
+  --coral-glow: 0 0 0 1px rgba(237, 73, 44, .55), 0 10px 28px rgba(237, 73, 44, .28);
+  --radius-s: 8px; --radius-m: 12px; --radius-l: 16px;
+  --sidebar-w: 230px;      /* unchanged live width */
+  --font-sans: Pretendard, "Pretendard Variable", -apple-system, "Apple SD Gothic Neo", sans-serif;
+  --font-en: "DM Sans", Pretendard, sans-serif;
+
+  /* tiles: content surfaces only. NEVER on .prototype-banner or .header (sidebar) */
+  --tile-seomyeon-mosaic: url("/assets/redesign/tiles/tile-seomyeon-retro-mosaic-512.webp");
+  --tile-seomyeon-terrazzo: url("/assets/redesign/tiles/tile-seomyeon-terrazzo-512.webp");
+  --tile-mokgong-lattice: url("/assets/redesign/tiles/tile-mokgong-kkotsalmun-512.webp");
+  --tile-hwahye-silk: url("/assets/redesign/tiles/tile-hwahye-silk-damask-512.webp");
+  --tile-heritage-wave: url("/assets/redesign/tiles/tile-heritage-cheonghaepa-512.webp");
+  --tile-heritage-lacquer: url("/assets/redesign/tiles/tile-heritage-ottchil-najeon-512.webp");
+  --tile-paper-plaster: url("/assets/redesign/tiles/tile-paper-lime-plaster-1024.webp");
+}

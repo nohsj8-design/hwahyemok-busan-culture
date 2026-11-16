@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#f3f1e9" />
-  <meta name="description" content="부산 로컬 문화를 탐험과 상호작용으로 경험하는 화혜목 디지털 체험 프로토타입. 서면 광장 3D 체험과 준비 중인 공방을 만나보세요." />
+  <meta name="description" content="부산의 무형유산 장인과 인디 작가를 세 개의 공간에서 만나는 화혜목 디지털 체험 프로토타입. 서면 광장 3D 체험을 먼저 열었습니다." />
   <meta property="og:title" content="화혜목 — 나의 모음집" />
   <link rel="canonical" href="https://hwahyemok-busan-culture.vercel.app/collection.html" />
   <meta property="og:url" content="https://hwahyemok-busan-culture.vercel.app/collection.html" />
@@ -16,7 +16,6 @@
   <meta property="og:description" content="부산 로컬 디지털 체험 프로토타입 · 서면 광장 3D 체험" />
   <meta property="og:image" content="https://hwahyemok-busan-culture.vercel.app/assets/prototype.svg" />
   <title>화혜목 — 나의 모음집</title>
-  <!-- This is a concept platform. Demo programs must never be marked as events or offers. -->
   <script id="site-structured-data" type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -28,7 +27,7 @@
       "name": "화혜목",
       "alternateName": "HWA HYE MOK",
       "inLanguage": "ko-KR",
-      "description": "부산 로컬 문화를 탐험과 상호작용으로 경험하는 웹 기반 디지털 문화 체험 서비스의 프로토타입입니다. 부산탑의 기억을 재해석한 3D 광장에서 걷고 연주하고 그리는 기획 예시·시연 서비스입니다. 실존 예술가·영상은 공란이며 실제 예약·결제는 제공하지 않습니다."
+      "description": "부산의 무형유산 장인과 인디 작가를 세 개의 공간에서 만나는 화혜목 디지털 체험 프로토타입. 서면 광장 3D 체험을 먼저 열었습니다. 실존 예술가 소개는 아직 공란입니다."
     },
     {
       "@type": "CollectionPage",
@@ -39,38 +38,50 @@
       "isPartOf": {
         "@id": "https://hwahyemok-busan-culture.vercel.app/#website"
       },
-      "description": "나의 모음집 화면의 프로토타입입니다. 부산 로컬 3D 광장을 체험하는 기획 예시·시연 상태입니다. 실존 예술가·영상·예약·결제는 제공하지 않습니다. 작품은 내 브라우저에만 저장합니다."
+      "description": "나의 모음집 화면의 프로토타입입니다. 부산의 세 공간과 무형유산 장인·인디 작가를 잇는 디지털 체험입니다. 실존 예술가 소개는 아직 공란입니다."
     }
   ]
 }
 </script>
-  <link rel="icon" type="image/png" href="/assets/hwahyemok-logo.png" />
+  <link rel="icon" href="/assets/redesign/favicon/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="/assets/redesign/favicon/favicon.svg" />
+  <link rel="apple-touch-icon" href="/assets/redesign/favicon/apple-touch-icon.png" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="stylesheet" href="/style.css" />
   <link rel="stylesheet" href="/chatbot.css" />
   <link rel="stylesheet" href="/dashboard.css" />
   <link rel="stylesheet" href="/experience.css" />
+  <link rel="stylesheet" href="/assets/redesign/css/hwm-tokens.css" />
+  <link rel="stylesheet" href="/assets/redesign/css/hwm-components.css" />
   <script src="/experience-views.js" defer></script>
   <script src="/app.js" defer></script>
   <script src="/experience.js" defer></script>
   <script src="/chatbot.js" type="module"></script>
 </head>
 <body>
-  <aside class="prototype-banner" role="note"><strong>PROTOTYPE · 부산 로컬 디지털 체험</strong><span>서면 광장 3D 체험 · 작품은 내 브라우저에만 저장 / 실제 제휴·예약·결제 없음</span></aside>
+  <aside class="prototype-banner" role="note"><strong>PROTOTYPE · 부산 로컬 디지털 체험</strong></aside>
   <a class="skip" href="#main">본문으로 바로가기</a>
   <header class="header">
-    <a href="/main.html" class="brand" aria-label="화혜목 홈"><img class="brand-mark" src="/assets/hwahyemok-logo.png" alt="" width="36" height="36"><span>화혜목</span><small>HWA HYE MOK</small></a>
-    <nav class="desktop-nav" aria-label="주 메뉴"><a href="/main.html" data-nav="home"><span class="nav-icon" data-icon="main" aria-hidden="true"></span>MAIN</a><a href="/heritage.html" data-nav="films"><span class="nav-icon" data-icon="worlds" aria-hidden="true"></span>무형유산 예술가</a><a href="/indie.html" data-nav="artists"><span class="nav-icon" data-icon="artists" aria-hidden="true"></span>인디 예술가</a><a href="/about.html" data-nav="about"><span class="nav-icon" data-icon="story" aria-hidden="true"></span>화혜목 이야기</a></nav>
+    <a href="/main.html" class="brand" aria-label="화혜목 홈"><img class="brand-mark" src="/assets/redesign/logo/logo-mark-256.png" alt="" width="36" height="36"><span>화혜목</span><small>HWA HYE MOK</small></a>
+    <nav class="desktop-nav" aria-label="주 메뉴">
+      <a href="/main.html" data-nav="home"><span class="nav-icon" data-icon="main" aria-hidden="true"></span>MAIN</a>
+      <div class="nav-group" role="group" aria-labelledby="nav-space-label">
+        <span class="nav-group-label" id="nav-space-label"><span class="nav-icon" data-icon="space" aria-hidden="true"></span>공간</span>
+        <a href="/map.html" data-nav="plaza"><span class="nav-icon" data-icon="seomyeon" aria-hidden="true"></span>서면 광장<span class="nav-pill is-open">입장 가능</span></a>
+        <a href="/loading-mokgong.html" data-nav="mokgong"><span class="nav-icon" data-icon="mokgong" aria-hidden="true"></span>목공방<span class="nav-pill is-draft">가제</span></a>
+        <a href="/loading-hwahye.html" data-nav="hwahye"><span class="nav-icon" data-icon="hwahye" aria-hidden="true"></span>화혜 공방<span class="nav-pill is-draft">가제</span></a>
+      </div>
+      <a href="/heritage.html" data-nav="heritage"><span class="nav-icon" data-icon="artists" aria-hidden="true"></span>예술가<span class="nav-pill is-soon">준비 중</span></a>
+      <a href="/about.html" data-nav="about"><span class="nav-icon" data-icon="story" aria-hidden="true"></span>화혜목 이야기</a>
+    </nav>
     <div class="header-actions"><button class="chat-trigger" type="button" data-chat-open aria-controls="navigation-chat" aria-expanded="false" aria-haspopup="dialog" disabled>탐색 도우미</button><button class="icon-button" data-action="search" aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button class="archive-button" data-action="collection" aria-label="나의 모음집"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>나의 모음집</span><span class="save-count" hidden>0</span></button><button class="icon-button menu-toggle" data-action="menu" aria-label="메뉴 열기"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 17h18"/></svg></button></div>
   </header>
-  <nav class="mobile-dock" aria-label="모바일 하단 메뉴"><a href="/main.html" data-nav="home"><span class="nav-icon" data-icon="main" aria-hidden="true"></span>MAIN</a><a href="/heritage.html" data-nav="films"><span class="nav-icon" data-icon="worlds" aria-hidden="true"></span>무형유산</a><a href="/indie.html" data-nav="artists"><span class="nav-icon" data-icon="artists" aria-hidden="true"></span>인디 예술가</a><a href="/about.html" data-nav="about"><span class="nav-icon" data-icon="story" aria-hidden="true"></span>이야기</a></nav>
+  <nav class="mobile-dock" aria-label="모바일 하단 메뉴"><a href="/main.html" data-nav="home"><span class="nav-icon" data-icon="main" aria-hidden="true"></span>MAIN</a><a href="/main.html#worlds" data-nav="space"><span class="nav-icon" data-icon="space" aria-hidden="true"></span>공간</a><a href="/heritage.html" data-nav="heritage"><span class="nav-icon" data-icon="artists" aria-hidden="true"></span>예술가</a><a href="/about.html" data-nav="about"><span class="nav-icon" data-icon="story" aria-hidden="true"></span>이야기</a></nav>
   <main id="main" tabindex="-1"></main>
-  <footer class="footer">
-    <div class="footer-top"><p>서로 다른 시간이 만나,<br>우리의 취향이 되는 곳.</p><a href="/about.html">화혜목의 이야기 <span>↗</span></a></div>
-    <div class="footer-wordmark" aria-hidden="true">화혜목<img class="project-footer-logo" src="/assets/hwahyemok-logo.png" alt="" width="120" height="120"></div>
-    <div class="footer-bottom"><span>© 2026 HWA HYE MOK. MADE OF BUSAN.</span><div><button data-action="notice">이용 안내</button><button data-action="privacy">개인정보 안내</button><button data-action="credits">콘텐츠 출처</button><a href="/main.html">맨 위로 ↑</a></div></div>
-    <p class="demo-footer">화혜목 컨셉 사이트 · 브라우저 기반 부산 로컬 디지털 체험을 기획하는 프로토타입입니다. 부산탑을 재해석한 3D 체험입니다. 작품은 내 브라우저에만 저장되며 실존 예술가·영상은 공란입니다. 예약·결제·제휴는 없습니다.</p>
+  <footer class="footer hwm-footer">
+    <div class="footer-bottom"><div class="footer-identity"><strong>화혜목</strong><span>© 2026 HWA HYE MOK. MADE OF BUSAN.</span></div><div class="footer-links"><button data-action="notice">이용 안내</button><button data-action="privacy">개인정보 안내</button><button data-action="credits">콘텐츠 출처</button><a href="#main">맨 위로 ↑</a></div></div>
+    <p class="demo-footer">화혜목 컨셉 사이트 · 부산 로컬 디지털 체험 프로토타입입니다. 실존 예술가 소개는 아직 공란입니다.</p>
   </footer>
   <dialog id="modal" aria-labelledby="modal-title"><div id="modal-content"></div><button class="modal-close icon-button" aria-label="닫기" data-action="close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -79,14 +90,14 @@
     <p id="chat-context"></p>
     <p id="chat-notice">등록된 사이트 콘텐츠를 안내하는 기본 도우미입니다. 대화는 외부로 전송·저장되지 않으며, 새로고침하면 지워집니다.</p>
     <ol id="chat-messages" role="log" aria-label="탐색 안내 대화" aria-live="polite" aria-relevant="additions" tabindex="0"></ol>
-    <div class="chat-prompts" aria-label="자주 묻는 탐색 질문"><button type="button" data-chat-prompt="무형유산 체험">무형유산 체험</button><button type="button" data-chat-prompt="인디 체험">인디 체험</button><button type="button" data-chat-prompt="현재 메뉴 안내">현재 메뉴 안내</button>
+    <div class="chat-prompts" aria-label="자주 묻는 탐색 질문"><button type="button" data-chat-prompt="공간 둘러보기">공간 둘러보기</button><button type="button" data-chat-prompt="예술가 보기">예술가 보기</button><button type="button" data-chat-prompt="현재 메뉴 안내">현재 메뉴 안내</button>
 
 
 
 
 
     </div>
-    <form id="chat-form"><label for="chat-input">궁금한 메뉴나 콘텐츠<input id="chat-input" type="text" maxlength="300" autocomplete="off" placeholder="예: 공예 체험은 어디서 하나요?" required></label><button type="submit">보내기</button></form>
+    <form id="chat-form"><label for="chat-input">궁금한 메뉴나 콘텐츠<input id="chat-input" type="text" maxlength="300" autocomplete="off" placeholder="예: 화혜 공방은 언제 열리나요?" required></label><button type="submit">보내기</button></form>
     <button id="chat-reset" type="button">대화 초기화</button>
   </dialog>
 </body>

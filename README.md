@@ -1,24 +1,27 @@
 # 화혜목
 
-부산 로컬 디지털 문화 체험 프로토타입. 2026-11-11 디자인 핸드오프의 키아트·엠블럼·패턴·아이콘을 기존 정적 사이트에 이식했습니다. 첫 맵은 Claude Code 제작본을 통합한 1인용 3D 광장입니다.
+부산 로컬 디지털 문화 체험 프로토타입. 2026-11-16 개선안의 메뉴·공간 카드·재질·로고를 기존 정적 사이트에 반영했습니다. 첫 맵은 Claude Code 제작본을 통합한 1인용 3D 광장입니다.
 
 ## 화면과 동작
 
 - MAIN: 동등한 세 월드 카드, 예술가 공란 및 분야 필터, 잠긴 배지 안내. 모바일은 월드 카드를 가로로 탐색합니다.
-- 기존 네 메뉴: MAIN, 무형유산 예술가, 인디 예술가, 화혜목 이야기. 프로그램 참여 기능은 제거했습니다.
+- 메뉴: MAIN / 공간(서면 광장·목공방·화혜 공방) / 예술가 / 화혜목 이야기. 모바일 독은 MAIN·공간·예술가·이야기입니다.
 - 서면: `map.html` → 실제 렌더링 위의 입장 연출 → 캐릭터 설정 → 걷기·연주·그리기. 전체 화면 주소는 `/worlds/seomyeon/index.html`입니다. 역사적으로 정확한 복원이 아닌 1인용 창작 공간입니다.
-- 목공방·화혜 공방은 가제이며 잠김 상태입니다. 입장 버튼을 제공하지 않습니다.
+- 목공방·화혜 공방은 가제이며 준비 중입니다. 각 카드의 미리보기에서 공간 콘셉트와 연결될 장인 자리를 확인합니다.
+- 예술가 소개는 `/heritage.html`로 통합했습니다. `/indie.html` 또는 `#indie`로 열면 인디 필터가 선택됩니다. 실존 인물의 이름·얼굴을 추가하지 않습니다.
 - 모음집: 사이트 배지는 아직 미획득입니다. 3D 광장 작품집은 별도로 운영하며 캐릭터·활동명(선택)·연주·그림·포스터·소원·설정을 localStorage에 저장합니다. 서버 저장·멀티플레이·채팅은 없습니다.
-- 검색 및 규칙 기반 탐색 도우미, 이용·개인정보·콘텐츠 안내, 사용자 동작에 따른 이전 로컬 시연 기록 삭제.
+- 검색 및 규칙 기반 탐색 도우미, 이용·개인정보·콘텐츠 안내, 사용자 동작에 따른 광장 기록 삭제.
 - 이름·연락처·예약·결제·기관 제휴·가짜 접속자 수를 추가하지 않았습니다.
 
 ## 로컬 실행·검증
 
 Node.js 20 이상. 의존성 설치 없이 `node server.mjs`로 실행하고 http://127.0.0.1:4173/main.html 을 엽니다.
 
-`npm run check`로 HTML 생성, JavaScript 구문, JSON-LD 및 13개 회귀 검사를 실행합니다. npm 없이도 package.json에 나열된 Node 명령을 직접 실행할 수 있습니다.
+`npm run check`로 HTML 생성, JavaScript 구문, JSON-LD 및 회귀 검사를 실행합니다. npm 없이도 package.json에 나열된 Node 명령을 직접 실행할 수 있습니다.
 
-공통 HTML은 `dist/index.html`, 각 화면의 신뢰된 정적 템플릿은 `dist/experience-views.js`, 기존 동작은 `dist/app.js`, 핀·필터 동작은 `dist/experience.js`입니다. 생성기 `scripts/generate-pages.mjs`가 MAIN과 개별 페이지의 URL·JSON-LD를 만듭니다. `dist/experience.css`는 기존 스타일 위에 핸드오프 디자인을 적용합니다. 에셋은 `dist/assets/design/`에 있습니다.
+공통 HTML은 `dist/index.html`, 각 화면의 신뢰된 정적 템플릿은 `dist/experience-views.js`, 메뉴·예술가 필터·검색 동작은 `dist/app.js`, 기타 화면 동작은 `dist/experience.js`입니다. 생성기 `scripts/generate-pages.mjs`가 MAIN과 개별 페이지의 URL·JSON-LD를 만듭니다. `dist/experience.css` 다음에 `dist/assets/redesign/css/hwm-tokens.css`와 `hwm-components.css`를 로드합니다. 기존 에셋 `dist/assets/design/`와 새 에셋 `dist/assets/redesign/`를 함께 사용합니다.
+
+`/programs.html`, `/story.html`, `/artists.html`은 MAIN으로 이동합니다. Vercel의 영구 리다이렉트와 로컬 서버의 301을 설정했습니다. 이번 개선에서 `dist/worlds/seomyeon/` 및 맵 iframe 동작은 변경하지 않았습니다.
 
 JSON-LD는 WebSite와 CollectionPage만 사용하며 Event·Offer·예약·가격·시연 일정을 게시하지 않습니다. 현재 검사는 로컬 회귀 검사이며 검색엔진의 리치 결과 인증은 아닙니다.
 

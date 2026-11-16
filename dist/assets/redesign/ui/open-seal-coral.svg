@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" fill="none" stroke="#ed492c" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <!-- 입장 가능 seal. No lettering. -->
+  <circle cx="48" cy="48" r="46" stroke-width="1.2" opacity=".55"/>
+  <circle cx="48" cy="48" r="37" stroke-width="1.6"/>
+  <g stroke-width="1.6" opacity=".8"><path d="M84.96 63.31L88.65 64.84"/><path d="M63.31 84.96L64.84 88.65"/><path d="M32.69 84.96L31.16 88.65"/><path d="M11.04 63.31L7.35 64.84"/><path d="M11.04 32.69L7.35 31.16"/><path d="M32.69 11.04L31.16 7.35"/><path d="M63.31 11.04L64.84 7.35"/><path d="M84.96 32.69L88.65 31.16"/></g>
+  <path d="M41 36v24l20-12z" fill="#ed492c" stroke-width="2"/>
+</svg>

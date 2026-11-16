@@ -66,25 +66,10 @@
   vertical-align: 1px;
 }
 
-/* Page field stays plain beige. Hanji tiles only in zones
-   (sidebar, craft slots) at a real tile size, low contrast. */
+/* Keep navigation surfaces plain; content materials come from redesign CSS. */
 .header {
   background-color: var(--paper);
-  background-image:
-    linear-gradient(rgba(244, 242, 235, 0.88), rgba(244, 242, 235, 0.90)),
-    url("/assets/design/patterns/pattern-hanji-embroidery-seamless.jpg");
-  background-size: auto, 280px 280px;
-  background-position: 0 0, 0 0;
-  background-repeat: no-repeat, repeat;
-}
-@media (min-width: 1001px) {
-  .header {
-    background-image:
-      linear-gradient(rgba(244, 242, 235, 0.86), rgba(244, 242, 235, 0.90)),
-      url("/assets/design/patterns/pattern-hanji-embroidery-seamless.jpg");
-    background-size: auto, 280px 280px;
-    background-repeat: no-repeat, repeat;
-  }
+  background-image: none;
 }
 
 
@@ -578,9 +563,7 @@
   mask-size: contain;
 }
 .nav-icon[data-icon="main"] { -webkit-mask-image: url("/assets/design/icons/icon-main.svg"); mask-image: url("/assets/design/icons/icon-main.svg"); }
-.nav-icon[data-icon="worlds"] { -webkit-mask-image: url("/assets/design/icons/icon-worlds.svg"); mask-image: url("/assets/design/icons/icon-worlds.svg"); }
 .nav-icon[data-icon="artists"] { -webkit-mask-image: url("/assets/design/icons/icon-artists.svg"); mask-image: url("/assets/design/icons/icon-artists.svg"); }
-.nav-icon[data-icon="programs"] { -webkit-mask-image: url("/assets/design/icons/icon-programs.svg"); mask-image: url("/assets/design/icons/icon-programs.svg"); }
 .nav-icon[data-icon="story"] { -webkit-mask-image: url("/assets/design/icons/icon-story.svg"); mask-image: url("/assets/design/icons/icon-story.svg"); }
 .nav-icon[data-icon="collection"] { -webkit-mask-image: url("/assets/design/icons/icon-collection.svg"); mask-image: url("/assets/design/icons/icon-collection.svg"); }
 .nav-icon[data-icon="search"] { -webkit-mask-image: url("/assets/design/icons/icon-search.svg"); mask-image: url("/assets/design/icons/icon-search.svg"); }

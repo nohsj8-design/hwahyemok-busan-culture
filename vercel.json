@@ -22,5 +22,22 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/programs.html",
+      "destination": "/main.html",
+      "permanent": true
+    },
+    {
+      "source": "/story.html",
+      "destination": "/main.html",
+      "permanent": true
+    },
+    {
+      "source": "/artists.html",
+      "destination": "/main.html",
+      "permanent": true
+    }
   ]
 }

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" width="320" height="220" fill="none" stroke="#242822" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <!-- 화혜 공방 (가제) coming soon: hanji sliding doors slightly open, a flower shoe on a low table inside. No lettering. -->
+  <path d="M40 196h240"/>
+  <path d="M84 30h152v166H84z"/>
+  <path d="M88 34h66v158H88z" fill="#f4f2eb"/>
+  <g stroke-width="1.2" opacity=".6"><path d="M110 34v158M132 34v158M88 66h66M88 98h66M88 130h66M88 162h66"/></g>
+  <path d="M176 34h56v158h-56z" fill="#f4f2eb"/>
+  <g stroke-width="1.2" opacity=".6"><path d="M195 34v158M214 34v158M176 66h56M176 98h56M176 130h56M176 162h56"/></g>
+  <path d="M154 34h22v158h-22z" fill="#ed492c" fill-opacity=".1" stroke="none"/>
+  <path d="M146 150h38M150 150v14M180 150v14"/>
+  <path d="M150 146c4 0 8-1 11-3l4-3c2-1 4-1 5 0l2 2c1 1 3 2 5 1h3" stroke="#ed492c"/>
+  <path d="M150 146c0 2 1 4 4 4h20c3 0 5-2 6-4" stroke="#ed492c"/>
+</svg>

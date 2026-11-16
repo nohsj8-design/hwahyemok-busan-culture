@@ -2,11 +2,6 @@
 const all=(s)=>[...document.querySelectorAll(s)];
 let toastTimer;
 document.addEventListener('click',event=>{
- const filter=event.target.closest('[data-artist-filter]');
- if(filter){
-  all('[data-artist-filter]').forEach(b=>{const selected=b===filter;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));});
-  all('.artist-card').forEach(card=>card.hidden=filter.dataset.artistFilter!=='all'&&!card.classList.contains('axis-'+filter.dataset.artistFilter));
- }
  const collection=event.target.closest('[data-collection-filter]');
  if(collection){
   all('[data-collection-filter]').forEach(b=>{const selected=b===collection;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));});

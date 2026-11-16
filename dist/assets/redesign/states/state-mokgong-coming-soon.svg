@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" width="320" height="220" fill="none" stroke="#242822" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <!-- 목공방 (가제) coming soon: a 꽃살문 door left slightly ajar, light spilling out. No lettering. -->
+  <path d="M40 196h240" />
+  <path d="M96 196V36h128v160"/>
+  <path d="M100 40h56v152h-56z" fill="#f4f2eb"/>
+  <defs><clipPath id="door"><rect x="100" y="40" width="56" height="152"/></clipPath></defs>
+  <g stroke-width="1.4" opacity=".75" clip-path="url(#door)">
+    <path d="M100 60l56 56M100 100l56 56M100 140l52 52M100 20l56 56M128 40l28 28M100 180l12 12"/>
+    <path d="M156 60l-56 56M156 100l-56 56M156 140l-52 52M156 20l-56 56M128 40l-28 28M156 180l-12 12"/>
+  </g>
+  <path d="M160 40l52 8v140l-52 4z" fill="#ed492c" fill-opacity=".08"/>
+  <path d="M160 40l52 8v140l-52 4z"/>
+  <g stroke="#ed492c" stroke-width="1.6" opacity=".8"><path d="M216 70l40-14M216 110h46M216 150l40 14"/></g>
+  <circle cx="204" cy="122" r="3" fill="#242822"/>
+  <g stroke-width="1.4" opacity=".55"><path d="M250 196c0-14 6-22 16-22s16 8 16 22"/><path d="M58 196l10-22h14l10 22"/></g>
+</svg>

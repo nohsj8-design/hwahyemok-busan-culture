@@ -48,14 +48,14 @@ for (const node of graph.values()) {
   assert.ok(node.name?.trim());
   assert.equal(node.url, origin);
   assert.equal(node.inLanguage, 'ko-KR');
-  assert.match(node.description, /시연/);
-  assert.match(node.description, /기획 예시/);
-  assert.match(node.description, /실제/);
+  assert.match(node.description, /프로토타입/);
+  assert.match(node.description, /실존 예술가 소개는 아직 공란/);
+  assert.doesNotMatch(node.description, /예약|결제|브라우저에만 저장/);
 }
 assert.ok(html.includes(graph.get(origin + '#website').name));
 assert.ok(html.includes(`<title>${graph.get(origin + '#webpage').name}</title>`));
 assert.match(html, /화혜목 컨셉 사이트/);
-assert.match(html, /실존 예술가·영상은 공란/);
+assert.match(html, /실존 예술가 소개는 아직 공란/);
 assert.ok(html.includes(`rel="canonical" href="${origin}"`));
 assert.ok(html.includes(`property="og:url" content="${origin}"`));
 for (const field of ['og:image','twitter:image']) {

@@ -11,7 +11,7 @@ test('local assets and destinations resolve in every experience view',()=>{
   for(const [,url] of html.matchAll(/(?:src|href)="([^"]+)"/g)){
    if(url.startsWith('#'))continue;
    assert.ok(url.startsWith('/'),`${view}: unexpected external destination ${url}`);
-   assert.ok(existsSync(new URL('.'+url,root)),`${view}: missing ${url}`);
+   assert.ok(existsSync(new URL('.'+url.split('#')[0],root)),`${view}: missing ${url}`);
   }
   assert.doesNotMatch(html,/programs.html|<form|booking-form/);
  }
@@ -19,8 +19,12 @@ test('local assets and destinations resolve in every experience view',()=>{
 test('only one playable world; craft worlds stay locked',()=>{
  assert.equal((views.home.match(/class="world-card/g)||[]).length,3);
  assert.equal((views.home.match(/href="\/map.html"/g)||[]).length,3);
- assert.equal((views.home.match(/aria-disabled="true"/g)||[]).length,2);
- assert.doesNotMatch(views.mokgong+views.hwahye,/href="\/map.html"/);
+ assert.doesNotMatch(views.home,/aria-disabled|is-selected/);
+ for(const key of ['mokgong','hwahye']){
+  assert.match(views.home,new RegExp('href="/loading-'+key+'\\.html"'));
+  assert.match(views[key],/COMING SOON/);
+  assert.doesNotMatch(views[key],/<iframe/);
+ }
  assert.match(views.loading,/3D/);
  assert.match(views.plaza,/src="\/worlds\/seomyeon\/index.html"/);
 });
