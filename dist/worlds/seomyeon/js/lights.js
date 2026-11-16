@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { TAU, rng, setInst } from './util.js?v=2dc94ba0912d';
-import { R } from './data.js?v=2dc94ba0912d';
+import { TAU, rng, setInst } from './util.js?v=8e1289266ede';
+import { R } from './data.js?v=8e1289266ede';
 
 /*
  * 밤의 빛. 눈부시지 않게, 그러나 어둡지 않게.

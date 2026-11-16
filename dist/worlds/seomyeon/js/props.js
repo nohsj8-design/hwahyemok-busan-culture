@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { TAU, deg, polar, faceCenter, faceOut, mat, glowMat, signMat, add, textTex, canvasTex, wrapText, DISPLAY_FONT } from './util.js?v=2dc94ba0912d';
-import { R } from './data.js?v=2dc94ba0912d';
+import { TAU, deg, polar, faceCenter, faceOut, mat, glowMat, signMat, add, textTex, canvasTex, wrapText, DISPLAY_FONT } from './util.js?v=8e1289266ede';
+import { R } from './data.js?v=8e1289266ede';
 
 /** 광장의 장소들. stations: 가까이 가면 행동 버튼이 뜨는 자리 */
 export function buildProps(scene, world) {
@@ -47,8 +47,7 @@ export function buildProps(scene, world) {
     obstacles.push(xz(toWorld(g, 0, -0.4), 2.5), xz(toWorld(g, 0, -2.6), 2.3));
     return g;
   }
-  subway(137.5);
-  subway(325);
+  out.subways = [subway(137.5), subway(325)];      // js/models.js 가 지붕을 3D 모델로 바꾼다
   out.spawn = polar(25, deg(137.5), R.y);
 
   /* ---------- 이야기판 (상상과 실제) ---------- */

@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { save, persist, MAX } from './store.js?v=2dc94ba0912d';
-import { FACTS, IF_STORY, COLORS, HATS, INSTRUMENTS, MEDIA, SKINS, HAIRS, HAIR_COLORS, BODIES, AGES, instOf, mediumOf } from './data.js?v=2dc94ba0912d';
-import { DISPLAY_FONT } from './util.js?v=2dc94ba0912d';
-import { CREDIT } from './samples.js?v=2dc94ba0912d';
+import { save, persist, MAX } from './store.js?v=8e1289266ede';
+import { FACTS, IF_STORY, COLORS, HATS, INSTRUMENTS, MEDIA, SKINS, HAIRS, HAIR_COLORS, BODIES, AGES, CHARACTERS, OUTFITS, instOf, mediumOf } from './data.js?v=8e1289266ede';
+import { DISPLAY_FONT } from './util.js?v=8e1289266ede';
+import { CREDIT } from './samples.js?v=8e1289266ede';
 
 const $ = (id) => document.getElementById(id);
 const hex = (c) => '#' + c.toString(16).padStart(6, '0');
@@ -169,14 +169,11 @@ export function showGate({ onEnter, onLook, onBig, start }) {
         choice(MEDIA, P.medium, (v) => { P.medium = v; }, 'cards'),
       );
     } else if (step === 2) {
+      // 주인공은 시민과 같은 3D 캐릭터 일곱 가운데 하나 (예전 도형 아바타의 체형·머리·옷 색 고르기는 뺐다)
       card.append(
-        row('체형', choice(BODIES, P.body, (v) => { P.body = v; }, 'chips')),
-        row('나이대', choice(AGES, P.age, (v) => { P.age = v; }, 'chips')),
-        row('피부색', choice(SKINS.map((c, i) => ({ id: i, name: '피부색 ' + (i + 1), swatch: hex(c) })), P.skin, (v) => { P.skin = v; }, 'dots')),
-        row('머리 모양', choice(HAIRS.map((n, i) => ({ id: i, name: n })), P.hair, (v) => { P.hair = v; }, 'chips')),
-        row('머리 색', choice(HAIR_COLORS.map((c, i) => ({ id: i, name: '머리 색 ' + (i + 1), swatch: hex(c) })), P.hairColor, (v) => { P.hairColor = v; }, 'dots')),
-        row('옷 색', choice(COLORS.map((c, i) => ({ id: i, name: '옷 색 ' + (i + 1), swatch: hex(c) })), P.color, (v) => { P.color = v; }, 'dots')),
-        row('모자', choice(HATS.map((n, i) => ({ id: i, name: n })), P.hat, (v) => { P.hat = v; }, 'chips')),
+        el('p', { class: 'gate-lead', text: '고르는 대로 광장에 선 모습이 바뀝니다.' }),
+        row('캐릭터', choice(CHARACTERS, P.char, (v) => { P.char = v; }, 'chips')),
+        row('옷차림', choice(OUTFITS, P.outfit, (v) => { P.outfit = v; }, 'chips')),
       );
     } else {
       const nick = el('input', { id: 'nick', type: 'text', maxlength: '8', placeholder: '예: 서면갈매기', autocomplete: 'off', value: P.nick || '' });
@@ -216,7 +213,7 @@ export function storyPanel() {
     ...IF_STORY.map((t) => el('p', { text: t })),
     el('span', { class: 'tagline real', text: '실제로는 (사실)' }),
     ...FACTS.map((f) => el('div', { class: 'fact' }, [el('div', { text: f.t }), el('small', { text: '출처: ' + f.s })])),
-    el('p', { class: 'muted', text: '부산탑의 사진과 기록에서 영감을 얻어 재해석한 3D 시연입니다. 세부 치수·주변 건물·등장 캐릭터는 창작이며 역사적으로 정확한 복원이 아닙니다. 원작: 박칠성. 재현 권리 확인을 완료했다는 의미는 아닙니다.' }),
+    el('p', { class: 'muted', text: '부산탑(원작 박칠성, 1963)을 모티프로 재창작한 가상 공간입니다.' }),
   ];
 }
 
@@ -236,9 +233,9 @@ export function helpPanel(role) {
       : el('p', { text: '화실에서 그린 그림은 종이 한 장으로 발 앞에 놓입니다. 광장의 종이는 누구든 주워 작품집에 넣을 수 있고, 자유 벽에 걸 수 있습니다.' }),
     el('p', { class: 'muted', text: '찻길을 건너 건물 앞 인도와 다섯 갈래 거리까지 걸어갈 수 있습니다. 찻길에 서면 차가 멈추고, 가까운 차나 버스에 탈 수 있습니다.' }),
     el('p', { class: 'muted', text: CREDIT }),
-    el('p', {}, [el('a', {href:'https://github.com/gleitz/midi-js-soundfonts',target:'_blank',rel:'noopener noreferrer',text:'음원 원본·출처'}), ' · ', el('a', {href:'https://creativecommons.org/licenses/by/3.0/',target:'_blank',rel:'noopener noreferrer',text:'CC BY 3.0 이용조건'})]),
-    el('p', {class:'muted',text:'이 광장의 활동명·캐릭터·그림·연주·소원은 현재 브라우저에만 저장됩니다. 다른 방문자와 공유되지 않으며 사이트 데이터 삭제 시 사라집니다. 실명·연락처는 입력하지 마세요. 외부 엔진·음원·글꼴 로드 시 각 제공자에 IP·접속 정보가 전달될 수 있습니다.'}),
-    el('p', { class: 'muted', text: '광장의 시간은 24분에 한 바퀴 돕니다. 밤이 가장 길고, 새벽과 노을이 그다음, 낮은 잠깐입니다. 1인용 시연이며 다른 방문자와 연결되지 않습니다.' }),
+    el('p', {}, [el('a', {href:'https://github.com/gleitz/midi-js-soundfonts',target:'_blank',rel:'noopener noreferrer',text:'음원 출처'}), ' · ', el('a', {href:'https://creativecommons.org/licenses/by/3.0/',target:'_blank',rel:'noopener noreferrer',text:'CC BY 3.0 이용조건'})]),
+    el('p', {class:'muted',text:'활동명·그림·연주·소원은 이 브라우저에만 저장되며 다른 방문자와 공유되지 않습니다. 실명이나 연락처는 입력하지 마세요.'}),
+    el('p', { class: 'muted', text: '광장의 시간은 24분에 한 바퀴 돕니다. 밤이 가장 길고, 새벽과 노을이 그다음, 낮은 잠깐입니다.' }),
   ];
 }
 

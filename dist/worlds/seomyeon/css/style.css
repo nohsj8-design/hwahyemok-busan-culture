@@ -675,6 +675,7 @@ body.docked #emotes,body.docked #create,body.docked #action{display:none!importa
 #dock.mini .cas.pipe .kb.kb2 .key b.cap{font-size:8px}
 #dock.mini .cas.pipe .kb.kb2 .key.white{border-width:1px}
 
+/* ===== 사이트 통합: MAIN 링크, 불러오기 실패 안내, 실제 광장 위의 입장 화면 ===== */
 .home-link{display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}.home-link i{font-style:normal}#world-error{padding:24px;line-height:1.7;color:#fff}#world-error a{display:inline-block;padding:12px 18px;border:1px solid currentColor;border-radius:12px;color:inherit;margin:12px 6px}#panelBody a{color:inherit;text-decoration:underline}
 
 /* Cinematic entrance over the actual rendered scene; no photographic backdrop. */

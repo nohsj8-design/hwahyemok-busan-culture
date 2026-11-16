@@ -5,7 +5,7 @@ import {execFileSync} from 'node:child_process';
 const base=new URL('../dist/worlds/seomyeon/',import.meta.url);
 const read=name=>readFileSync(new URL(name,base),'utf8');
 test('world ships only static runtime files and all local module imports resolve',()=>{
- assert.deepEqual(readdirSync(base).sort(),['css','index.html','js']);
+ assert.deepEqual(readdirSync(base).sort(),['assets','css','index.html','js']);
  const html=read('index.html');
  assert.match(html,/three@0\.160\.0/);
  assert.match(html,/css\/style.css\?v=[a-f0-9]{12}/);

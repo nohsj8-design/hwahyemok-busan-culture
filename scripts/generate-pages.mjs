@@ -34,7 +34,7 @@ for(const [file,title] of [['heritage.html','예술가'],['indie.html','예술�
  const data=JSON.parse(match[2]);
  const page=data['@graph'].find(n=>n['@type']==='CollectionPage');
  page['@id']=root+file+'#webpage';page.url=root+file;page.name='화혜목 — '+title;
- page.description=title+' 화면의 프로토타입입니다. 부산의 세 공간과 무형유산 장인·인디 작가를 잇는 디지털 체험입니다. 실존 예술가 소개는 아직 공란입니다.';
+ page.description='부산의 무형유산 장인과 인디 작가를 세 개의 공간에서 만나는 화혜목 디지털 체험. 첫 공간 서면 광장을 공개했습니다.';
  html=html.replace(match[0],match[1]+'\n'+JSON.stringify(data,null,2)+'\n'+match[3]);
  html=html.replace(/(<link rel="canonical" href=")[^"]+/, '$1'+root+file).replace(/(<meta property="og:url" content=")[^"]+/,'$1'+root+file);
  html=html.replace(/<title>[^<]+<\/title>/,'<title>화혜목 — '+title+'</title>');

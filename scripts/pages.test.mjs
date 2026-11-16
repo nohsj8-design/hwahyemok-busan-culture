@@ -20,7 +20,7 @@ test('MAIN has no program list or application form',()=>{
  const js=readFileSync(new URL('app.js',root),'utf8');
  const home=readFileSync(new URL('experience-views.js',root),'utf8');
  assert.doesNotMatch(home,/programCard|booking-form|experience-grid/);
- assert.match(home,/3D 체험/);assert.match(home,/공란/);
+ assert.match(home,/3D 체험/);assert.match(home,/준비하고 있습니다/);
  assert.doesNotMatch(js,/booking-form|function programPage|localStorage\.setItem|localStorage\.clear/);
  assert.ok(!existsSync(new URL('programs.html',root)));
 });

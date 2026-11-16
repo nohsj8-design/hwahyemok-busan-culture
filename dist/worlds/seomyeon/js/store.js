@@ -5,7 +5,8 @@ const defaults = {
   entered: false,
   profile: {
     nick: '', role: 'music', inst: 'piano', medium: 'brush',
-    body: 'n', age: 'young', skin: 1, hair: 0, hairColor: 0, color: 0, hat: 0,
+    body: 'n', age: 'young', skin: 1, hair: 0, hairColor: 0, color: 0, hat: 0,   // 예전 도형 아바타의 모습 (지금은 쓰지 않는다)
+    char: '06', outfit: 0,   // 3D 캐릭터 종류('01'~'07')와 옷차림(0~2)
   },
   big: false, sound: true,
   laps: 0, wishes: [],
