@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { TAU, deg, lerp, rng, polar, faceCenter, faceOut, mat, glowMat, signMat, applyNight, add, setInst, canvasTex, wrapText, angDiff, env, DISPLAY_FONT } from './util.js?v=2dc94ba0912d';
-import { ROADS, WEDGES, R } from './data.js?v=2dc94ba0912d';
+import { TAU, deg, lerp, rng, polar, faceCenter, faceOut, mat, glowMat, signMat, applyNight, add, setInst, canvasTex, wrapText, angDiff, env, DISPLAY_FONT } from './util.js?v=8e1289266ede';
+import { ROADS, WEDGES, R } from './data.js?v=8e1289266ede';
 
 const HALF_PI = Math.PI / 2;
 const flat = (geo) => geo.rotateX(-HALF_PI);
@@ -10,7 +10,7 @@ function sector(r0, r1, a0, a1, seg = 24) {
 }
 
 /* 시간대 프리셋 */
-const TOD = {
+export const TOD = {      // js/nightlight.js 가 밤 값을 고쳐 쓸 수 있게 내보낸다
   day:    { top: 0x3f8fe6, mid: 0xa9d4f5, bot: 0xe8f2fa, sun: 0xfff3dd, sunI: 2.7, hemiS: 0xd8eaff, hemiG: 0x9a9a8c, hemiI: 1.3,  fog: 0xd2e4f2, night: 0,    exp: 1.0,  bloom: 0.05, dir: [-0.45, 0.80, 0.40], lamp: 0 },
   sunset: { top: 0x2d3d7c, mid: 0xf2915f, bot: 0xffd6a0, sun: 0xffa868, sunI: 2.2, hemiS: 0xf3b79b, hemiG: 0x5b4b5c, hemiI: 0.9,  fog: 0xe3a586, night: 0.62, exp: 1.0,  bloom: 0.22, dir: [-0.86, 0.27, -0.22], lamp: 0.6 },
   dawn:   { top: 0x2a3a72, mid: 0xf0a3ad, bot: 0xffe2cc, sun: 0xffc4a6, sunI: 1.7, hemiS: 0xd4bcdc, hemiG: 0x4c4c62, hemiI: 0.9,  fog: 0xdab4bc, night: 0.5,  exp: 1.0,  bloom: 0.2,  dir: [0.86, 0.25, 0.22], lamp: 0.5 },
@@ -197,6 +197,7 @@ export function buildWorld(scene, quality) {
       for (const sx of [-1.4, 1.4]) add(g, new THREE.BoxGeometry(0.1, 0.46, 0.5), metal, sx, 0.23, 0);
       scene.add(g);
       world.obstacles.push({ x: p.x, z: p.z, r: 1.1 });
+      (world.benches ||= []).push(g);
     }
   }
   const fallen = new THREE.InstancedMesh(new THREE.CircleGeometry(0.16, 5).rotateX(-HALF_PI), new THREE.MeshLambertMaterial({ color: 0xf2c236 }), 260);
@@ -219,6 +220,7 @@ export function buildWorld(scene, quality) {
     add(g, new THREE.BoxGeometry(0.5, 0.12, 0.9), lampGlow, 0, 8.86, 1.9);
     scene.add(g);
     world.obstacles.push({ x: p.x, z: p.z, r: 0.35 });
+    (world.lampPosts ||= []).push(g);
   }
   for (let i = 0; i < 5; i++) {
     const p = polar(27, (i / 5) * TAU + 0.6);
@@ -340,6 +342,8 @@ export function buildWorld(scene, quality) {
         e.list.push([v.x, v.y, v.z, h]);
       }
     }
+    g.userData.tower = { w, h, d, front, shell: g.children.slice() };   // js/models.js 가 이 자리에 3D 건물을 세운다
+    (world.towers ||= []).push(g);
     scene.add(g);
     return g;
   }
@@ -359,7 +363,7 @@ export function buildWorld(scene, quality) {
         const isScreen = k === 0 && j === midJ;
         if (isScreen) { w = Math.min(28, slot - 3); h = Math.max(h, 78); d = 22; }
         const g = tower(a, rr + (k === 0 ? 0 : (rand() - 0.5) * 6), w, h, d, k === 0);
-        if (isScreen) screens.push(makeScreen(g, d / 2, Math.min(w - 3, 20), 30, wi));
+        if (isScreen) { g.userData.tower.screen = true; screens.push(makeScreen(g, d / 2, Math.min(w - 3, 20), 30, wi)); }
       }
     });
   });
@@ -370,6 +374,8 @@ export function buildWorld(scene, quality) {
     g.position.set(c.x - Math.sin(a) * off, 0, c.z + Math.cos(a) * off);
     g.rotation.y = faceOut(a);
     add(g, uvBox(22, h, 28, 7, 9, Math.round(h / 3.6)), facade[Math.floor(rand() * facade.length)], 0, h / 2, 0);
+    g.userData.tower = { w: 22, h, d: 28, far: true, shell: g.children.slice() };
+    (world.towers ||= []).push(g);
     scene.add(g);
   }
   for (const e of edges) {
@@ -377,6 +383,7 @@ export function buildWorld(scene, quality) {
     const im = new THREE.InstancedMesh(new THREE.BoxGeometry(0.35, 1, 0.35), e.mat, e.list.length);
     e.list.forEach(([x, y, z, h], i) => setInst(im, i, x, y, z, 0, 1, h, 1));
     scene.add(im);
+    (world.neon ||= []).push(im);
   }
 
   /* ---------- 먼 풍경: 산, 송신탑, 바다, 다리 ---------- */

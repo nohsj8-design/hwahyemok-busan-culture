@@ -10,7 +10,7 @@ export function createNavigationGuide(){
   if(/광장|로터리|서면|맵|월드|공간|둘러/.test(q))return answer('첫 공간은 ‘현대로 넘어온 서면 로터리 부산탑’입니다. 3D로 걷고 연주하고 그릴 수 있어요.',[route('plaza')]);
   if(/예술가|무형|공예|전통|목조각|장인|인디|음악|창작/.test(q))return answer('예술가 페이지에서 무형유산 장인과 인디 작가 자리를 볼 수 있어요. 아직 소개는 준비 중입니다.',[route('heritage')]);
   if(/모음집|저장한/.test(q))return answer('광장에서 모은 배지와 기록은 나의 모음집에서 볼 수 있어요.',[{kind:'collection',label:'모음집 열기'}]);
-  if(/이야기|이름|소개|ai|유래|화혜목/.test(q))return answer('화혜목은 부산 로컬 문화를 디지털 경험으로 재해석하는 프로토타입입니다. AI는 콘텐츠 제작과 구현에 활용하는 수단입니다.',[route('about')]);
+  if(/이야기|이름|소개|ai|유래|화혜목/.test(q))return answer('화혜목은 부산의 로컬 문화를 디지털 체험으로 잇는 교육 프로젝트입니다.',[route('about')]);
   if(!q||/현재|메뉴|처음|안녕|어떻게|체험|입장/.test(q))return start(c);
   return answer('요청에 맞는 안내를 찾지 못했어요. 공간과 예술가를 선택하거나 검색해보세요.',[...menu(),{kind:'search',query:String(input).slice(0,300),label:'사이트 검색'}]);
  };

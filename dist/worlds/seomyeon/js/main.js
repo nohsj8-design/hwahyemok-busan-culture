@@ -3,28 +3,48 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
 
-import { TAU, clamp, angDiff, rng, deg } from './util.js?v=2dc94ba0912d';
-import { R, ROADS, CHEERS, DAY_LEN, DAY_PHASES, instOf, mediumOf, allText } from './data.js?v=2dc94ba0912d';
-import { save, persist } from './store.js?v=2dc94ba0912d';
-import { audioInit, audioSet, sfx } from './audio.js?v=2dc94ba0912d';
-import { getBillboard } from './feeds.js?v=2dc94ba0912d';
-import { buildWorld } from './world.js?v=2dc94ba0912d';
-import { buildTower, TOWER_FRONT_YAW } from './tower.js?v=2dc94ba0912d';
-import { buildProps } from './props.js?v=2dc94ba0912d';
-import { buildTraffic } from './traffic.js?v=2dc94ba0912d';
-import { buildBirds } from './birds.js?v=2dc94ba0912d';
-import { buildFx } from './fx.js?v=2dc94ba0912d';
-import { buildMusic } from './music.js?v=2dc94ba0912d';
-import { buildArt } from './art.js?v=2dc94ba0912d';
-import { buildLights } from './lights.js?v=2dc94ba0912d';
-import { buildXmas } from './xmas.js?v=2dc94ba0912d';
-import { buildStreets } from './streets.js?v=2dc94ba0912d';
-import { makeAvatar, makeCrowd, lookOf } from './avatar.js?v=2dc94ba0912d';
-import * as ui from './ui.js?v=2dc94ba0912d';
+import { TAU, clamp, angDiff, rng, deg } from './util.js?v=8e1289266ede';
+import { R, ROADS, CHEERS, DAY_LEN, DAY_PHASES, instOf, mediumOf, allText } from './data.js?v=8e1289266ede';
+import { save, persist } from './store.js?v=8e1289266ede';
+import { audioInit, audioSet, sfx } from './audio.js?v=8e1289266ede';
+import { getBillboard } from './feeds.js?v=8e1289266ede';
+import { buildWorld } from './world.js?v=8e1289266ede';
+import { buildTower } from './tower.js?v=8e1289266ede';
+import { buildProps } from './props.js?v=8e1289266ede';
+import { buildTraffic } from './traffic.js?v=8e1289266ede';
+import { buildBirds } from './birds.js?v=8e1289266ede';
+import { buildFx } from './fx.js?v=8e1289266ede';
+import { buildMusic } from './music.js?v=8e1289266ede';
+import { buildArt } from './art.js?v=8e1289266ede';
+import { buildLights } from './lights.js?v=8e1289266ede';
+import { buildXmas } from './xmas.js?v=8e1289266ede';
+import { buildStreets } from './streets.js?v=8e1289266ede';
+import { makeHero, heroLook } from './hero.js?v=8e1289266ede';   // 주인공도 3D 캐릭터 (예전 도형 아바타는 avatar.js 의 makeAvatar 에 그대로 남아 있다)
+import { makeCrowd } from './citizens.js?v=8e1289266ede';      // 시민은 3D 캐릭터 (예전 도형 시민은 avatar.js 의 makeCrowd 에 그대로 남아 있다)
+import { setViewer } from './people.js?v=8e1289266ede';
+import { applyModels, updateModels } from './models.js?v=8e1289266ede';   // 3D 건물·소품
+import { applyFloor, bakeLamps } from './floor.js?v=8e1289266ede';
+import { applyTrees } from './trees.js?v=8e1289266ede';
+import { applyCars } from './cars.js?v=8e1289266ede';
+import { applyMood } from './mood.js?v=8e1289266ede';
+import { applyNightV2 } from './nightlight.js?v=8e1289266ede';      // 밤 조명 2판 (기본, ?night=v1 이면 예전)
+import { applyPhotos } from './photos.js?v=8e1289266ede';      // 사진 자료 (기본, ?art=v1 이면 예전)
+import { mergeStatic } from './batch.js?v=8e1289266ede';
+import { instanceMirror } from './instance.js?v=8e1289266ede';
+import { captureEnv } from './reflect.js?v=8e1289266ede';
+import { READY_ON, waitReady } from './ready.js?v=8e1289266ede';
+import { PANO_ON, buildSkyline } from './skyline.js?v=8e1289266ede';
+import { skylineParts } from './models.js?v=8e1289266ede';
+import { QUALITY, rememberLight } from './quality.js?v=8e1289266ede';
+import * as ui from './ui.js?v=8e1289266ede';
+import { applyUiV2 } from './ui2.js?v=8e1289266ede';      // 화면 단추 2판 (기본, ?ui=v1 이면 예전)
+applyUiV2();
 
 const $ = (id) => document.getElementById(id);
-// Public build: developer console helpers are intentionally omitted.
+const DEBUG = new URLSearchParams(location.search).has('debug');      // 개발용 확인 도구는 js/devtools.js (공개본 검사: main.js 에 디버그 전역을 두지 않는다)
 const P = save.profile;
 
 /* ---------- 글꼴을 먼저 불러온다 (표지판을 캔버스에 그리기 때문) ---------- */
@@ -38,10 +58,22 @@ try {
 /* ---------- 렌더러 ---------- */
 const W0 = window.innerWidth || 1280, H0 = window.innerHeight || 720;
 const small = Math.min(W0, H0) < 700;
-const quality = { shadows: true, shadowSize: small ? 1024 : 2048, bloom: true, pr: Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2) };
+// 성능이 낮은 기기는 가벼운 단계로 연다 (js/quality.js). 그림자·화면 배율·계단 현상 줄이기를 낮춘다
+const quality = { shadows: true, shadowSize: Math.min(small ? 1024 : 2048, QUALITY.shadow), bloom: true, pr: Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2, QUALITY.prMax) };
 
+// 가벼운 단계에서는 그리는 점의 수를 1280×720 정도로 묶는다 (저사양에서 큰 화면은 화면 크기가 가장 큰 부담이었다)
+const prBase = quality.pr;
+let prCut = 1;      // 느려서 더 줄인 배율 (아래 frame 에서 줄인다)
+// 아무리 느려도 화면의 70% 아래로는 내리지 않는다 (예전엔 49%까지 내려가 맵 전체와 표지판 글자가 흐렸다)
+const prFor = (w, h) => { const base = QUALITY.light ? Math.min(prBase, Math.sqrt(1382400 / (w * h))) : prBase; return Math.max(base * prCut, Math.min(base, 0.7)); };
+quality.pr = prFor(W0, H0);
+/* 선명하게 키우기: 가벼운 단계는 장면을 낮은 배율로 그리되, 화면(캔버스)은 실제 크기로 두고 마지막 단계에서 윤곽을 되살리며 키운다.
+ * 예전엔 작은 캔버스를 브라우저가 그냥 늘려서 흐렸다. ?sharp=off 로 끄고 ?sharp=on 으로 높은 단계에서도 켠다 */
+const SHARP_Q = new URLSearchParams(location.search).get('sharp');
+const SHARP = SHARP_Q === 'on' || (SHARP_Q !== 'off' && QUALITY.light);
+const outPr = (pr) => (SHARP ? Math.max(pr, Math.min(window.devicePixelRatio || 1, 1)) : pr);      // 캔버스의 배율
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(quality.pr);
+renderer.setPixelRatio(outPr(quality.pr));
 renderer.setSize(W0, H0);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -51,29 +83,115 @@ const dom = renderer.domElement;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(58, W0 / H0, 0.3, 2600);
-const rt = new THREE.WebGLRenderTarget(W0 * quality.pr, H0 * quality.pr, { type: THREE.HalfFloatType, samples: 4 });
+const rt = new THREE.WebGLRenderTarget(W0 * quality.pr, H0 * quality.pr, { type: THREE.HalfFloatType, samples: QUALITY.msaa });
 const composer = new EffectComposer(renderer, rt);
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(W0, H0), 0.3, 0.55, 1.0);
 composer.addPass(bloom);
-composer.addPass(new OutputPass());
+/* 가벼운 안티앨리어싱(FXAA): 계단 현상과 자글거림을 줄인다. 가벼운 단계에서 켜고, ?aa=off 로 끄고 ?aa=on 으로 어디서나 켠다.
+ * 색 보정(톤 매핑·sRGB, 원래 OutputPass)을 같은 단계에서 함께 해서 화면 전체 그리기를 한 번 줄였다 (저사양에서 단계 하나가 2~4ms).
+ * ?aa=classic 이면 예전처럼 OutputPass + three.js FXAA 두 단계로 그린다 (비교용) */
+const AA = new URLSearchParams(location.search).get('aa');
+const AA_ON = AA === 'on' || AA === 'classic' || (AA !== 'off' && QUALITY.light);
+let fxaa = null;
+if (AA_ON && AA !== 'classic') {
+  fxaa = new ShaderPass({
+    uniforms: { tDiffuse: { value: null }, resolution: { value: new THREE.Vector2(1 / 1280, 1 / 720) }, toneMappingExposure: { value: 1 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 resolution; varying vec2 vUv;
+      #include <tonemapping_pars_fragment>
+      vec3 tm(vec3 c) { return sRGBTransferOETF(vec4(ACESFilmicToneMapping(c), 1.0)).rgb; }
+      vec3 S(vec2 o) { return tm(texture2D(tDiffuse, vUv + o * resolution).rgb); }
+      void main() {
+        const vec3 L = vec3(0.299, 0.587, 0.114);
+        vec3 rgbM = S(vec2(0.0)), rgbNW = S(vec2(-1.0, -1.0)), rgbNE = S(vec2(1.0, -1.0)), rgbSW = S(vec2(-1.0, 1.0)), rgbSE = S(vec2(1.0, 1.0));
+        float lM = dot(rgbM, L), lNW = dot(rgbNW, L), lNE = dot(rgbNE, L), lSW = dot(rgbSW, L), lSE = dot(rgbSE, L);
+        float lMin = min(lM, min(min(lNW, lNE), min(lSW, lSE))), lMax = max(lM, max(max(lNW, lNE), max(lSW, lSE)));
+        if (lMax - lMin < max(0.0312, lMax * 0.125)) { gl_FragColor = vec4(rgbM, 1.0); return; }      // 경계가 아닌 곳은 그대로 (대부분의 화면)
+        vec2 dir = vec2(-((lNW + lNE) - (lSW + lSE)), (lNW + lSW) - (lNE + lSE));
+        float red = max((lNW + lNE + lSW + lSE) * 0.03125, 0.0078125);
+        dir = clamp(dir / (min(abs(dir.x), abs(dir.y)) + red), -8.0, 8.0) * resolution;
+        vec3 A = 0.5 * (tm(texture2D(tDiffuse, vUv - dir / 6.0).rgb) + tm(texture2D(tDiffuse, vUv + dir / 6.0).rgb));
+        vec3 B = A * 0.5 + 0.25 * (tm(texture2D(tDiffuse, vUv - dir * 0.5).rgb) + tm(texture2D(tDiffuse, vUv + dir * 0.5).rgb));
+        float lB = dot(B, L);
+        gl_FragColor = vec4((lB < lMin || lB > lMax) ? A : B, 1.0);
+      }`,
+  });
+  fxaa.material.toneMapped = false;      // 톤 매핑은 셰이더 안에서 직접 한다 (three 가 한 번 더 넣지 않게)
+  composer.addPass(fxaa);
+} else {
+  composer.addPass(new OutputPass());
+  if (AA_ON) { fxaa = new ShaderPass(FXAAShader); composer.addPass(fxaa); }
+}
 
 /* ---------- 세계 ---------- */
 const world = buildWorld(scene, quality);
 const tower = buildTower(scene);
 const props = buildProps(scene, world);
 const lights = buildLights(scene);
+const nXmas = scene.children.length;
 const xmas = buildXmas(scene);
+const xmasRoots = scene.children.slice(nXmas);          // 성탄 장식 (전구만 움직이고 그건 따로 그린다)
+const nStreets = scene.children.length;
 const streets = buildStreets(scene, world);
+const streetRoots = scene.children.slice(nStreets).filter((o) => !(streets.speaker && o === streets.speaker.cones));      // 포장마차·카페·안내판 (음악에 맞춰 움직이는 스피커는 뺀다)
 world.obstacles.push({ x: 0, z: 0, r: R.towerBlock });
 props.stations.push({ id: 'tower', pos: tower.plaquePos, r: 3, label: '탑 표석 읽기 · 소원 빌기' });
 const traffic = buildTraffic(scene, props.tramStopA);
 const birds = buildBirds(scene, []);
 const fx = buildFx(scene, null);
 const crowd = makeCrowd(scene, rng(5), props.stages, world.obstacles);
+applyModels(scene, world, props, renderer);
+applyFloor(scene);      // 바닥 돌 포장·아스팔트 무늬
+if (new URLSearchParams(location.search).get('lamps') === 'baked') bakeLamps(world.lampLights);      // 시험: 가로등 점조명을 끄고 바닥에서 직접 계산 (js/floor.js)
+const photos = applyPhotos(scene);      // 시험: 사진 밤하늘·바닥 포장 (?art=v2, js/photos.js)
+const night2 = applyNightV2(scene, world, traffic);      // 시험: 바닥 빛 지도 굽기 (소품을 합치기 전에 빛나는 것들의 자리를 모은다)
+applyTrees(scene);      // 가로수 잎 뭉치를 나무답게
+applyCars(traffic);     // 승용차·택시·버스의 몸통을 둥근 차체로
+const batchStats = mergeStatic(scene, [...xmasRoots, ...streetRoots], 'streets');      // 움직이지 않는 소품을 재질별로 합쳐 그린다 (js/batch.js)
+// 차와 갈매기: 같은 조각을 대수와 상관없이 한 번에 그린다 (js/instance.js, ?inst=off 로 끄면 예전처럼 차 한 대 안에서만 합친다)
+const instCars = instanceMirror(scene, traffic.vehicles.map((v) => v.g), 'car');
+// 갈매기는 5마리만, 더 높고 넓게 돌아 머리 위를 가리지 않게. 과자 던지기는 남은 5마리가 한다
+for (const b of birds.gulls.splice(5)) b.g.visible = false;
+{ const gr = rng(9); for (const b of birds.gulls) { b.or = 24 + gr() * 22; b.oy = 26 + gr() * 9; b.os *= 0.8; } }
+const instBirds = instanceMirror(scene, birds.gulls.map((b) => b.g), 'gull');
+if (!instCars) for (const v of traffic.vehicles) { const s = mergeStatic(scene, [v.g], 'car', v.g); batchStats.meshes += s.meshes; batchStats.groups += s.groups; }      // 차 한 대 안의 조각도 재질별로 (차와 함께 움직인다)
+const moodFx = applyMood(scene, world, composer);
+if (night2) night2.afterMood(scene);
+// 유리창 반사용 주변 사진: 건물 모델이 읽힌 뒤에 찍는다 (늦게 읽히는 것이 있어 한 번 더). js/reflect.js
+// 먼 스카이라인 파노라마 (js/skyline.js): 건물이 다 읽힌 뒤 한 번 찍는다
+let skyline = null;
+const makeSkyline = () => { if (!PANO_ON || skyline) return; skyline = buildSkyline(renderer, scene, skylineParts()); if (night2) night2.hazeSkyline(skyline); if (DEBUG) console.log('skyline', skyline); };
+// 2026-11-16: 예전엔 입장 6·9·15초 뒤에 찍어 그때마다 끊겼다. 이제 대기 화면 안에서 모델이 다 읽힌 뒤 한 번 찍는다 (js/ready.js)
+const prepareHeavy = () => { captureEnv(renderer, scene); makeSkyline(); };
+if (!READY_ON) { for (const ms of [6000, 15000]) setTimeout(() => captureEnv(renderer, scene), ms); setTimeout(makeSkyline, 9000); }   // 밤 분위기: 가로등 빛 웅덩이, 달과 도시 빛, 화면 가장자리
+/* 마지막 단계: 낮은 배율 그림을 실제 화면 크기로 키우며 대비에 맞춰 윤곽을 세운다 (AMD FSR 의 샤프닝(RCAS)·CAS 와 같은 원리).
+ * 주변 다섯 점의 밝기 폭을 보고 세기를 정해서, 이미 또렷한 곳은 덜 세우고 번진 곳만 세운다 (하얀 테두리·번쩍임이 적다) */
+const sharpen = SHARP ? new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, uTexel: { value: new THREE.Vector2(1 / 1280, 1 / 720) }, uSharp: { value: 0.85 }, uVig: { value: 0 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 uTexel; uniform float uSharp; uniform float uVig; varying vec2 vUv;
+    void main(){
+      vec4 cc = texture2D(tDiffuse, vUv); vec3 c = cc.rgb;
+      vec3 a = texture2D(tDiffuse, vUv - vec2(0.0, uTexel.y)).rgb;
+      vec3 b = texture2D(tDiffuse, vUv - vec2(uTexel.x, 0.0)).rgb;
+      vec3 d = texture2D(tDiffuse, vUv + vec2(uTexel.x, 0.0)).rgb;
+      vec3 e = texture2D(tDiffuse, vUv + vec2(0.0, uTexel.y)).rgb;
+      vec3 mn = min(c, min(min(a, b), min(d, e))), mx = max(c, max(max(a, b), max(d, e)));
+      vec3 amp = sqrt(clamp(min(mn, 1.0 - mx) / max(mx, vec3(1e-4)), 0.0, 1.0));
+      vec3 w = -amp / mix(8.0, 4.5, uSharp);
+      vec3 col = clamp((c + (a + b + d + e) * w) / (1.0 + 4.0 * w), 0.0, 1.0);
+      col *= 1.0 - uVig * smoothstep(0.36, 0.86, length((vUv - 0.5) * vec2(1.0, 0.88)));      // 화면 가장자리 (mood.js 의 단계를 여기서 함께)
+      gl_FragColor = vec4(col, cc.a);
+    }`,
+}) : null;
+if (sharpen) {
+  composer.addPass(sharpen);
+  if (moodFx && moodFx.vignette) { moodFx.vignette.enabled = false; sharpen.material.uniforms.uVig.value = 0.3; }
+}
 getBillboard().then((items) => { world.news = items; }).catch(() => {});
 
-const avatar = makeAvatar(lookOf(P));
+const avatar = makeHero(heroLook(P));
 scene.add(avatar.group);
 const outFace = () => Math.atan2(player.pos.x, player.pos.z);
 const player = { pos: props.spawn.clone(), face: 0, target: null, moving: false, stuck: 0, stepT: 0 };
@@ -130,7 +248,8 @@ const art = buildArt(scene, props, world, {
 });
 function refreshBag() { $('bagBadge').textContent = art.bagCount(); $('bagBadge').style.display = art.bagCount() ? '' : 'none'; }
 function applyProfile() {
-  avatar.apply(lookOf(P));
+  avatar.apply(heroLook(P));
+  crowd.hideLike(P.char || '06', P.outfit || 0);      // 주인공과 똑같은 시민은 숨긴다
   music.setInstrument(P.inst);
   const isMusic = P.role === 'music';
   $('makeIcon').textContent = isMusic ? instOf(P.inst).icon : mediumOf(P.medium).icon;
@@ -180,16 +299,20 @@ function timeUpdate(dt, instant = false) {
 timeUpdate(0, true);
 
 /* ---------- 카메라 ---------- */
-const CAM0 = { pitch: 0.08, dist: 11.5 };
+const TOWER_FRONT_YAW = Math.PI / 2 - 137.5 * Math.PI / 180;      // 부산탑 정면(넓은 면)이 보는 방향 = 서면역 출구 137.5도 (게임 배치, 실제 방위 주장 아님)
+const CAM0 = { pitch: 0.08, dist: 6.2 };    // 사람 눈높이에 맞춘 거리. 도형 아바타 때는 11.5 였다
+const LOOK_UP = 2.25;                       // 카메라가 바라보는 높이 (발에서부터). 머리 바로 위다. 키 큰 도형 아바타 때는 3.4 라 사람들이 내려다보여 작아 보였다
 const cam = { yaw: Math.atan2(props.spawn.x, props.spawn.z), carOff: 0, ...CAM0, pos: new THREE.Vector3(props.spawn.x * 1.3, 3, props.spawn.z * 1.3), look: props.spawn.clone().setY(1.5), savedPitch: null };
-const vA = new THREE.Vector3(), vB = new THREE.Vector3(), vC = new THREE.Vector3();
+const vA = new THREE.Vector3(), vB = new THREE.Vector3(), vC = new THREE.Vector3(), vDir = new THREE.Vector3();
 function cameraUpdate(dt) {
   let dist = cam.dist, pitch = cam.pitch, kPos = 6, kLook = 9;
   if (!S.started) {
+    // 사이트 입장 화면(#loading)이 덮고 있는 동안: 실제로 그려지는 광장 위에서 부산탑 정면을 멀리서 비춘다
     if ($('loading') && !$('loading').classList.contains('out')) {
-      const distance=window.innerWidth<700?47:43;
-      cam.pos.set(Math.sin(TOWER_FRONT_YAW)*distance,14.5,Math.cos(TOWER_FRONT_YAW)*distance);
-      cam.look.set(0,11.5,0);camera.position.copy(cam.pos);camera.lookAt(cam.look);return;
+      const distance = window.innerWidth < 700 ? 47 : 43;
+      cam.pos.set(Math.sin(TOWER_FRONT_YAW) * distance, 14.5, Math.cos(TOWER_FRONT_YAW) * distance);
+      cam.look.set(0, 11.5, 0); camera.position.copy(cam.pos); camera.lookAt(cam.look);
+      return;
     }
     // 입장 화면: 내 아바타를 가까이에서, 탑을 배경으로
     const o = vC.set(player.pos.x, 0, player.pos.z).normalize();
@@ -229,8 +352,8 @@ function cameraUpdate(dt) {
     camera.position.copy(cam.pos); camera.lookAt(cam.look);
     return;
   }
-  vA.copy(player.pos); vA.y += (S.lying ? 1.4 : 3.4) + avatar.state.jumpY * 0.5;
-  if (music.open) vA.y -= 1.2;
+  vA.copy(player.pos); vA.y += (S.lying ? 1.2 : LOOK_UP) + avatar.state.jumpY * 0.5;
+  if (music.open) vA.y -= 0.45;
   // 고개를 드는 각도: 카메라가 바닥에 닿으면 더 내려가지 않고, 남은 각도만큼 시선을 위로 든다
   const floorPitch = Math.asin(clamp((R.y + 0.5 - vA.y) / dist, -1, 1));
   const eff = Math.max(pitch, floorPitch), extra = eff - pitch;
@@ -353,6 +476,10 @@ function playerUpdate(dt) {
   if (S.riding) { traffic.tram.seat(player.pos); avatar.group.visible = false; return; }
   if (S.car) { player.pos.set(S.car.x, S.car.roof - 1.75, S.car.z); player.moving = false; return; }
   avatar.group.visible = true;
+  if (S.sitting) {      // 벤치에 앉아 있다: 걸으려고 하면(방향키·땅 누르기) 일어난다
+    if (keys.f || keys.b || keys.l || keys.r || player.target) standUp();
+    else { avatar.group.position.copy(player.pos); avatar.group.rotation.y = player.face; player.moving = false; return; }
+  }
   if (!S.started) {                       // 입장 화면에서는 카메라를 보고 천천히 몸을 돌린다
     player.face = outFace() + Math.sin(S.time * 0.6) * 0.45;
     avatar.group.position.copy(player.pos);
@@ -454,6 +581,7 @@ function setLie(v) {
 }
 function emote(name) {
   if (!S.started || S.riding || S.photo || S.car) return;
+  if (S.sitting && (name === 'lie' || name === 'dance' || name === 'jump')) standUp();      // 앉은 채 인사는 그대로, 눕기·춤·점프는 일어나서
   if (name === 'dance') { setLie(false); setDance(!S.dancing); if (S.dancing) { player.target = null; marker.visible = false; ui.toast('박자에 맞춰 춥니다. 걸으면 멈춥니다'); } return; }
   if (name === 'lie') {
     setDance(false);
@@ -465,7 +593,7 @@ function emote(name) {
   if (avatar.busy() || S.lying) return;
   avatar.play(name);
   if (name === 'jump') sfx.jump();
-  if (name === 'bow') crowd.greet(player.pos).forEach((w) => setTimeout(() => ui.bubble('👋', () => new THREE.Vector3(w.x, R.y + 2.2, w.z), 1.8), 500));
+  if (name === 'bow') crowd.greet(player.pos).forEach((w) => setTimeout(() => ui.bubble('👋', () => new THREE.Vector3(w.x, R.y + 2.55, w.z), 1.8), 500));
 }
 document.querySelectorAll('.emo[data-e]').forEach((b) => b.addEventListener('click', () => emote(b.dataset.e)));
 $('runBtn').onclick = () => { if (!run.ok) { ui.toast('숨이 찹니다. 조금만 쉬었다가 달릴 수 있습니다'); return; } S.runBtn = !S.runBtn; if (S.runBtn) ui.toast('달리기를 켰습니다. 숨이 차면 저절로 걷습니다 (Shift 를 누르고 걸어도 달립니다)'); };
@@ -540,23 +668,46 @@ traffic.tram.onDing = () => { if (S.started && Math.hypot(player.pos.x - props.t
 birds.onCry = () => { if (S.started && Math.random() < 0.5) sfx.gull(); };
 fx.onPop = () => sfx.pop();
 
-/* ---------- 지나가는 차 타기: 얼굴만 지붕 위로 나온다 ---------- */
-const vW = new THREE.Vector3();
+/* ---------- 지나가는 차 타기: 지붕 위에 앉아 간다 ---------- */
 function boardCar(v) {
   if (music.open) music.close();
+  if (S.sitting) standUp();
   setLie(false); setDance(false);
   player.target = null; marker.visible = false;
   S.car = v; v.ridden = true; cam.carOff = 0; cam.pitch = 0.3;
   v.g.add(avatar.group);
-  avatar.group.position.set(0, 0, v.seatZ);
+  // 지붕 윗면 가운데에 앞을 보고 앉는다 (승용차 지붕은 앞뒤 -1.1~0.4m, 버스는 둥근 몸통 위 3.08m)
+  avatar.group.position.set(0, v.roof + (v.kind === 'bus' ? 0.08 : 0.01), v.kind === 'bus' ? 0.6 : -0.36);
   avatar.group.rotation.set(0, 0, 0);
-  avatar.update(0, false, 0);
-  v.g.updateMatrixWorld(true);
-  // 머리 가운데가 지붕 위 0.3m 에 오도록 키를 맞춘다 (어린이·어른 모두)
-  const headY = avatar.head.getWorldPosition(vW).y - v.g.position.y;
-  avatar.group.position.y = v.roof + 0.3 - headY;
+  avatar.setMode('sitroof');
   sfx.honk();
-  ui.toast((v.kind === 'bus' ? '버스' : v.kind === 'taxi' ? '택시' : '차') + '에 탔습니다. 로터리를 계속 돕니다. 화면을 끌어 둘러보고, ‘내리기’로 내립니다');
+  ui.toast((v.kind === 'bus' ? '버스' : v.kind === 'taxi' ? '택시' : '차') + ' 지붕 위에 올라탔습니다. 로터리를 계속 돕니다. 화면을 끌어 둘러보고, ‘내리기’로 내립니다');
+}
+
+/* ---------- 벤치에 앉기 ---------- */
+const BENCH_SEAT = 0.45;      // 벤치 앉는 면 높이(m). js/models.js 가 벤치를 3D 모델(landmarks/05, 길이 2.2m)로 바꿔 세운다
+for (const g of world.benches || []) {
+  const front = new THREE.Vector3(0, 0, 0.95).applyAxisAngle(new THREE.Vector3(0, 1, 0), g.rotation.y).add(g.position);
+  props.stations.push({ id: 'bench', pos: front.setY(R.y), r: 1.5, label: '벤치에 앉기', g });
+}
+actions.bench = (st) => sitOn(st.g);
+function sitOn(g) {
+  if (music.open) music.close();
+  setLie(false); setDance(false);
+  player.target = null; marker.visible = false;
+  S.sitting = g;
+  const back = new THREE.Vector3(0, 0, -0.08).applyAxisAngle(new THREE.Vector3(0, 1, 0), g.rotation.y);      // 앉는 면 가운데 (등받이 쪽으로 조금)
+  player.pos.set(g.position.x + back.x, R.y, g.position.z + back.z);
+  player.face = g.rotation.y;      // 벤치 앞(광장 가운데)을 본다
+  avatar.seatH = BENCH_SEAT;
+  ui.toast('벤치에 앉았습니다. 걸으면 일어납니다');
+}
+function standUp() {
+  const g = S.sitting;
+  if (!g) return;
+  S.sitting = null; avatar.seatH = null;
+  const f = new THREE.Vector3(0, 0, 1.0).applyAxisAngle(new THREE.Vector3(0, 1, 0), g.rotation.y);      // 벤치 앞에 선다
+  player.pos.set(g.position.x + f.x, R.y, g.position.z + f.z);
 }
 function leaveCar(note) {
   const v = S.car;
@@ -583,6 +734,7 @@ traffic.onRideEnd = (v) => { if (S.car === v) leaveCar('거리 끝에 닿아 내
 function stationUpdate() {
   if (S.car) { ui.setAction('내리기', () => leaveCar()); return; }
   if (S.riding) { ui.setAction('전차에서 내리기', () => leaveTram()); return; }
+  if (S.sitting) { ui.setAction('일어나기', () => standUp()); return; }
   if (!S.started || S.photo || music.open) { ui.setAction(null); return; }
   if (traffic.tram.near(player.pos)) { ui.setAction('전차 타기', () => actions.tram()); return; }
   // 찻길에 서 있으면 가까운 차를 탈 수 있다
@@ -616,16 +768,27 @@ function showUpdate(dt) {
     const aud = crowd.audience();
     if (aud.length) {
       const w = aud[Math.floor(Math.random() * aud.length)];
-      ui.bubble(CHEERS[Math.floor(Math.random() * CHEERS.length)], () => new THREE.Vector3(w.x, R.y + 2.25, w.z), 2.2);
+      ui.bubble(CHEERS[Math.floor(Math.random() * CHEERS.length)], () => new THREE.Vector3(w.x, R.y + 2.6, w.z), 2.2);
     }
   }
-  avatar.setMode(S.lying ? 'lie' : music.open ? 'play' : S.dancing ? 'dance' : ui.panelOpen() && ui.panelTitle() === '화실' ? 'paint' : null);
+  avatar.setMode(S.car ? 'sitroof' : S.sitting ? 'sit' : S.lying ? 'lie' : music.open ? 'play' : S.dancing ? 'dance' : ui.panelOpen() && ui.panelTitle() === '화실' ? 'paint' : null);
 }
 
 /* ---------- 사진 ---------- */
+/* 그림자 지도를 두 장면에 한 번만 다시 그린다 (가벼운 단계, ?shadow=full 이면 매번).
+ * 그림자 지도는 그림자를 드리우는 물체를 한 번 더 그리는 단계라 그리기 횟수가 150번쯤 더 든다.
+ * 초당 30장에서 그림자가 15번 갱신되면 걷는 사람 그림자가 아주 조금 늦게 따라올 뿐 눈에 거의 띄지 않는다 (게임에서 흔히 쓰는 '그림자 갱신 주기 낮추기') */
+const SHADOW_HALF = QUALITY.light && new URLSearchParams(location.search).get('shadow') !== 'full';
+let shadowN = 0;
+function shadowTick() { if (!SHADOW_HALF) return; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = (shadowN++ & 1) === 0; }
 function renderFrame() {
+  if (instCars) instCars.update();
+  if (instBirds) instBirds.update();
+  if (photos && photos.trees && photos.trees.update) photos.trees.update(camera.position);      // 가까운 가로수만 3D 줄기로 (js/impostor.js)
+  shadowTick();
   bloom.strength = world.cur.bloom;
   renderer.toneMappingExposure = world.cur.exp;
+  if (fxaa && fxaa.material.uniforms.toneMappingExposure) fxaa.material.uniforms.toneMappingExposure.value = world.cur.exp;      // 색 보정을 함께 하는 FXAA 단계는 노출을 따로 받는다 (예전엔 늘 1 이라 노출을 바꿔도 화면에 반영되지 않았다)
   if (quality.bloom) composer.render(); else renderer.render(scene, camera);
 }
 const today = () => { const d = new Date(); return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`; };
@@ -729,6 +892,9 @@ function tick(dt) {
   traffic.update(dt, S.started && !S.riding && !S.car ? player.pos : null);
   birds.update(dt);
   fx.update(dt);
+  setViewer(camera.position, camera.getWorldDirection(vDir));
+  updateModels(camera.position);
+  if (skyline && skyline.update && S.started) skyline.update(player.pos);      // 거리 따라 멀리 가면 그 자리에서 먼 스카이라인을 다시 찍는다 (js/skyline.js)
   crowd.update(dt, music.phase);
   cameraUpdate(dt);
   // 밤에도 내 아바타가 보이도록 카메라 쪽에서 약하게 비춘다
@@ -750,9 +916,11 @@ function frame() {
       if (fpsAcc / fpsN > 1 / 26) {
         downgrades++;
         // 빛 번짐(블룸)은 이 광장의 얼굴이라 끝까지 끄지 않는다. 느리면 해상도와 그림자부터 줄인다
-        if (downgrades === 1) { renderer.setPixelRatio(1); composer.setPixelRatio(1); }
-        else if (downgrades === 2) { renderer.setPixelRatio(0.75); composer.setPixelRatio(0.75); }
-        else { renderer.shadowMap.enabled = false; scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; }); }
+        // 지금 배율에서 더 줄인다 (가벼운 단계는 이미 1보다 낮을 수 있어서 정해진 값으로 맞추면 오히려 올라간다)
+        // 해상도는 prFor 가 화면의 70% 아래로 내리지 않는다. 더 느리면 해상도 대신 그림자를 끈다 (흐림이 그림자보다 훨씬 눈에 띈다)
+        if (downgrades === 1) { prCut = QUALITY.light ? 0.8 : Math.min(1, 1 / prBase); resize(); }
+        else if (downgrades === 2) { renderer.shadowMap.enabled = false; scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; }); rememberLight(); }      // 여기까지 왔으면 다음 접속부터는 가벼운 단계로 연다
+        else { prCut *= 0.75; resize(); }
       }
       fpsAcc = 0; fpsN = 0;
     }
@@ -766,19 +934,43 @@ function resize() {
   camera.aspect = w / h;
   camera.fov = w < h ? 72 : 58;
   camera.updateProjectionMatrix();
+  const pr = prFor(w, h);      // 창 크기가 바뀌면 그리는 점의 수도 다시 맞춘다
+  renderer.setPixelRatio(outPr(pr)); composer.setPixelRatio(pr);      // 선명하게 키우기가 켜져 있으면 캔버스는 실제 크기, 장면은 pr 배율
   renderer.setSize(w, h);
   composer.setSize(w, h);
+  if (fxaa) fxaa.material.uniforms.resolution.value.set(1 / (w * pr), 1 / (h * pr));   // FXAA 는 화면 한 점의 크기를 알아야 한다
+  if (sharpen) sharpen.material.uniforms.uTexel.value.set(1 / (w * pr), 1 / (h * pr));      // 장면 그림 한 점의 크기
 }
 window.addEventListener('resize', resize);
 resize();
 
 tick(0.016);
 renderFrame();
-const entry = $('loading');
-entry.classList.add('is-ready');
-entry.querySelector('.ld-sub').textContent = '광장이 준비되었습니다. 나만의 캐릭터로 들어가세요.';
-const entryStart = $('entry-start');
-entryStart.disabled = false; entryStart.textContent = '광장으로 들어가기 →';
-entryStart.onclick = () => { entry.classList.add('out'); setTimeout(() => {entry.remove();document.querySelector('#gate button, #gate input')?.focus();},700); };
-entryStart.focus();
 requestAnimationFrame(frame);
+// 대기 화면은 맵이 다 읽히고 고르게 그려질 때까지 남는다 (js/ready.js). 그동안에도 맵은 뒤에서 돌아간다
+/* 준비가 끝나면(js/ready.js: 다 그려지고 고르게 돌 때까지) 사이트 입장 화면의 시작 단추를 켠다. 누르면 입장 화면을 걷고 캐릭터 고르기로.
+ * 단추가 없는 예전 입장 화면이면 바로 연다 */
+const openLoading = () => {
+  const entry = $('loading'), start = $('entry-start');
+  const hide = () => { entry.classList.add('out'); setTimeout(() => { entry.remove(); document.querySelector('#gate button, #gate input')?.focus(); }, 700); };
+  if (!start) { hide(); return; }
+  entry.classList.add('is-ready');
+  const sub = entry.querySelector('.ld-sub'); if (sub) sub.textContent = '광장이 준비되었습니다. 나만의 캐릭터로 들어가세요.';
+  start.disabled = false; start.textContent = '광장으로 들어가기 →';
+  start.onclick = hide;
+  start.focus();
+};
+if (READY_ON) {
+  const sub = document.querySelector('#loading .ld-sub');
+  waitReady({ renderer, scene, camera, prepare: prepareHeavy, setText: (t) => { if (sub && sub.textContent !== t) sub.textContent = t; } })
+    .then(() => { if (DEBUG) console.log('ready', Math.round(performance.now()) + 'ms'); openLoading(); });
+} else openLoading();
+
+if (DEBUG) {
+  import('./devtools.js?v=8e1289266ede').then((m) => m.attach({
+    QUALITY, renderer, composer, sharpen, resize, batchStats, captureEnv, get skyline() { return skyline; }, night2, photos, instCars, instBirds, birds, shadowTick, scene, camera, S, player, save, world, tower, traffic, fx, props, cam, actions, quality, music, art, crowd, avatar, make, emote, dayState,
+    step(n = 60, dt = 1 / 30) { for (let i = 0; i < n; i++) tick(dt); renderFrame(); return { x: +player.pos.x.toFixed(2), z: +player.pos.z.toFixed(2) }; },
+    tp(x, z) { player.pos.set(x, R.y, z); player.target = null; },
+    time(m) { S.timeOverride = m; timeUpdate(0, true); },
+  }));
+}

@@ -32,5 +32,5 @@ test('collection has no invented acquired badge or persistent writes',()=>{
  assert.doesNotMatch(views.collection,/is-unlocked|방금 획득/);
  const script=readFileSync(new URL('experience.js',root),'utf8');
  assert.doesNotMatch(script,/fetch\(|localStorage|sessionStorage/);
- assert.match(views.collection,/아직 획득한 것이 없/);
+ assert.match(views.collection,/아직 담은 기록이 없/);
 });
