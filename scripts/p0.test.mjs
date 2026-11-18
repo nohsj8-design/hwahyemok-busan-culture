@@ -11,10 +11,9 @@ const parse = raw => JSON.parse(JSON.stringify(context.HWM_COLLECTION.parse(raw)
 const visitSource = read('worlds/seomyeon/js/visit.js');
 const { createVisit, josa } = await import('data:text/javascript;base64,' + Buffer.from(visitSource).toString('base64'));
 
-test('inventory includes held items regardless of author and excludes ground, wall and activity records',()=>{
- const image='data:image/png;base64,AAAA';
- const result=parse(JSON.stringify({items:[{mine:false,state:'bag',data:image,title:'주운 종이'},{mine:true,state:'bag',data:image,title:'<b>내 그림</b>'},{mine:true,state:'ground',data:image},{mine:false,state:'wall',data:image}],recs:[{inst:'piano',len:4.2}],wishes:['소원'],laps:12}));
- assert.equal(result.count,2);assert.equal(result.items[0].made,false);assert.equal(result.items[1].made,true);assert.equal(result.items[1].title,'<b>내 그림</b>');
+test('collection restores the pre-restructure activity projection without changing stored data',()=>{
+ const image='data:image/png;base64,AAAA';const result=parse(JSON.stringify({items:[{mine:false,data:image},{mine:true,data:image,title:'<b>내 그림</b>'}],recs:[{inst:'piano',len:4.2}],wishes:['소원'],laps:12}));
+ assert.equal(result.count,4);assert.equal(result.drawings.length,1);assert.equal(result.drawings[0].title,'<b>내 그림</b>');assert.equal(result.laps,12);assert.equal(result.recordings[0].seconds,4.2);
  assert.doesNotMatch(read('collection.js'),/innerHTML|insertAdjacentHTML|setItem|removeItem|fetch\(/);
 });
 test('collection tolerates malformed, null and incompatible old data without remote image requests', () => {
@@ -50,7 +49,7 @@ test('all generated pages retain the live banner and link to the new OG asset an
   for (const file of ['index.html','main.html','collection.html','map.html','about.html','heritage.html','indie.html','loading.html','loading-mokgong.html','loading-hwahye.html','404.html']) {
     const html = read(file);
     assert.ok(html.includes(banner), file);
-    assert.match(html,/href="\/spaces.html" data-nav="spaces"/);
+    assert.match(html,/href="\/map.html" data-nav="space"/);
     assert.match(html,/assets\/og\/hwahyemok-og.jpg/);
     assert.match(html,/src="\/collection.js" defer/);
     assert.match(html,/href="\/p0.css"/);
@@ -68,7 +67,7 @@ test('world geometry, storage schema, transport and lighting stay identical to t
 });
 test('collection filters and deletion refresh are connected; onboarding uses its own key', () => {
   const html = read('collection.html');
-  for (const value of ['all','made','found']) assert.match(html,new RegExp('data-collection-filter="'+value+'"'));
+  for (const value of ['all','badge','memory']) assert.match(html,new RegExp('data-collection-filter="'+value+'"'));
   assert.match(read('app.js'),/dispatchEvent\(new Event\('hwahyemok:world-cleared'\)\)/);
   const ui = read('worlds/seomyeon/js/ui.js');
   assert.match(ui,/hwahyemok.seomyeon.onboard.v1/);

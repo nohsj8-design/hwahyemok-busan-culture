@@ -1077,7 +1077,7 @@
 }
 .plaza-bg {
   position: absolute; inset: 0;
-  background: #111210 url("/assets/design/keyart/world-seomyeon-keyart.jpg") center 58% / cover no-repeat;
+  background: #111210 url("/assets/redesign/backdrops/entry-plaza-desktop.webp") center 58% / cover no-repeat;
   filter: saturate(0.95);
 }
 .plaza-veil {
@@ -1387,7 +1387,7 @@ body.show-onboard .onboard { display: grid; }
 .spot:focus-visible{outline:3px solid var(--red);outline-offset:6px}
 button:disabled{cursor:not-allowed}
 .plaza-stage~.footer{display:none}
-.loading-stage{min-height:70dvh;display:grid;place-content:center;justify-items:center;gap:24px;padding:40px 20px;text-align:center;background:linear-gradient(#111210aa,#111210dd),url('/assets/design/keyart/world-seomyeon-keyart.jpg') center/cover;color:var(--paper)}
+.loading-stage{min-height:70dvh;display:grid;place-content:center;justify-items:center;gap:24px;padding:40px 20px;text-align:center;background:linear-gradient(#111210aa,#111210dd),url('/assets/redesign/backdrops/entry-plaza-desktop.webp') center/cover;color:var(--paper)}
 .loading-stage img{width:84px;height:84px;object-fit:contain}.loading-stage p{max-width:460px;line-height:1.7}.loading-stage a{padding:15px 30px;border-radius:32px;background:var(--red);color:var(--paper)}
 #modal[open],#navigation-chat[open]{visibility:visible}
 #modal{max-height:85dvh}#modal .onboard-card{box-shadow:none;width:auto;padding:8px}

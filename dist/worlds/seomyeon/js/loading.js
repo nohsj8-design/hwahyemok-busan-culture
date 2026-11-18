@@ -1,4 +1,4 @@
-import { createLoadingProgress, createTipRotator, LOADING_STEPS, LOADING_TIPS } from './loading-model.js?v=973b7733e829';
+import { createLoadingProgress, createTipRotator, LOADING_STEPS, LOADING_TIPS } from './loading-model.js?v=f9367074cdac';
 
 export function createLoadingUI() {
   const root = document.getElementById('loading');

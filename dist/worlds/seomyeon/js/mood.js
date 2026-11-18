@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { deg } from './util.js?v=973b7733e829';
+import { deg } from './util.js?v=f9367074cdac';
 
 /**
  * 밤 분위기 마감. 맵의 물건은 건드리지 않고 빛과 하늘만 더한다.

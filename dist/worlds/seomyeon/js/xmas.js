@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { TAU, rng, add, mat, setInst, clamp } from './util.js?v=973b7733e829';
-import { R } from './data.js?v=973b7733e829';
+import { TAU, rng, add, mat, setInst, clamp } from './util.js?v=f9367074cdac';
+import { R } from './data.js?v=f9367074cdac';
 
 /*
  * 부산탑 둘레의 겨울 장식.

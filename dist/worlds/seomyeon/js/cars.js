@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { mat } from './util.js?v=973b7733e829';
+import { mat } from './util.js?v=f9367074cdac';
 
 /**
  * 차량 모양 다듬기. 상자 셋을 쌓은 모양이던 승용차·택시를 옆모습(보닛, 앞유리, 지붕, 트렁크, 바퀴 자리)이 있는

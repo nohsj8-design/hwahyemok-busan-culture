@@ -1,4 +1,4 @@
-import { createFullscreenAdapter } from '../../../display-mode.mjs?v=973b7733e829';
+import { createFullscreenAdapter } from '../../../display-mode.mjs?v=f9367074cdac';
 
 export function prepareEntry() {
   if (new URLSearchParams(location.search).get('from') !== 'gate') return;

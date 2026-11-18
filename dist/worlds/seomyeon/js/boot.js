@@ -1,4 +1,4 @@
-import { createLoadingUI } from './loading.js?v=973b7733e829';
+import { createLoadingUI } from './loading.js?v=f9367074cdac';
 
 // Keep feedback and a way back available while engine/CDN modules are loading.
 const loading = createLoadingUI();
@@ -6,7 +6,7 @@ window.HWM_LOADING = loading;
 try {
   // Paint the static loader before cached 3D modules start building the scene.
   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-  await import('./main.js?v=973b7733e829');
+  await import('./main.js?v=f9367074cdac');
 }
 catch {
   if (loading) loading.fail();

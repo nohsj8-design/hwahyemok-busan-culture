@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { input } from './input.js?v=973b7733e829';
-import { save, persist, MAX } from './store.js?v=973b7733e829';
-import { FACTS, IF_STORY, COLORS, HATS, INSTRUMENTS, MEDIA, SKINS, HAIRS, HAIR_COLORS, BODIES, AGES, CHARACTERS, OUTFITS, instOf, mediumOf } from './data.js?v=973b7733e829';
-import { DISPLAY_FONT } from './util.js?v=973b7733e829';
-import { CREDIT } from './samples.js?v=973b7733e829';
+import { input } from './input.js?v=f9367074cdac';
+import { save, persist, MAX } from './store.js?v=f9367074cdac';
+import { FACTS, IF_STORY, COLORS, HATS, INSTRUMENTS, MEDIA, SKINS, HAIRS, HAIR_COLORS, BODIES, AGES, CHARACTERS, OUTFITS, instOf, mediumOf } from './data.js?v=f9367074cdac';
+import { DISPLAY_FONT } from './util.js?v=f9367074cdac';
+import { CREDIT } from './samples.js?v=f9367074cdac';
 
 const $ = (id) => document.getElementById(id);
 const hex = (c) => '#' + c.toString(16).padStart(6, '0');
@@ -143,9 +143,7 @@ export function downloadJpg(src, filename) {
 export function showGate({ onEnter, onLook, onBig, start }) {
   const gate = $('gate'), card = $('gateCard');
   const P = save.profile;
-  let prepared=false;
-  if(start==null){try{prepared=sessionStorage.getItem('hwahyemok.entry-profile.v1')==='yes';sessionStorage.removeItem('hwahyemok.entry-profile.v1');}catch{}}
-  let step = start != null ? start : (save.entered || prepared) ? 3 : 0;
+  let step = start != null ? start : save.entered ? 3 : 0;
   gate.classList.remove('hidden');
   $('ui').classList.add('hidden');
 

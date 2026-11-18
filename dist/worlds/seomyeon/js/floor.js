@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { mat, rng } from './util.js?v=973b7733e829';
-import { R } from './data.js?v=973b7733e829';
-import { ENV, ENV_K, SPOTS, SPOT_ALL, SPOT_GLSL } from './reflect.js?v=973b7733e829';
+import { mat, rng } from './util.js?v=f9367074cdac';
+import { R } from './data.js?v=f9367074cdac';
+import { ENV, ENV_K, SPOTS, SPOT_ALL, SPOT_GLSL } from './reflect.js?v=f9367074cdac';
 
 /**
  * 바닥 질감. 광장·인도에는 돌 포장 무늬를, 찻길에는 아스팔트의 거친 결을 얹는다.

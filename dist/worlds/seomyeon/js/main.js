@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { input } from './input.js?v=973b7733e829';
-import { bindEntry } from './screen.js?v=973b7733e829';
-import { createVisit, josa } from './visit.js?v=973b7733e829';
+import { input } from './input.js?v=f9367074cdac';
+import { bindEntry } from './screen.js?v=f9367074cdac';
+import { createVisit, josa } from './visit.js?v=f9367074cdac';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -9,41 +9,41 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
 
-import { TAU, clamp, angDiff, rng, deg } from './util.js?v=973b7733e829';
-import { R, ROADS, CHEERS, DAY_LEN, DAY_PHASES, instOf, mediumOf, allText } from './data.js?v=973b7733e829';
-import { save, persist } from './store.js?v=973b7733e829';
-import { audioInit, audioSet, sfx } from './audio.js?v=973b7733e829';
-import { getBillboard } from './feeds.js?v=973b7733e829';
-import { buildWorld } from './world.js?v=973b7733e829';
-import { buildTower } from './tower.js?v=973b7733e829';
-import { buildProps } from './props.js?v=973b7733e829';
-import { buildTraffic } from './traffic.js?v=973b7733e829';
-import { buildBirds } from './birds.js?v=973b7733e829';
-import { buildFx } from './fx.js?v=973b7733e829';
-import { buildMusic } from './music.js?v=973b7733e829';
-import { buildArt } from './art.js?v=973b7733e829';
-import { buildLights } from './lights.js?v=973b7733e829';
-import { buildXmas } from './xmas.js?v=973b7733e829';
-import { buildStreets } from './streets.js?v=973b7733e829';
-import { makeHero, heroLook } from './hero.js?v=973b7733e829';   // 주인공도 3D 캐릭터 (예전 도형 아바타는 avatar.js 의 makeAvatar 에 그대로 남아 있다)
-import { makeCrowd } from './citizens.js?v=973b7733e829';      // 시민은 3D 캐릭터 (예전 도형 시민은 avatar.js 의 makeCrowd 에 그대로 남아 있다)
-import { setViewer } from './people.js?v=973b7733e829';
-import { applyModels, updateModels } from './models.js?v=973b7733e829';   // 3D 건물·소품
-import { applyFloor, bakeLamps } from './floor.js?v=973b7733e829';
-import { applyTrees } from './trees.js?v=973b7733e829';
-import { applyCars } from './cars.js?v=973b7733e829';
-import { applyMood } from './mood.js?v=973b7733e829';
-import { applyNightV2 } from './nightlight.js?v=973b7733e829';      // 밤 조명 2판 (기본, ?night=v1 이면 예전)
-import { applyPhotos } from './photos.js?v=973b7733e829';      // 사진 자료 (기본, ?art=v1 이면 예전)
-import { mergeStatic } from './batch.js?v=973b7733e829';
-import { instanceMirror } from './instance.js?v=973b7733e829';
-import { captureEnv } from './reflect.js?v=973b7733e829';
-import { READY_ON, waitReady } from './ready.js?v=973b7733e829';
-import { PANO_ON, buildSkyline } from './skyline.js?v=973b7733e829';
-import { skylineParts } from './models.js?v=973b7733e829';
-import { QUALITY, rememberLight } from './quality.js?v=973b7733e829';
-import * as ui from './ui.js?v=973b7733e829';
-import { applyUiV2 } from './ui2.js?v=973b7733e829';      // 화면 단추 2판 (기본, ?ui=v1 이면 예전)
+import { TAU, clamp, angDiff, rng, deg } from './util.js?v=f9367074cdac';
+import { R, ROADS, CHEERS, DAY_LEN, DAY_PHASES, instOf, mediumOf, allText } from './data.js?v=f9367074cdac';
+import { save, persist } from './store.js?v=f9367074cdac';
+import { audioInit, audioSet, sfx } from './audio.js?v=f9367074cdac';
+import { getBillboard } from './feeds.js?v=f9367074cdac';
+import { buildWorld } from './world.js?v=f9367074cdac';
+import { buildTower } from './tower.js?v=f9367074cdac';
+import { buildProps } from './props.js?v=f9367074cdac';
+import { buildTraffic } from './traffic.js?v=f9367074cdac';
+import { buildBirds } from './birds.js?v=f9367074cdac';
+import { buildFx } from './fx.js?v=f9367074cdac';
+import { buildMusic } from './music.js?v=f9367074cdac';
+import { buildArt } from './art.js?v=f9367074cdac';
+import { buildLights } from './lights.js?v=f9367074cdac';
+import { buildXmas } from './xmas.js?v=f9367074cdac';
+import { buildStreets } from './streets.js?v=f9367074cdac';
+import { makeHero, heroLook } from './hero.js?v=f9367074cdac';   // 주인공도 3D 캐릭터 (예전 도형 아바타는 avatar.js 의 makeAvatar 에 그대로 남아 있다)
+import { makeCrowd } from './citizens.js?v=f9367074cdac';      // 시민은 3D 캐릭터 (예전 도형 시민은 avatar.js 의 makeCrowd 에 그대로 남아 있다)
+import { setViewer } from './people.js?v=f9367074cdac';
+import { applyModels, updateModels } from './models.js?v=f9367074cdac';   // 3D 건물·소품
+import { applyFloor, bakeLamps } from './floor.js?v=f9367074cdac';
+import { applyTrees } from './trees.js?v=f9367074cdac';
+import { applyCars } from './cars.js?v=f9367074cdac';
+import { applyMood } from './mood.js?v=f9367074cdac';
+import { applyNightV2 } from './nightlight.js?v=f9367074cdac';      // 밤 조명 2판 (기본, ?night=v1 이면 예전)
+import { applyPhotos } from './photos.js?v=f9367074cdac';      // 사진 자료 (기본, ?art=v1 이면 예전)
+import { mergeStatic } from './batch.js?v=f9367074cdac';
+import { instanceMirror } from './instance.js?v=f9367074cdac';
+import { captureEnv } from './reflect.js?v=f9367074cdac';
+import { READY_ON, waitReady } from './ready.js?v=f9367074cdac';
+import { PANO_ON, buildSkyline } from './skyline.js?v=f9367074cdac';
+import { skylineParts } from './models.js?v=f9367074cdac';
+import { QUALITY, rememberLight } from './quality.js?v=f9367074cdac';
+import * as ui from './ui.js?v=f9367074cdac';
+import { applyUiV2 } from './ui2.js?v=f9367074cdac';      // 화면 단추 2판 (기본, ?ui=v1 이면 예전)
 applyUiV2();
 
 const $ = (id) => document.getElementById(id);
@@ -856,7 +856,7 @@ document.querySelector('#tools .home-link').addEventListener('click', (event) =>
   const nodes = [];
   if (Object.values(counts).some(Boolean)) nodes.push(ui.el('p', { class: 'visit-summary', text: `이번에 남긴 것: 그림 ${counts.drawings} · 연주 ${counts.recordings} · 소원 ${counts.wishes} · 탑돌이 ${counts.laps}바퀴` }));
   nodes.push(ui.el('div', { class: 'visit-actions' }, [
-    ui.el('a', { class: 'btn red', href: '/collection.html', target: '_top', text: '아이템 모음집 보기' }),
+    ui.el('a', { class: 'btn red', href: '/collection.html', target: '_top', text: '나의 모음집에서 보기' }),
     ui.el('a', { class: 'btn', href: '/main.html', target: '_top', text: 'MAIN으로' }),
     ui.el('button', { class: 'btn', type: 'button', text: '조금 더 머물기', onclick: ui.closePanel }),
   ]));
@@ -991,7 +991,7 @@ if (READY_ON) {
 } else openLoading();
 
 if (DEBUG) {
-  import('./devtools.js?v=973b7733e829').then((m) => m.attach({
+  import('./devtools.js?v=f9367074cdac').then((m) => m.attach({
     QUALITY, renderer, composer, sharpen, resize, batchStats, captureEnv, get skyline() { return skyline; }, night2, photos, instCars, instBirds, birds, shadowTick, scene, camera, S, player, save, world, tower, traffic, fx, props, cam, actions, quality, music, art, crowd, avatar, make, emote, dayState,
     step(n = 60, dt = 1 / 30) { for (let i = 0; i < n; i++) tick(dt); renderFrame(); return { x: +player.pos.x.toFixed(2), z: +player.pos.z.toFixed(2) }; },
     tp(x, z) { player.pos.set(x, R.y, z); player.target = null; },

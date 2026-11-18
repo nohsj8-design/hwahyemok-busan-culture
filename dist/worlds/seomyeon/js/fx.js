@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { TAU, env } from './util.js?v=973b7733e829';
+import { TAU, env } from './util.js?v=f9367074cdac';
 
 /* 불꽃놀이, 소원 불빛, 어묵 김, 작은 반짝임 */
 export function buildFx(scene, steamAt) {

@@ -52,6 +52,11 @@
       "source": "/artists.html",
       "destination": "/main.html",
       "permanent": true
+    },
+    {
+      "source": "/spaces.html",
+      "destination": "/main.html#worlds",
+      "permanent": false
     }
   ]
 }

@@ -708,7 +708,7 @@ body:has(#loading:not(.out)) #gate{visibility:hidden}
 @media(max-width:600px){.visit-actions{flex-direction:column}.visit-actions .btn{width:100%}.places-list{font-size:14px;line-height:1.5}#panel .sheet{max-height:calc(100dvh - 24px - env(safe-area-inset-bottom,0px))}}
 
 /* Equal entry choices, visible before the world becomes interactive. */
-#loading,#loading.is-ready{background:linear-gradient(90deg,rgba(12,18,20,.88),rgba(12,18,20,.55)),url('/assets/redesign/worlds/world-seomyeon-cover.webp') center/cover no-repeat}
+#loading,#loading.is-ready{background:linear-gradient(90deg,rgba(12,18,20,.88),rgba(12,18,20,.55)),url('/assets/redesign/backdrops/entry-plaza-desktop.webp') center/cover no-repeat}
 .entry-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:600px;margin-top:24px}
 .entry-actions #entry-start,.entry-actions #entry-wide{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;width:100%;min-height:96px;padding:16px;border:1px solid #eee8dc;border-radius:16px;background:rgba(244,242,235,.95);color:#22281f;font-family:var(--body);text-align:left;cursor:pointer;white-space:normal}
 .entry-actions strong{font-size:16px;line-height:1.35;word-break:keep-all}.entry-actions span{font-size:12px;line-height:1.5;font-weight:400}

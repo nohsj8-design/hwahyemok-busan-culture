@@ -13,7 +13,6 @@ candidates.push('scripts/generate-pages.mjs','scripts/templates/plaza-gate.html'
 candidates.push('scripts/display-mode.test.mjs','docs/ENTRY-ROUND-2.md');
 candidates.push('scripts/version-world.mjs','scripts/templates/world-loading.html','scripts/loading.test.mjs','docs/ENTRY-ROUND-3.md');
 candidates.push('docs/ENTRY-ROUND-4.md');
-candidates.push('dist/spaces.html','dist/site-structure.css','dist/entry-profile.js','dist/entry-profile-model.mjs','scripts/entry-profile.test.mjs','scripts/navigation-guide.test.mjs','scripts/templates/home.html','scripts/templates/spaces.html','scripts/templates/artists.html','scripts/templates/about.html','scripts/templates/collection.html','docs/SITE-STRUCTURE-REVISION.md');
 for (const path of candidates) {
   const bytes = readFileSync(new URL(path, root));
   const before = baseline.files.find(file => 'dist/' + file.path === path);
