@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { QUALITY, slim } from './quality.js?v=8e1289266ede';
+import { QUALITY, slim } from './quality.js?v=973b7733e829';
 
 /**
  * 3D 시민. assets/people/NN.glb (경량화한 캐릭터 모델) 을 읽어

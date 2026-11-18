@@ -10,7 +10,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=8e1289266ede">
+<link rel="stylesheet" href="css/style.css?v=973b7733e829">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="css/loading.css?v=973b7733e829">
+<link rel="preload" as="image" type="image/webp" media="(max-width:600px)" href="/assets/redesign/backdrops/loading-plaza-mobile.webp">
+<link rel="preload" as="image" type="image/webp" media="(min-width:601px)" href="/assets/redesign/backdrops/loading-plaza-desktop.webp">
 <script type="importmap">
 { "imports": {
   "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
@@ -21,12 +25,46 @@
 <body>
 <div id="stage"></div>
 
-<section id="loading" aria-labelledby="entry-title"><div class="entry-copy"><div class="entry-marks"><img src="/assets/hwahyemok-logo.png" alt="화혜목" width="52" height="52"><img src="/assets/design/emblems/emblem-seomyeon.svg" alt="서면 월드" width="52" height="52"></div><p class="entry-brand">화혜목 / FIRST WORLD</p><h1 id="entry-title">현대로 넘어온<br>서면 로터리 부산탑</h1><p class="entry-era">부산의 기억 → 오늘의 창작</p><p class="entry-caption">인디 · 거리예술 / 1인용 3D 체험</p><div class="entry-line" aria-hidden="true"></div><p class="ld-sub" role="status">3D 광장을 준비하고 있습니다…</p><button id="entry-start" type="button" disabled>광장 준비 중</button><a class="entry-back" href="/main.html" target="_top">MAIN으로 돌아가기 ↗</a><p class="entry-note">부산탑을 모티프로 재창작한 가상 공간입니다.<br>남긴 작품은 이 브라우저에만 저장됩니다.</p></div></section>
+<section id="loading" aria-labelledby="entry-title">
+  <picture class="loading-picture" aria-hidden="true">
+    <source media="(max-width:600px)" type="image/webp" srcset="/assets/redesign/backdrops/loading-plaza-mobile.webp">
+    <source media="(max-width:600px)" srcset="/assets/redesign/backdrops/loading-plaza-mobile.jpg">
+    <source type="image/webp" srcset="/assets/redesign/backdrops/loading-plaza-desktop.webp">
+    <img src="/assets/redesign/backdrops/loading-plaza-desktop.jpg" alt="" fetchpriority="high">
+  </picture>
+  <a class="loading-exit" href="/main.html" target="_top"><span aria-hidden="true">←</span> MAIN</a>
+  <div class="loading-core">
+    <p class="loading-eyebrow">WORLD 01 · 서면 광장</p>
+    <h1 id="entry-title">현대로 넘어온<br>서면 로터리 부산탑</h1>
+    <p class="ld-sub loading-sr" role="status">광장을 준비하고 있습니다.</p>
+    <div id="loading-progress">
+      <ol class="loading-steps" aria-label="광장 준비 단계"><li data-loading-step="1" class="is-current" aria-current="step">건물과 사람 세우기</li><li data-loading-step="2">빛과 거리 준비</li><li data-loading-step="3">마무리</li></ol>
+      <div class="loading-meter"><div class="loading-track" role="progressbar" aria-label="광장 준비 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-loading-fill></span></div><output data-loading-percent aria-hidden="true">0%</output></div>
+    </div>
+    <div id="loading-ready" hidden><p data-loading-message>광장이 준비됐어요</p><button id="entry-start" data-loading-start type="button" disabled>광장으로 들어가기 →</button></div>
+    <p id="loading-delay" hidden></p>
+    <div id="loading-error" hidden><p>광장을 열지 못했어요.<br>인터넷 연결과 브라우저의 3D 지원을 확인해 주세요.</p><a id="loading-retry" href="/worlds/seomyeon/index.html">다시 시도</a></div>
+    <section class="loading-tips" data-loading-tip tabindex="0" aria-label="광장에서 해 볼 것">
+      <div class="loading-tip-card"><span class="loading-tip-icon" data-tip-icon aria-hidden="true">✧</span><div><h2 data-tip-title>광장에서 해 볼 것 · 부산탑</h2><p data-tip-text>탑 표석 앞에서 소원을 빌면 작은 불빛이 탑을 돌아요.</p></div></div>
+      <div class="loading-tip-dots" aria-label="체험 팁 선택">
+          <button type="button" data-tip-index="0" aria-label="팁 1: 부산탑" aria-pressed="true"></button><button type="button" data-tip-index="1" aria-label="팁 2: 탑돌이" aria-pressed="false"></button><button type="button" data-tip-index="2" aria-label="팁 3: 포토존" aria-pressed="false"></button><button type="button" data-tip-index="3" aria-label="팁 4: 전차" aria-pressed="false"></button><button type="button" data-tip-index="4" aria-label="팁 5: 벤치" aria-pressed="false"></button><button type="button" data-tip-index="5" aria-label="팁 6: 자유 벽" aria-pressed="false"></button><button type="button" data-tip-index="6" aria-label="팁 7: 연주와 화실" aria-pressed="false"></button>
+      </div>
+      <div class="loading-tip-controls">
+        <button type="button" data-tip-prev aria-label="이전 체험 팁">‹</button>
+        <span class="loading-tip-count" data-tip-count>1 / 7</span><button type="button" class="loading-tip-toggle" data-tip-pause aria-pressed="true">자동 넘김 멈추기</button>
+        <button type="button" data-tip-next aria-label="다음 체험 팁">›</button>
+      </div>
+      <p class="loading-sr" data-tip-status role="status"></p>
+    </section>
+  </div>
+  <p class="loading-note">부산탑을 모티프로 재창작한 가상 공간입니다</p>
+</section>
 
 <div id="ui" class="hidden">
   <div id="top">
     <div id="brand"><b>서면 로터리 광장</b><span id="clock"></span></div>
     <div id="tools"><a class="tool home-link" href="/main.html" target="_top" title="화혜목 MAIN으로"><i>⌂</i><span>MAIN</span></a>
+      <button class="tool" id="tScreen" type="button" aria-label="화면 넓히기" aria-pressed="false"><i aria-hidden="true">⛶</i><span>화면 확대</span></button>
       <button class="tool" id="tPhoto" title="지금 화면 찍기"><i>📷</i><span>사진</span></button>
       <button class="tool" id="tSound" title="모든 소리"><i id="soundIcon">🔊</i><span>소리</span></button>
       <button class="tool" id="tBgm" title="배경음 켜고 끄기"><i id="bgmIcon">🎶</i><span>배경음</span></button>
@@ -60,7 +98,7 @@
 <div id="dock" class="hidden"></div>
 
 <div id="panel" class="hidden">
-  <div class="sheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
     <header><h2 id="panelTitle"></h2><button id="panelClose" aria-label="닫기">닫기</button></header>
     <div id="panelBody"></div>
   </div>
@@ -68,9 +106,10 @@
 
 <div id="gate" class="hidden"><div class="gate-card" id="gateCard"></div></div>
 
+<div id="screen-notice" role="status" hidden><span></span><button id="screen-notice-close" type="button" aria-label="화면 안내 닫기">닫기</button></div>
 <div id="flash"></div>
 <div id="count" class="hidden"></div>
 
-<script type="module" src="js/boot.js?v=8e1289266ede"></script>
+<script type="module" src="js/boot.js?v=973b7733e829"></script>
 </body>
 </html>

@@ -1,0 +1,274 @@
+{
+  "origin": "https://hwahyemok-busan-culture.vercel.app",
+  "capturedAt": "2026-11-18T02:15:05.389Z",
+  "files": [
+    {
+      "path": "404.html",
+      "sha256": "f155fb1dae29548bf207522a5834126430bd3dd3aac6cc1d60cf30c31a55cc68"
+    },
+    {
+      "path": "about.html",
+      "sha256": "f3ec1dd8116f1822bf5767f9f2235eb2e4851dea9b6811d5e2f9f960be0329f0"
+    },
+    {
+      "path": "app.js",
+      "sha256": "fc850a2d923ff5d7b8719c09d3aa1e15f209a0f61699083c977ce57b33dc7e7f"
+    },
+    {
+      "path": "chatbot.css",
+      "sha256": "80a360c36ffd0202abf3d013d7bb7cd556447d16bc2a09eeb72889508a7ef588"
+    },
+    {
+      "path": "chatbot.js",
+      "sha256": "8af8b59820a9270a84ae6bdb69faa7077cf7fe568e1828681d78caf14ab643b3"
+    },
+    {
+      "path": "collection.html",
+      "sha256": "7bf442d480c44dfced5987f666520c0a60d9f39305da2bcd47f9cd9434ffaffb"
+    },
+    {
+      "path": "dashboard.css",
+      "sha256": "afe33b9af8b5e109a05142f414436fedc2577788313dd4f8984067a062b803ea"
+    },
+    {
+      "path": "experience-views.js",
+      "sha256": "5dd1c8e8bdbb99f8c267013e0c8b5a9eb718e1e682d62c7157fea7847613dfaf"
+    },
+    {
+      "path": "experience.css",
+      "sha256": "b10265aae5fab999998a1b817846f88115e85834f7a0297e9df02f1cb9fe5704"
+    },
+    {
+      "path": "experience.js",
+      "sha256": "c5c7dc585d2b32ac58eebb76d8149231b7b91cc4ba4cc67f2d0a10712fca5b31"
+    },
+    {
+      "path": "heritage.html",
+      "sha256": "5d81ef571a8d1199c38adc3f0fdee88527f76ccdcc1f3acf1edc9993e0bf2243"
+    },
+    {
+      "path": "index.html",
+      "sha256": "6e9406d890ad597ff73582c661f9a40f253801f6373323904ac7bef03f47c042"
+    },
+    {
+      "path": "indie.html",
+      "sha256": "25bc1aec2c5512e9d5e858f7f4574abfb056e73113b86cee5435ee438b13e255"
+    },
+    {
+      "path": "loading-hwahye.html",
+      "sha256": "8990a681566b8011399ef186a33a5093cb61b637bd394ae44624570f07b5ba5f"
+    },
+    {
+      "path": "loading-mokgong.html",
+      "sha256": "65a352d53e041fdb9f24704ce086777b4cd03f4b244442f83ad38615c296c1ea"
+    },
+    {
+      "path": "loading.html",
+      "sha256": "c26154d5109693550925c18cca1ca3b85212ac7bc86cde231a2325f725cbe4b1"
+    },
+    {
+      "path": "main.html",
+      "sha256": "6e9406d890ad597ff73582c661f9a40f253801f6373323904ac7bef03f47c042"
+    },
+    {
+      "path": "map.html",
+      "sha256": "baa125fcfa8821a9b0385edbe3db24d668472348cda497a187c67087b6c06182"
+    },
+    {
+      "path": "navigation-guide.mjs",
+      "sha256": "2eb66fd346ff864f575ca6be63246313dc961f37b91239b8704e1786a542aa4c"
+    },
+    {
+      "path": "style.css",
+      "sha256": "29a3fe43acbd51eda144e82ff72f6dc87ab6519611ffc17862a9c0b62bceb22b"
+    },
+    {
+      "path": "worlds/seomyeon/css/style.css",
+      "sha256": "a5fe343b3848525a9c1fb5f7ad5275dddf441854675ec92e52f5bb92482b3400"
+    },
+    {
+      "path": "worlds/seomyeon/index.html",
+      "sha256": "5129c1288141c80fbf374b9451165a6091e7ea27f35360c751d28223d86b5002"
+    },
+    {
+      "path": "worlds/seomyeon/js/art.js",
+      "sha256": "fc7ec345c66bfeba973ce470ce0e3019bc587b9d5f6c87cf77540e09721635ac"
+    },
+    {
+      "path": "worlds/seomyeon/js/audio.js",
+      "sha256": "9319110b7b72d0fbbc9a9e0198a64c3d5290cc092790221fadfb1130f2512d8b"
+    },
+    {
+      "path": "worlds/seomyeon/js/avatar.js",
+      "sha256": "185664b0e63b2c0d97f7b7329b7254c6de9837da1b61219c8d5f0a05abc20aad"
+    },
+    {
+      "path": "worlds/seomyeon/js/batch.js",
+      "sha256": "8c9117eec2d4269adcd72903a991f99d2dc01e4802b497942e214adcae0df5cc"
+    },
+    {
+      "path": "worlds/seomyeon/js/billboards.js",
+      "sha256": "ca2374f989fed371184086273166880f50e9fc2befe4f6395880fed35d4af22c"
+    },
+    {
+      "path": "worlds/seomyeon/js/birds.js",
+      "sha256": "c3b83052b3c1ff1ea83f1c7479c5cca87726f8bc6f0a98a91c663a2fee25c1fb"
+    },
+    {
+      "path": "worlds/seomyeon/js/boot.js",
+      "sha256": "004de803a6b8cc6c16dc805e940deaf0657495c8b6d1405ecf8dbcbf415cf581"
+    },
+    {
+      "path": "worlds/seomyeon/js/cars.js",
+      "sha256": "73ac3b2c40037b67a7f87dfa6c5aed793b5da60679defa617fc32c90b6baa7fb"
+    },
+    {
+      "path": "worlds/seomyeon/js/citizens.js",
+      "sha256": "0012e94e743d7cb0a636d6f0f1586bfe5c21c747f24afaa2121da9ce06d8b030"
+    },
+    {
+      "path": "worlds/seomyeon/js/data.js",
+      "sha256": "acfb854b3d08e1bf85b5414825002e5c6aa7c4f793c2063efed846c98112b4ba"
+    },
+    {
+      "path": "worlds/seomyeon/js/decals.js",
+      "sha256": "296546b415e307a971e2d557115baf7a07fa4333aecef0617becc2564365032f"
+    },
+    {
+      "path": "worlds/seomyeon/js/devtools.js",
+      "sha256": "114ea12f2da563843cda293250e9b92bf896f4e4e51cbea3b6e74ee29981dfda"
+    },
+    {
+      "path": "worlds/seomyeon/js/feeds.js",
+      "sha256": "7b9b9a1b0a3847bb1427fa0977cee48af0f9827f6a6cb4bc5965a19e40d618e8"
+    },
+    {
+      "path": "worlds/seomyeon/js/floor.js",
+      "sha256": "654f699a38f85282b7aa9bf3485c40edff8600545ae7bc190f883f54e60b679b"
+    },
+    {
+      "path": "worlds/seomyeon/js/fx.js",
+      "sha256": "575a6a35fa9da02029f1537ff2d24d4649fecb0a89f7a7ecc3033f6c7a7c55bf"
+    },
+    {
+      "path": "worlds/seomyeon/js/hero.js",
+      "sha256": "c7d2ff1655a913ff62cb59a8130d04f9130da2ca7984aabf2d40b8f8698cd1a4"
+    },
+    {
+      "path": "worlds/seomyeon/js/impostor.js",
+      "sha256": "3f99f5c231a203f1c8230722572e30160129dd6e28310398f09eb2e68d84f331"
+    },
+    {
+      "path": "worlds/seomyeon/js/instance.js",
+      "sha256": "413b2036af647cb6058d02028201e0196a2efbee2f2e1cd47851435f7271887d"
+    },
+    {
+      "path": "worlds/seomyeon/js/lights.js",
+      "sha256": "c7608fdd18f699f9c4d14538e0eda1cf2908af8118caf2838fec428fcac3b46d"
+    },
+    {
+      "path": "worlds/seomyeon/js/main.js",
+      "sha256": "03726992e1a79b3a135a45c8b99887696abc0389bfb38af056737ee009dedb56"
+    },
+    {
+      "path": "worlds/seomyeon/js/models.js",
+      "sha256": "81ef9ddf9d1480b1a62e95eff8f480a6bb6c0b80b62f9f95abea3a54edb8f0bb"
+    },
+    {
+      "path": "worlds/seomyeon/js/mood.js",
+      "sha256": "169c642084db029ffc5b32156952bfb3cbd8da42d0466828a6f3b01a3924afee"
+    },
+    {
+      "path": "worlds/seomyeon/js/music.js",
+      "sha256": "9585a574477b30758c81c1c3fe9aaf8b6c99e1dfbba9d3aba5f60ac852c3b52b"
+    },
+    {
+      "path": "worlds/seomyeon/js/nightlight.js",
+      "sha256": "43b78a1854926b3242f13be4cb3e3a9cee3e7d48ae9286c40d3f275087e646bd"
+    },
+    {
+      "path": "worlds/seomyeon/js/people.js",
+      "sha256": "dc6e5cca6466b8cc4a0966bf8112318679fc2b552ca0acc274d01909267768fb"
+    },
+    {
+      "path": "worlds/seomyeon/js/photos.js",
+      "sha256": "7b64a5f8bb5475aeeb3aec6fbfb9d6c9e05394beb443e22ae3cc5fa25348ffe8"
+    },
+    {
+      "path": "worlds/seomyeon/js/props.js",
+      "sha256": "00a6faee2b4a5bcd515273299fcc15090d505ea79f3a5605a50c18c510f6d2ed"
+    },
+    {
+      "path": "worlds/seomyeon/js/quality.js",
+      "sha256": "28106ff82e2d5dbb9e3b48737dd1480877bdc9955f935fcd667109b2c61f1b9b"
+    },
+    {
+      "path": "worlds/seomyeon/js/ready.js",
+      "sha256": "1e1efb29ba2e73c0f7222f0f61e512ac9132649705cdd9b6e9e0605acb55d9dc"
+    },
+    {
+      "path": "worlds/seomyeon/js/reflect.js",
+      "sha256": "9fc1971c65c291b691d49beb200d3d50436413524b715f77b9826e823f873372"
+    },
+    {
+      "path": "worlds/seomyeon/js/samples.js",
+      "sha256": "5a36004c86258305033d4a39fd6f06d046dd8e004e1e0aad3c9bcbbdd16224ba"
+    },
+    {
+      "path": "worlds/seomyeon/js/skyline.js",
+      "sha256": "e08f97cb057956944647bd7379842c2887b8bc8ff8fa237eaf87ec6a5638579b"
+    },
+    {
+      "path": "worlds/seomyeon/js/store.js",
+      "sha256": "0311566b35c5fe4fb41d7fe3f701099a5823515e19216e2a560c279aaa368604"
+    },
+    {
+      "path": "worlds/seomyeon/js/streets.js",
+      "sha256": "550dbcb7203b83bc1a8df4483eb4e47b450abd44dbe1886b47645be19b16c235"
+    },
+    {
+      "path": "worlds/seomyeon/js/tower.js",
+      "sha256": "4328b4a6396074cc637de482ead69802065c7f3aa487be39b54513adf223f9ba"
+    },
+    {
+      "path": "worlds/seomyeon/js/tower2.js",
+      "sha256": "6dd677e56ca94c99807efa6cf0ae068a7fe1a00329a2b495a5e7f90da5f024f4"
+    },
+    {
+      "path": "worlds/seomyeon/js/traffic.js",
+      "sha256": "ca8db5f0333b9cbf71a363ad96281ffa40b494c9c38fe9c4ce23861d26946bdd"
+    },
+    {
+      "path": "worlds/seomyeon/js/treecards.js",
+      "sha256": "1f62d41dfcd755756f2693d8e98e44ffc9d788d8c512b39f9d502c9b419f60ac"
+    },
+    {
+      "path": "worlds/seomyeon/js/trees.js",
+      "sha256": "3c981daa62b04cf3bcaab9aff851e2fca06a72b1459a14052ea225a4d7c574c9"
+    },
+    {
+      "path": "worlds/seomyeon/js/ui.js",
+      "sha256": "ccdc86f6b095a2e6640d61b132499428efc271db1cb7d2ae6b3fe79c51ec4984"
+    },
+    {
+      "path": "worlds/seomyeon/js/ui2.js",
+      "sha256": "9ac4a894eab3df59e2d0d665848c13bc9a725eb09be262644149fb45d27ea28c"
+    },
+    {
+      "path": "worlds/seomyeon/js/util.js",
+      "sha256": "cc099cd301b239880031891c4cbbfb32b9764eda7f04ac6515c86e058f4d455e"
+    },
+    {
+      "path": "worlds/seomyeon/js/walls.js",
+      "sha256": "a1df5e9b4b748c6bd58f641c4ceee7e67ae4a86cda25847e00b1616691884ceb"
+    },
+    {
+      "path": "worlds/seomyeon/js/world.js",
+      "sha256": "89e99297625209163d05980d9148217e3224daec4146ed95a5a50a95bee6fd94"
+    },
+    {
+      "path": "worlds/seomyeon/js/xmas.js",
+      "sha256": "4f3cb46691a93df5017a02a9cf673f39051b6f550c1b5cc015f218b60c0a03cb"
+    }
+  ]
+}

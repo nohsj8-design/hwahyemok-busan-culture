@@ -1,4 +1,7 @@
 import * as THREE from 'three';
+import { input } from './input.js?v=973b7733e829';
+import { bindEntry } from './screen.js?v=973b7733e829';
+import { createVisit, josa } from './visit.js?v=973b7733e829';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -6,46 +9,48 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
 
-import { TAU, clamp, angDiff, rng, deg } from './util.js?v=8e1289266ede';
-import { R, ROADS, CHEERS, DAY_LEN, DAY_PHASES, instOf, mediumOf, allText } from './data.js?v=8e1289266ede';
-import { save, persist } from './store.js?v=8e1289266ede';
-import { audioInit, audioSet, sfx } from './audio.js?v=8e1289266ede';
-import { getBillboard } from './feeds.js?v=8e1289266ede';
-import { buildWorld } from './world.js?v=8e1289266ede';
-import { buildTower } from './tower.js?v=8e1289266ede';
-import { buildProps } from './props.js?v=8e1289266ede';
-import { buildTraffic } from './traffic.js?v=8e1289266ede';
-import { buildBirds } from './birds.js?v=8e1289266ede';
-import { buildFx } from './fx.js?v=8e1289266ede';
-import { buildMusic } from './music.js?v=8e1289266ede';
-import { buildArt } from './art.js?v=8e1289266ede';
-import { buildLights } from './lights.js?v=8e1289266ede';
-import { buildXmas } from './xmas.js?v=8e1289266ede';
-import { buildStreets } from './streets.js?v=8e1289266ede';
-import { makeHero, heroLook } from './hero.js?v=8e1289266ede';   // 주인공도 3D 캐릭터 (예전 도형 아바타는 avatar.js 의 makeAvatar 에 그대로 남아 있다)
-import { makeCrowd } from './citizens.js?v=8e1289266ede';      // 시민은 3D 캐릭터 (예전 도형 시민은 avatar.js 의 makeCrowd 에 그대로 남아 있다)
-import { setViewer } from './people.js?v=8e1289266ede';
-import { applyModels, updateModels } from './models.js?v=8e1289266ede';   // 3D 건물·소품
-import { applyFloor, bakeLamps } from './floor.js?v=8e1289266ede';
-import { applyTrees } from './trees.js?v=8e1289266ede';
-import { applyCars } from './cars.js?v=8e1289266ede';
-import { applyMood } from './mood.js?v=8e1289266ede';
-import { applyNightV2 } from './nightlight.js?v=8e1289266ede';      // 밤 조명 2판 (기본, ?night=v1 이면 예전)
-import { applyPhotos } from './photos.js?v=8e1289266ede';      // 사진 자료 (기본, ?art=v1 이면 예전)
-import { mergeStatic } from './batch.js?v=8e1289266ede';
-import { instanceMirror } from './instance.js?v=8e1289266ede';
-import { captureEnv } from './reflect.js?v=8e1289266ede';
-import { READY_ON, waitReady } from './ready.js?v=8e1289266ede';
-import { PANO_ON, buildSkyline } from './skyline.js?v=8e1289266ede';
-import { skylineParts } from './models.js?v=8e1289266ede';
-import { QUALITY, rememberLight } from './quality.js?v=8e1289266ede';
-import * as ui from './ui.js?v=8e1289266ede';
-import { applyUiV2 } from './ui2.js?v=8e1289266ede';      // 화면 단추 2판 (기본, ?ui=v1 이면 예전)
+import { TAU, clamp, angDiff, rng, deg } from './util.js?v=973b7733e829';
+import { R, ROADS, CHEERS, DAY_LEN, DAY_PHASES, instOf, mediumOf, allText } from './data.js?v=973b7733e829';
+import { save, persist } from './store.js?v=973b7733e829';
+import { audioInit, audioSet, sfx } from './audio.js?v=973b7733e829';
+import { getBillboard } from './feeds.js?v=973b7733e829';
+import { buildWorld } from './world.js?v=973b7733e829';
+import { buildTower } from './tower.js?v=973b7733e829';
+import { buildProps } from './props.js?v=973b7733e829';
+import { buildTraffic } from './traffic.js?v=973b7733e829';
+import { buildBirds } from './birds.js?v=973b7733e829';
+import { buildFx } from './fx.js?v=973b7733e829';
+import { buildMusic } from './music.js?v=973b7733e829';
+import { buildArt } from './art.js?v=973b7733e829';
+import { buildLights } from './lights.js?v=973b7733e829';
+import { buildXmas } from './xmas.js?v=973b7733e829';
+import { buildStreets } from './streets.js?v=973b7733e829';
+import { makeHero, heroLook } from './hero.js?v=973b7733e829';   // 주인공도 3D 캐릭터 (예전 도형 아바타는 avatar.js 의 makeAvatar 에 그대로 남아 있다)
+import { makeCrowd } from './citizens.js?v=973b7733e829';      // 시민은 3D 캐릭터 (예전 도형 시민은 avatar.js 의 makeCrowd 에 그대로 남아 있다)
+import { setViewer } from './people.js?v=973b7733e829';
+import { applyModels, updateModels } from './models.js?v=973b7733e829';   // 3D 건물·소품
+import { applyFloor, bakeLamps } from './floor.js?v=973b7733e829';
+import { applyTrees } from './trees.js?v=973b7733e829';
+import { applyCars } from './cars.js?v=973b7733e829';
+import { applyMood } from './mood.js?v=973b7733e829';
+import { applyNightV2 } from './nightlight.js?v=973b7733e829';      // 밤 조명 2판 (기본, ?night=v1 이면 예전)
+import { applyPhotos } from './photos.js?v=973b7733e829';      // 사진 자료 (기본, ?art=v1 이면 예전)
+import { mergeStatic } from './batch.js?v=973b7733e829';
+import { instanceMirror } from './instance.js?v=973b7733e829';
+import { captureEnv } from './reflect.js?v=973b7733e829';
+import { READY_ON, waitReady } from './ready.js?v=973b7733e829';
+import { PANO_ON, buildSkyline } from './skyline.js?v=973b7733e829';
+import { skylineParts } from './models.js?v=973b7733e829';
+import { QUALITY, rememberLight } from './quality.js?v=973b7733e829';
+import * as ui from './ui.js?v=973b7733e829';
+import { applyUiV2 } from './ui2.js?v=973b7733e829';      // 화면 단추 2판 (기본, ?ui=v1 이면 예전)
 applyUiV2();
 
 const $ = (id) => document.getElementById(id);
 const DEBUG = new URLSearchParams(location.search).has('debug');      // 개발용 확인 도구는 js/devtools.js (공개본 검사: main.js 에 디버그 전역을 두지 않는다)
 const P = save.profile;
+const visit = createVisit();
+let enteredThisVisit = false;
 
 /* ---------- 글꼴을 먼저 불러온다 (표지판을 캔버스에 그리기 때문) ---------- */
 try {
@@ -236,13 +241,13 @@ const music = buildMusic(scene, props.stages, {
   playerPos: () => player.pos,
   toast: (m) => ui.toast(m),
   onHit: () => avatar.strum(),
-  onPlace: (rec) => { sfx.stamp(); ui.toast('연주를 이 자리에 남겼습니다. 떠나도 계속 울립니다', true); fx.sparkle(new THREE.Vector3(rec.x, R.y + 1, rec.z)); },
+  onPlace: (rec) => { visit.add('recordings', rec.id); sfx.stamp(); ui.toast('연주를 이 자리에 남겼습니다. 떠나도 계속 울립니다', true); fx.sparkle(new THREE.Vector3(rec.x, R.y + 1, rec.z)); },
 });
 const art = buildArt(scene, props, world, {
   playerPos: () => player.pos,
   playerFace: () => player.face,
   toast: (m) => ui.toast(m),
-  onArt: () => { sfx.stamp(); ui.toast('종이를 내려놓았습니다. 건물 전광판에도 걸립니다', true); refreshBag(); },
+  onArt: (item) => { visit.add('drawings', item.id); sfx.stamp(); ui.toast('종이를 내려놓았습니다. 건물 전광판에도 걸립니다', true); refreshBag(); },
   onPick: (it) => { sfx.open(); ui.toast(`종이를 주웠습니다 · ${it.title || '무제'} (${it.by})`); refreshBag(); },
   onHang: () => { sfx.stamp(); ui.toast('벽에 걸었습니다', true); refreshBag(); },
 });
@@ -405,7 +410,7 @@ dom.addEventListener('pointermove', (e) => {
 function pointerEnd(e) {
   if (!pointers.delete(e.pointerId)) return;
   if (drag && drag.id === e.pointerId) {
-    if (!drag.moved && S.started && !S.riding && !S.photo && !ui.panelOpen()) clickMove(e.clientX, e.clientY);
+    if (e.type !== 'pointercancel' && !drag.moved && S.started && !S.riding && !S.photo && !ui.panelOpen()) clickMove(e.clientX, e.clientY);
     drag = null;
   }
   if (pointers.size < 2) pinch = 0;
@@ -558,7 +563,7 @@ function lapUpdate(dt) {
   }
   L.lit = lit;
   if (Math.abs(L.acc) >= TAU - 0.03) {
-    save.laps++; persist();
+    save.laps++; persist(); visit.add('laps');
     L.start = a; L.acc = 0; L.lit = 0;
     tower.flash(); tower.setFlame(Math.min(3, save.laps));
     sfx.lap();
@@ -596,7 +601,7 @@ function emote(name) {
   if (name === 'bow') crowd.greet(player.pos).forEach((w) => setTimeout(() => ui.bubble('👋', () => new THREE.Vector3(w.x, R.y + 2.55, w.z), 1.8), 500));
 }
 document.querySelectorAll('.emo[data-e]').forEach((b) => b.addEventListener('click', () => emote(b.dataset.e)));
-$('runBtn').onclick = () => { if (!run.ok) { ui.toast('숨이 찹니다. 조금만 쉬었다가 달릴 수 있습니다'); return; } S.runBtn = !S.runBtn; if (S.runBtn) ui.toast('달리기를 켰습니다. 숨이 차면 저절로 걷습니다 (Shift 를 누르고 걸어도 달립니다)'); };
+$('runBtn').onclick = () => { if (!run.ok) { ui.toast('숨이 찹니다. 조금만 쉬었다가 달릴 수 있습니다'); return; } S.runBtn = !S.runBtn; if (S.runBtn) ui.toast(input.touch ? '달리기를 켰습니다. 한 번 더 누르면 걷습니다. 숨이 차면 잠시 쉽니다.' : '달리기를 켰습니다. 숨이 차면 저절로 걷습니다 (Shift 를 누르고 걸어도 달립니다)'); };
 
 /* ---------- 만들기: 음악인은 악기, 미술인은 화실 ---------- */
 function make() {
@@ -629,8 +634,8 @@ const actions = {
       ui.el('p', { class: 'muted', text: `지금까지 ${save.laps}바퀴 돌았습니다. 실제 역사는 서면역 출구 옆 이야기판에 있습니다.` }),
       ui.el('p', { text: '소원 한 줄을 남기면 작은 불빛이 되어 탑 둘레를 돕니다.' }),
       ui.noteEditor({
-        list: save.wishes, placeholder: '소원 한 줄 (24자)', button: '빌기', hint: '이 기기에만 저장됩니다. 이름이나 연락처는 쓰지 마세요.',
-        onAdd: () => { fx.addWish(player.pos.clone().setY(1.8), save.wishes.length - 1); sfx.wish(); },
+        list: save.wishes, placeholder: '소원 한 줄 (24자)', button: '빌기', hint: '다른 방문자와 공유되지 않습니다. 이름이나 연락처는 쓰지 마세요.',
+        onAdd: () => { visit.add('wishes'); fx.addWish(player.pos.clone().setY(1.8), save.wishes.length - 1); sfx.wish(); },
       }),
     ]);
   },
@@ -842,6 +847,23 @@ $('tMe').onclick = () => {
   ui.confirmBox('캐릭터 재설정', '캐릭터를 변경하시겠습니까? 처음 화면으로 돌아가 역할, 악기 또는 재료, 모습을 다시 고릅니다. 광장에 남긴 연주와 그림은 그대로 남습니다.', '변경하기', () => openGate(0));
 };
 
+document.querySelector('#tools .home-link').addEventListener('click', (event) => {
+  event.preventDefault();
+  if (music.open) music.close();
+  player.target = null;
+  marker.visible = false;
+  const counts = visit.summary();
+  const nodes = [];
+  if (Object.values(counts).some(Boolean)) nodes.push(ui.el('p', { class: 'visit-summary', text: `이번에 남긴 것: 그림 ${counts.drawings} · 연주 ${counts.recordings} · 소원 ${counts.wishes} · 탑돌이 ${counts.laps}바퀴` }));
+  nodes.push(ui.el('div', { class: 'visit-actions' }, [
+    ui.el('a', { class: 'btn red', href: '/collection.html', target: '_top', text: '아이템 모음집 보기' }),
+    ui.el('a', { class: 'btn', href: '/main.html', target: '_top', text: 'MAIN으로' }),
+    ui.el('button', { class: 'btn', type: 'button', text: '조금 더 머물기', onclick: ui.closePanel }),
+  ]));
+  ui.openPanel('광장을 나갈까요?', nodes);
+  document.querySelector('#panelBody a').focus();
+});
+
 /* ---------- 입장 ---------- */
 let nameTag = null;
 function openGate(start) {
@@ -856,6 +878,8 @@ function openGate(start) {
     onLook: () => { applyProfile(); persist(); },
     onBig: setBig,
     onEnter: () => {
+      const firstEntry = !enteredThisVisit;
+      enteredThisVisit = true;
       applyProfile(); persist();
       S.started = true;
       audioInit(save.sound);
@@ -864,7 +888,8 @@ function openGate(start) {
       cam.yaw = Math.atan2(player.pos.x, player.pos.z); cam.pitch = CAM0.pitch; cam.dist = CAM0.dist;
       if (nameTag) nameTag.remove();
       nameTag = P.nick ? ui.bubble(P.nick, headPos, 0, 'tag') : null;
-      const what = P.role === 'music' ? `${instOf(P.inst).name}을(를) 들고` : `${mediumOf(P.medium).name} 도구를 챙겨`;
+      const what = P.role === 'music' ? `${josa(instOf(P.inst).name)} 들고` : `${mediumOf(P.medium).name} 도구를 챙겨`;
+      if (firstEntry) ui.showPlacesOnce();
       setTimeout(() => ui.toast(`${what} 광장에 올라왔습니다. 저 앞이 부산탑입니다`), 700);
       setTimeout(() => ui.toast(P.role === 'music' ? '오른쪽 아래 ‘연주’로 악기를 꺼내세요' : '오른쪽 아래 ‘그리기’로 화실을 여세요. 광장의 종이는 주울 수 있습니다'), 4400);
     },
@@ -950,24 +975,23 @@ requestAnimationFrame(frame);
 // 대기 화면은 맵이 다 읽히고 고르게 그려질 때까지 남는다 (js/ready.js). 그동안에도 맵은 뒤에서 돌아간다
 /* 준비가 끝나면(js/ready.js: 다 그려지고 고르게 돌 때까지) 사이트 입장 화면의 시작 단추를 켠다. 누르면 입장 화면을 걷고 캐릭터 고르기로.
  * 단추가 없는 예전 입장 화면이면 바로 연다 */
-const openLoading = () => {
+const openLoading = (result = { ready: false, reason: 'skipped' }) => {
   const entry = $('loading'), start = $('entry-start');
-  const hide = () => { entry.classList.add('out'); setTimeout(() => { entry.remove(); document.querySelector('#gate button, #gate input')?.focus(); }, 700); };
+  const hide = () => { window.HWM_LOADING?.destroy(); entry.classList.add('out'); setTimeout(() => { entry.remove(); document.querySelector('#gate button, #gate input')?.focus(); }, 700); };
   if (!start) { hide(); return; }
   entry.classList.add('is-ready');
-  const sub = entry.querySelector('.ld-sub'); if (sub) sub.textContent = '광장이 준비되었습니다. 나만의 캐릭터로 들어가세요.';
-  start.disabled = false; start.textContent = '광장으로 들어가기 →';
-  start.onclick = hide;
-  start.focus();
+  window.HWM_LOADING?.finish(result);
+  bindEntry({ entry, start, wide: $('entry-wide'), onEnter: hide });
+  if (!entry.contains(document.activeElement)) start.focus();
 };
 if (READY_ON) {
   const sub = document.querySelector('#loading .ld-sub');
-  waitReady({ renderer, scene, camera, prepare: prepareHeavy, setText: (t) => { if (sub && sub.textContent !== t) sub.textContent = t; } })
-    .then(() => { if (DEBUG) console.log('ready', Math.round(performance.now()) + 'ms'); openLoading(); });
+  waitReady({ renderer, scene, camera, prepare: prepareHeavy, setText: (t) => { if (!window.HWM_LOADING && sub && sub.textContent !== t) sub.textContent = t; }, setProgress: (stage, ratio) => window.HWM_LOADING?.progress(stage, ratio) })
+    .then(result => { if (DEBUG) console.log('ready', Math.round(performance.now()) + 'ms'); openLoading(result); });
 } else openLoading();
 
 if (DEBUG) {
-  import('./devtools.js?v=8e1289266ede').then((m) => m.attach({
+  import('./devtools.js?v=973b7733e829').then((m) => m.attach({
     QUALITY, renderer, composer, sharpen, resize, batchStats, captureEnv, get skyline() { return skyline; }, night2, photos, instCars, instBirds, birds, shadowTick, scene, camera, S, player, save, world, tower, traffic, fx, props, cam, actions, quality, music, art, crowd, avatar, make, emote, dayState,
     step(n = 60, dt = 1 / 30) { for (let i = 0; i < n; i++) tick(dt); renderFrame(); return { x: +player.pos.x.toFixed(2), z: +player.pos.z.toFixed(2) }; },
     tp(x, z) { player.pos.set(x, R.y, z); player.target = null; },

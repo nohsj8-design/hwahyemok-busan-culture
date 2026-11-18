@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { TAU, add, lerp } from './util.js?v=8e1289266ede';
+import { TAU, add, lerp } from './util.js?v=973b7733e829';
 
 /* 갈매기. 평소엔 탑 둘레를 돌고, 과자를 던지면 내려와 쪼아 먹는다. */
 export function buildBirds(scene, perches) {

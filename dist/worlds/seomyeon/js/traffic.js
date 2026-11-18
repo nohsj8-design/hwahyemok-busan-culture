@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { TAU, deg, mod, clamp, angDiff, mat, glowMat, signMat, add, textTex, rng } from './util.js?v=8e1289266ede';
-import { R, ROADS } from './data.js?v=8e1289266ede';
+import { TAU, deg, mod, clamp, angDiff, mat, glowMat, signMat, add, textTex, rng } from './util.js?v=973b7733e829';
+import { R, ROADS } from './data.js?v=973b7733e829';
 
 /*
  * 교통의 요지: 다섯 갈래에서 차가 들어와 로터리를 돌고 다른 길로 빠져나간다.

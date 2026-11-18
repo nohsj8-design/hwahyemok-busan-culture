@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { makePerson, makeKeyboard, SIZE, BONE } from './people.js?v=8e1289266ede';
-import { INSTRUMENTS, MEDIA } from './data.js?v=8e1289266ede';
+import { makePerson, makeKeyboard, SIZE, BONE } from './people.js?v=973b7733e829';
+import { INSTRUMENTS, MEDIA } from './data.js?v=973b7733e829';
 
 /**
  * 주인공(접속한 사람 본인)을 시민과 같은 3D 캐릭터로 그린다.

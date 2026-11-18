@@ -1,16 +1,21 @@
-// Catch module/CDN/WebGL failures and offer a useful way back.
-const timer=setTimeout(()=>{
- const loading=document.querySelector('#loading .ld-sub');
- if(loading)loading.textContent='불러오는 데 시간이 걸리고 있습니다. 인터넷 연결을 확인해 주세요.';
-},20000);
-try{await import('./main.js?v=8e1289266ede');}
-catch{
- const stage=document.querySelector('#loading');
- if(stage){stage.classList.remove('out');stage.replaceChildren();
-  const box=document.createElement('div');box.id='world-error';
-  const p=document.createElement('p');p.textContent='광장을 열지 못했습니다. 이 브라우저에서 3D 화면을 지원하지 않을 수 있습니다. 크롬 또는 엣지에서 다시 열어 주세요.';
-  const retry=document.createElement('a');retry.href=location.pathname;retry.textContent='다시 시도';
-  const home=document.createElement('a');home.href='/main.html';home.target='_top';home.textContent='화혜목 MAIN으로';
-  box.append(p,retry,home);stage.append(box);
- }
-}finally{clearTimeout(timer);}
+import { createLoadingUI } from './loading.js?v=973b7733e829';
+
+// Keep feedback and a way back available while engine/CDN modules are loading.
+const loading = createLoadingUI();
+window.HWM_LOADING = loading;
+try {
+  // Paint the static loader before cached 3D modules start building the scene.
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  await import('./main.js?v=973b7733e829');
+}
+catch {
+  if (loading) loading.fail();
+  else {
+    const stage = document.getElementById('loading');
+    if (stage) {
+      stage.textContent = '광장을 열지 못했습니다. MAIN으로 돌아가 다시 시도해 주세요.';
+      const home = document.createElement('a');
+      home.href = '/main.html'; home.target = '_top'; home.textContent = 'MAIN으로'; stage.append(home);
+    }
+  }
+}

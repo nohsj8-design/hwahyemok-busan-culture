@@ -699,3 +699,39 @@ body:has(#loading:not(.out)) #gate{visibility:hidden}
 /* Keep the entrance reachable in short embedded/mobile viewports. */
 #loading{align-items:flex-start;overflow-y:auto;padding:clamp(18px,5vh,56px) 6vw}.entry-copy{margin-block:auto}
 
+/* Entry and visit panels reuse the existing sheet without changing world geometry. */
+.gate-quick{width:100%;margin-top:16px;white-space:normal;min-height:48px}
+.places-list{padding-left:22px;line-height:1.8}.places-list li{padding:5px 0}
+.visit-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.visit-actions .btn{text-decoration:none;text-align:center;min-height:44px;display:inline-flex;align-items:center;justify-content:center;white-space:normal}
+#panel .sheet{max-height:calc(100dvh - 32px - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
+#panelBody{overflow-y:auto;min-height:0}.visit-summary{line-height:1.8}
+@media(max-width:600px){.visit-actions{flex-direction:column}.visit-actions .btn{width:100%}.places-list{font-size:14px;line-height:1.5}#panel .sheet{max-height:calc(100dvh - 24px - env(safe-area-inset-bottom,0px))}}
+
+/* Equal entry choices, visible before the world becomes interactive. */
+#loading,#loading.is-ready{background:linear-gradient(90deg,rgba(12,18,20,.88),rgba(12,18,20,.55)),url('/assets/redesign/worlds/world-seomyeon-cover.webp') center/cover no-repeat}
+.entry-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:600px;margin-top:24px}
+.entry-actions #entry-start,.entry-actions #entry-wide{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;width:100%;min-height:96px;padding:16px;border:1px solid #eee8dc;border-radius:16px;background:rgba(244,242,235,.95);color:#22281f;font-family:var(--body);text-align:left;cursor:pointer;white-space:normal}
+.entry-actions strong{font-size:16px;line-height:1.35;word-break:keep-all}.entry-actions span{font-size:12px;line-height:1.5;font-weight:400}
+.entry-actions button:disabled{opacity:.58;cursor:wait}.entry-actions button:focus-visible{outline:3px solid #ed492c;outline-offset:4px}
+.entry-actions button:not(:disabled):hover{background:#fff}
+#screen-notice{position:fixed;top:max(16px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:60;width:min(92vw,560px);display:flex;align-items:center;gap:12px;padding:12px 16px;background:#f4f2eb;color:#22281f;border:1px solid #bcb8aa;border-radius:14px;font-size:14px;box-shadow:0 8px 24px #0005}
+#screen-notice[hidden]{display:none}#screen-notice button{min-width:48px;min-height:44px;border:0;border-radius:10px;background:#e6e0d3;color:#22281f}
+html,body{height:100dvh}
+.action-touch{display:none}
+#loading.from-gate .entry-actions{display:block;max-width:340px}
+#loading .entry-actions [hidden]{display:none!important}
+.is-touch #action{min-height:56px;max-width:calc(100vw - 24px);white-space:normal;line-height:1.35;padding:12px 22px;text-align:center}
+.is-touch #action .action-label{display:block;overflow-wrap:anywhere}.is-touch #action .action-touch{display:block;margin-top:4px;font:500 12px var(--body);opacity:.9}
+.is-touch #action kbd,.is-touch #dock .key b.cap,.is-touch #dock .iso-key u{display:none}
+.is-touch #tools .tool{min-width:48px;min-height:48px;touch-action:manipulation}
+.is-touch #panelBody input[type=text],.is-touch .gate-card input[type=text]{font-size:16px}
+.is-touch #create .make{min-width:64px;min-height:56px}.is-touch .btn{min-height:48px}
+@media(max-width:640px){
+  .entry-actions{gap:10px}.entry-actions #entry-start,.entry-actions #entry-wide{padding:14px 12px;min-height:104px}.entry-actions strong{font-size:15px}
+  .is-touch #tools{overflow-x:auto;scrollbar-width:thin;justify-content:flex-start;padding-bottom:4px}
+  .is-touch #tools .tool{flex:0 0 54px;min-width:54px;min-height:54px}.is-touch #tools .tool span{display:block;font-size:10px}
+  .is-touch #emotes{max-width:calc(100vw - 170px);overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}.is-touch #emotes .emo{flex:0 0 48px;min-height:52px}.is-touch #emotes .emo span{display:block;font-size:11px}
+}
+
+/* Keep every instrument mode reachable in short embedded and landscape views. */
+#dock{max-height:calc(100dvh - 96px);overflow-y:auto;overscroll-behavior:contain}

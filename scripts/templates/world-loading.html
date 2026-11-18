@@ -1,0 +1,34 @@
+<section id="loading" aria-labelledby="entry-title">
+  <picture class="loading-picture" aria-hidden="true">
+    <source media="(max-width:600px)" type="image/webp" srcset="/assets/redesign/backdrops/loading-plaza-mobile.webp">
+    <source media="(max-width:600px)" srcset="/assets/redesign/backdrops/loading-plaza-mobile.jpg">
+    <source type="image/webp" srcset="/assets/redesign/backdrops/loading-plaza-desktop.webp">
+    <img src="/assets/redesign/backdrops/loading-plaza-desktop.jpg" alt="" fetchpriority="high">
+  </picture>
+  <a class="loading-exit" href="/main.html" target="_top"><span aria-hidden="true">←</span> MAIN</a>
+  <div class="loading-core">
+    <p class="loading-eyebrow">WORLD 01 · 서면 광장</p>
+    <h1 id="entry-title">현대로 넘어온<br>서면 로터리 부산탑</h1>
+    <p class="ld-sub loading-sr" role="status">광장을 준비하고 있습니다.</p>
+    <div id="loading-progress">
+      <ol class="loading-steps" aria-label="광장 준비 단계"><li data-loading-step="1" class="is-current" aria-current="step">건물과 사람 세우기</li><li data-loading-step="2">빛과 거리 준비</li><li data-loading-step="3">마무리</li></ol>
+      <div class="loading-meter"><div class="loading-track" role="progressbar" aria-label="광장 준비 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-loading-fill></span></div><output data-loading-percent aria-hidden="true">0%</output></div>
+    </div>
+    <div id="loading-ready" hidden><p data-loading-message>광장이 준비됐어요</p><button id="entry-start" data-loading-start type="button" disabled>광장으로 들어가기 →</button></div>
+    <p id="loading-delay" hidden></p>
+    <div id="loading-error" hidden><p>광장을 열지 못했어요.<br>인터넷 연결과 브라우저의 3D 지원을 확인해 주세요.</p><a id="loading-retry" href="/worlds/seomyeon/index.html">다시 시도</a></div>
+    <section class="loading-tips" data-loading-tip tabindex="0" aria-label="광장에서 해 볼 것">
+      <div class="loading-tip-card"><span class="loading-tip-icon" data-tip-icon aria-hidden="true">✧</span><div><h2 data-tip-title>광장에서 해 볼 것 · 부산탑</h2><p data-tip-text>탑 표석 앞에서 소원을 빌면 작은 불빛이 탑을 돌아요.</p></div></div>
+      <div class="loading-tip-dots" aria-label="체험 팁 선택">
+          <button type="button" data-tip-index="0" aria-label="팁 1: 부산탑" aria-pressed="true"></button><button type="button" data-tip-index="1" aria-label="팁 2: 탑돌이" aria-pressed="false"></button><button type="button" data-tip-index="2" aria-label="팁 3: 포토존" aria-pressed="false"></button><button type="button" data-tip-index="3" aria-label="팁 4: 전차" aria-pressed="false"></button><button type="button" data-tip-index="4" aria-label="팁 5: 벤치" aria-pressed="false"></button><button type="button" data-tip-index="5" aria-label="팁 6: 자유 벽" aria-pressed="false"></button><button type="button" data-tip-index="6" aria-label="팁 7: 연주와 화실" aria-pressed="false"></button>
+      </div>
+      <div class="loading-tip-controls">
+        <button type="button" data-tip-prev aria-label="이전 체험 팁">‹</button>
+        <span class="loading-tip-count" data-tip-count>1 / 7</span><button type="button" class="loading-tip-toggle" data-tip-pause aria-pressed="true">자동 넘김 멈추기</button>
+        <button type="button" data-tip-next aria-label="다음 체험 팁">›</button>
+      </div>
+      <p class="loading-sr" data-tip-status role="status"></p>
+    </section>
+  </div>
+  <p class="loading-note">부산탑을 모티프로 재창작한 가상 공간입니다</p>
+</section>

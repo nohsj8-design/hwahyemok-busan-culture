@@ -4,18 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#f3f1e9" />
-  <meta name="description" content="부산의 무형유산 장인과 인디 작가를 세 개의 공간에서 만나는 화혜목 디지털 체험. 첫 공간 서면 광장을 공개했습니다." />
-  <meta property="og:title" content="화혜목 — 오래된 손끝, 새로운 감각" />
+  <meta name="description" content="부산의 공간을 탐험하고 예술과 창작을 만나는 화혜목 디지털 체험. 서면광장에서 시작해 보세요." />
+  <meta property="og:title" content="화혜목 — 부산에서 만나는 나의 세계" />
   <link rel="canonical" href="https://hwahyemok-busan-culture.vercel.app/" />
   <meta property="og:url" content="https://hwahyemok-busan-culture.vercel.app/" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="화혜목 — 오래된 손끝, 새로운 감각" />
+  <meta name="twitter:title" content="화혜목 — 부산에서 만나는 나의 세계" />
   <meta name="twitter:description" content="부산 로컬 디지털 체험 · 서면 광장" />
-  <meta name="twitter:image" content="https://hwahyemok-busan-culture.vercel.app/assets/prototype.svg" />
+  <meta name="twitter:image" content="https://hwahyemok-busan-culture.vercel.app/assets/og/hwahyemok-og.jpg" />
   <meta property="og:description" content="부산 로컬 디지털 체험 · 서면 광장" />
-  <meta property="og:image" content="https://hwahyemok-busan-culture.vercel.app/assets/prototype.svg" />
-  <title>화혜목 — 오래된 손끝, 새로운 감각</title>
+  <meta property="og:image" content="https://hwahyemok-busan-culture.vercel.app/assets/og/hwahyemok-og.jpg" />
+  <title>화혜목 — 부산에서 만나는 나의 세계</title>
   <script id="site-structured-data" type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -27,18 +27,18 @@
       "name": "화혜목",
       "alternateName": "HWA HYE MOK",
       "inLanguage": "ko-KR",
-      "description": "부산의 무형유산 장인과 인디 작가를 세 개의 공간에서 만나는 화혜목 디지털 체험. 첫 공간 서면 광장을 공개했습니다."
+      "description": "부산의 공간을 탐험하고 예술과 창작을 만나는 화혜목 디지털 체험. 서면광장에서 시작해 보세요."
     },
     {
       "@type": "CollectionPage",
       "@id": "https://hwahyemok-busan-culture.vercel.app/#webpage",
       "url": "https://hwahyemok-busan-culture.vercel.app/",
-      "name": "화혜목 — 오래된 손끝, 새로운 감각",
+      "name": "화혜목 — 부산에서 만나는 나의 세계",
       "inLanguage": "ko-KR",
       "isPartOf": {
         "@id": "https://hwahyemok-busan-culture.vercel.app/#website"
       },
-      "description": "부산의 무형유산 장인과 인디 작가를 세 개의 공간에서 만나는 화혜목 디지털 체험. 첫 공간 서면 광장을 공개했습니다."
+      "description": "부산의 공간을 탐험하고 예술과 창작을 만나는 화혜목 디지털 체험. 서면광장에서 시작해 보세요."
     }
   ]
 }
@@ -54,9 +54,17 @@
   <link rel="stylesheet" href="/experience.css" />
   <link rel="stylesheet" href="/assets/redesign/css/hwm-tokens.css" />
   <link rel="stylesheet" href="/assets/redesign/css/hwm-components.css" />
+  <link rel="stylesheet" href="/p0.css" />
+  <link rel="stylesheet" href="/plaza-gate.css" />
+  <link rel="stylesheet" href="/site-structure.css" />
+  <script src="/entry-profile.js" type="module"></script>
   <script src="/experience-views.js" defer></script>
+  <script src="/navigation-data.js" defer></script>
   <script src="/app.js" defer></script>
+  <script src="/collection.js" defer></script>
   <script src="/experience.js" defer></script>
+  <script src="/world-shell.js" type="module"></script>
+  <script src="/plaza-gate.js" type="module"></script>
   <script src="/chatbot.js" type="module"></script>
 </head>
 <body>
@@ -64,127 +72,16 @@
   <a class="skip" href="#main">본문으로 바로가기</a>
   <header class="header">
     <a href="/main.html" class="brand" aria-label="화혜목 홈"><img class="brand-mark" src="/assets/redesign/logo/logo-mark-256.png" alt="" width="36" height="36"><span>화혜목</span><small>HWA HYE MOK</small></a>
-    <nav class="desktop-nav" aria-label="주 메뉴">
-      <a href="/main.html" data-nav="home" class="active" aria-current="page"><span class="nav-icon" data-icon="main" aria-hidden="true"></span>MAIN</a>
-      <div class="nav-group" role="group" aria-labelledby="nav-space-label">
-        <span class="nav-group-label" id="nav-space-label"><span class="nav-icon" data-icon="space" aria-hidden="true"></span>공간</span>
-        <a href="/map.html" data-nav="plaza"><span class="nav-icon" data-icon="seomyeon" aria-hidden="true"></span>서면 광장<span class="nav-pill is-open">입장 가능</span></a>
-        <a href="/loading-mokgong.html" data-nav="mokgong"><span class="nav-icon" data-icon="mokgong" aria-hidden="true"></span>목공방<span class="nav-pill is-draft">가제</span></a>
-        <a href="/loading-hwahye.html" data-nav="hwahye"><span class="nav-icon" data-icon="hwahye" aria-hidden="true"></span>화혜 공방<span class="nav-pill is-draft">가제</span></a>
-      </div>
-      <a href="/heritage.html" data-nav="heritage"><span class="nav-icon" data-icon="artists" aria-hidden="true"></span>예술가<span class="nav-pill is-soon">준비 중</span></a>
-      <a href="/about.html" data-nav="about"><span class="nav-icon" data-icon="story" aria-hidden="true"></span>화혜목 이야기</a>
-    </nav>
-    <div class="header-actions"><button class="chat-trigger" type="button" data-chat-open aria-controls="navigation-chat" aria-expanded="false" aria-haspopup="dialog" disabled>탐색 도우미</button><button class="icon-button" data-action="search" aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button class="archive-button" data-action="collection" aria-label="나의 모음집"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>나의 모음집</span><span class="save-count" hidden>0</span></button><button class="icon-button menu-toggle" data-action="menu" aria-label="메뉴 열기"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 17h18"/></svg></button></div>
+    <nav class="desktop-nav" aria-label="주 메뉴"><a href="/main.html" data-nav="home" class="active" aria-current="page"><span class="nav-icon" data-icon="main" aria-hidden="true"></span>MAIN</a>
+<div class="nav-group" role="group" aria-labelledby="nav-space-label"><a href="/spaces.html" data-nav="spaces" class="nav-group-label" id="nav-space-label"><span class="nav-icon" data-icon="space" aria-hidden="true"></span>공간</a><a href="/map.html" data-nav="plaza">서면광장<span class="nav-pill is-open">입장 가능</span></a><a href="/spaces.html#haeundae">해운대<span class="nav-pill is-soon">준비 중</span></a><a href="/spaces.html#gwangan">광안리<span class="nav-pill is-soon">준비 중</span></a><a href="/spaces.html#busan-station">부산역<span class="nav-pill is-soon">준비 중</span></a></div>
+<a href="/heritage.html" data-nav="heritage"><span class="nav-icon" data-icon="artists" aria-hidden="true"></span>예술가</a><a href="/about.html" data-nav="about"><span class="nav-icon" data-icon="story" aria-hidden="true"></span>화혜목 이야기</a></nav>
+    <div class="header-actions"><button class="chat-trigger" type="button" data-chat-open aria-controls="navigation-chat" aria-expanded="false" aria-haspopup="dialog" disabled>탐색 도우미</button><button class="icon-button" data-action="search" aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button class="archive-button" data-action="collection" aria-label="아이템 모음집"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>아이템 모음집</span><span class="save-count" hidden>0</span></button><button class="icon-button menu-toggle" data-action="menu" aria-label="메뉴 열기"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 17h18"/></svg></button></div>
   </header>
-  <nav class="mobile-dock" aria-label="모바일 하단 메뉴"><a href="/main.html" data-nav="home" class="active" aria-current="page"><span class="nav-icon" data-icon="main" aria-hidden="true"></span>MAIN</a><a href="/main.html#worlds" data-nav="space"><span class="nav-icon" data-icon="space" aria-hidden="true"></span>공간</a><a href="/heritage.html" data-nav="heritage"><span class="nav-icon" data-icon="artists" aria-hidden="true"></span>예술가</a><a href="/about.html" data-nav="about"><span class="nav-icon" data-icon="story" aria-hidden="true"></span>이야기</a></nav>
-  <main id="main" tabindex="-1" class="" data-view="home">
-    <section class="worlds" id="worlds" aria-labelledby="worlds-title">
-      <div class="worlds-head">
-        <div>
-          <div class="eyebrow">WORLD SELECT / 공간으로 들어가기</div>
-          <h1 id="worlds-title">어느 공간부터 걸어 볼까요?</h1>
-        </div>
-        <p class="hwm-origin"><b>화혜목</b>은 전통 가죽신 화혜신의 ‘화혜’와 불상 목조각의 ‘목’을 이어 만든 이름입니다. 광장과 두 공방, 세 공간이 나란히 이어집니다. <a href="/about.html">화혜목 이야기 →</a></p>
-      </div>
-      <div class="hwm-hud" aria-label="공간 현황"><span>공간 <b>3</b></span><span><i class="dot"></i>입장 가능 <b>1</b></span><span><i class="dot is-off"></i>가제 · 준비 중 <b>2</b></span></div>
-      <div class="hwm-world-chips" aria-label="공간 바로가기"><a class="on" href="#world-seomyeon">서면 광장<span class="nav-pill is-open">입장 가능</span></a><a href="#world-mokgong">목공방<span class="nav-pill is-draft">가제</span></a><a href="#world-hwahye">화혜 공방<span class="nav-pill is-draft">가제</span></a></div>
-      <div class="world-row">
-        <article class="world-card is-open" id="world-seomyeon">
-          <div class="world-cover">
-            <img src="/assets/redesign/worlds/world-seomyeon-cover.webp" alt="메타버스로 재해석한 서면로터리 광장과 부산탑">
-            <img class="cover-emblem" src="/assets/design/emblems/emblem-seomyeon.svg" alt=""><span class="cover-status">입장 가능</span><span class="world-index">WORLD 01</span>
-          </div>
-          <i class="world-material m-seomyeon" aria-hidden="true"></i>
-          <div class="world-body">
-            <div class="world-tags"><span class="tag tag-indie">인디·거리예술</span></div>
-            <h2>서면 광장</h2>
-            <p class="hook">현대로 넘어온 서면 로터리 부산탑</p>
-            <p class="meta">부산의 기억 위에 오늘의 창작을 더하는 광장 · 걷기 / 연주 / 그리기</p>
-            <div class="world-progress"><span>입장 가능</span><span class="bar" aria-hidden="true"><i style="width:100%"></i></span></div>
-            <a class="play-btn" href="/map.html"><span class="play-icon" aria-hidden="true">▶</span><span class="play-en">PLAY</span><span class="play-div" aria-hidden="true">/</span><span class="play-ko">광장 입장</span></a>
-            <a class="bridge" href="/heritage.html#indie">이 공간과 이어질 작가 자리 →</a>
-          </div>
-        </article>
-        <article class="world-card is-locked" id="world-mokgong">
-          <div class="world-cover">
-            <div class="hwm-paper-cover" aria-hidden="true"></div>
-            <img class="cover-emblem" src="/assets/design/emblems/emblem-mokgong.svg" alt=""><img class="cover-seal" src="/assets/redesign/ui/coming-soon-seal-ink.svg" alt=""><span class="cover-status">가제 · 준비 중</span><span class="world-index">WORLD 02</span>
-          </div>
-          <i class="world-material m-mokgong" aria-hidden="true"></i>
-          <div class="world-body">
-            <div class="world-tags"><span class="tag tag-heritage">무형유산·장인</span><span class="tag tag-draft">화혜목의 ‘목’</span></div>
-            <h2>목공방 <small>(가제)</small></h2>
-            <p class="hook">열린 문 너머, 칼과 나무가 만나는 작업의 방</p>
-            <p class="meta">불상 목조각의 손끝을 따라가는 공방</p>
-            <div class="world-progress"><span>준비 중</span><span class="bar is-pending" aria-hidden="true"><i></i></span></div>
-            <a class="play-btn" href="/loading-mokgong.html"><span class="play-icon" aria-hidden="true">◎</span><span class="play-en">LOCKED</span><span class="play-div" aria-hidden="true">/</span><span class="play-ko">미리보기</span></a>
-            <a class="bridge" href="/heritage.html#heritage">이 공간과 이어질 장인 자리 →</a>
-          </div>
-        </article>
-        <article class="world-card is-locked" id="world-hwahye">
-          <div class="world-cover">
-            <div class="hwm-paper-cover" aria-hidden="true"></div>
-            <img class="cover-emblem" src="/assets/design/emblems/emblem-hwahye.svg" alt=""><img class="cover-seal" src="/assets/redesign/ui/coming-soon-seal-ink.svg" alt=""><span class="cover-status">가제 · 준비 중</span><span class="world-index">WORLD 03</span>
-          </div>
-          <i class="world-material m-hwahye" aria-hidden="true"></i>
-          <div class="world-body">
-            <div class="world-tags"><span class="tag tag-heritage">무형유산·장인</span><span class="tag tag-draft">화혜목의 ‘화혜’</span></div>
-            <h2>화혜 공방 <small>(가제)</small></h2>
-            <p class="hook">한지 문 너머, 꽃신이 놓인 작업의 방</p>
-            <p class="meta">가죽과 비단으로 꽃신을 짓는 공방</p>
-            <div class="world-progress"><span>준비 중</span><span class="bar is-pending" aria-hidden="true"><i></i></span></div>
-            <a class="play-btn" href="/loading-hwahye.html"><span class="play-icon" aria-hidden="true">◎</span><span class="play-en">LOCKED</span><span class="play-div" aria-hidden="true">/</span><span class="play-ko">미리보기</span></a>
-            <a class="bridge" href="/heritage.html#heritage">이 공간과 이어질 장인 자리 →</a>
-          </div>
-        </article>
-      </div>
-    </section>
-    <div class="section-divider" aria-hidden="true"><img src="/assets/redesign/ui/divider-ornament.svg" alt=""></div>
-    <section class="artists" id="artists" aria-labelledby="artists-title">
-      <div class="artists-head">
-        <div>
-          <div class="eyebrow">ARTISTS / 공간과 이어지다</div>
-          <h2 id="artists-title">예술가 <span class="nav-pill is-soon is-lg">준비 중</span></h2>
-        </div>
-        <p>월드에서 만난 장면이 장인·작가로 이어질 자리입니다. 함께할 장인과 작가를 준비하고 있습니다.</p>
-      </div>
-      <div class="filters" aria-label="예술가 구분"><button class="filter active" type="button" data-artist-filter="all" aria-pressed="true">전체 4</button><button class="filter" type="button" data-artist-filter="heritage" aria-pressed="false">무형유산 장인 2</button><button class="filter" type="button" data-artist-filter="indie" aria-pressed="false">인디 작가 2</button></div>
-      <div class="artist-slots">
-        <article class="artist-card is-empty axis-heritage ac-mokgong" data-slot="heritage">
-          <div class="ac-cover" aria-hidden="true"><img class="ac-slot" src="/assets/redesign/artists/artist-slot-heritage.svg" alt=""><img class="ac-emblem" src="/assets/design/emblems/emblem-mokgong.svg" alt=""></div>
-          <div class="ac-body"><span class="tag tag-heritage on-paper">무형유산·장인</span><h3>이름 미정</h3><p>이 자리의 장인은 아직 정해지지 않았습니다.</p><a class="ac-world" href="/loading-mokgong.html"><img src="/assets/design/emblems/emblem-mokgong.svg" alt="">목공방 <span class="draft">가제</span></a><button class="save-btn" type="button" disabled>콘텐츠 준비 중</button></div>
-        </article>
-        <article class="artist-card is-empty axis-heritage ac-hwahye" data-slot="heritage">
-          <div class="ac-cover" aria-hidden="true"><img class="ac-slot" src="/assets/redesign/artists/artist-slot-heritage.svg" alt=""><img class="ac-emblem" src="/assets/design/emblems/emblem-hwahye.svg" alt=""></div>
-          <div class="ac-body"><span class="tag tag-heritage on-paper">무형유산·장인</span><h3>이름 미정</h3><p>이 자리의 장인은 아직 정해지지 않았습니다.</p><a class="ac-world" href="/loading-hwahye.html"><img src="/assets/design/emblems/emblem-hwahye.svg" alt="">화혜 공방 <span class="draft">가제</span></a><button class="save-btn" type="button" disabled>콘텐츠 준비 중</button></div>
-        </article>
-        <article class="artist-card is-empty axis-indie ac-seomyeon" data-slot="indie">
-          <div class="ac-cover" aria-hidden="true"><img class="ac-slot" src="/assets/redesign/artists/artist-slot-indie.svg" alt=""><img class="ac-emblem" src="/assets/design/emblems/emblem-seomyeon.svg" alt=""></div>
-          <div class="ac-body"><span class="tag tag-indie on-paper">인디·거리예술</span><h3>이름 미정</h3><p>이 자리의 작가는 아직 정해지지 않았습니다.</p><a class="ac-world" href="/map.html"><img src="/assets/design/emblems/emblem-seomyeon.svg" alt="">서면 광장</a><button class="save-btn" type="button" disabled>콘텐츠 준비 중</button></div>
-        </article>
-        <article class="artist-card is-empty axis-indie ac-seomyeon-alt" data-slot="indie">
-          <div class="ac-cover" aria-hidden="true"><img class="ac-slot" src="/assets/redesign/artists/artist-slot-indie.svg" alt=""><img class="ac-emblem" src="/assets/design/emblems/emblem-seomyeon.svg" alt=""></div>
-          <div class="ac-body"><span class="tag tag-indie on-paper">인디·거리예술</span><h3>이름 미정</h3><p>이 자리의 작가는 아직 정해지지 않았습니다.</p><a class="ac-world" href="/map.html"><img src="/assets/design/emblems/emblem-seomyeon.svg" alt="">서면 광장</a><button class="save-btn" type="button" disabled>콘텐츠 준비 중</button></div>
-        </article>
-      </div>
-    </section>
-    <nav class="info-row" aria-label="안내 메뉴">
-      <a class="info-link hwm-wave" href="/about.html" id="about"><span class="shortcut-icon" aria-hidden="true">✳</span><div><strong>화혜목 이야기</strong><small>우리의 시작</small></div><span class="info-arrow" aria-hidden="true">→</span></a>
-    </nav>
-    <section class="collection-hints" aria-labelledby="collection-title">
-      <div class="collection-head">
-        <div class="eyebrow">나의 모음집</div>
-        <h2 id="collection-title">광장에서 모을 수 있는 기록</h2>
-        <p>광장에서 걷고 연주하고 그리면 하나씩 열립니다.</p>
-      </div>
-      <ul class="badge-row">
-        <li><img src="/assets/design/badges/badge-first-step-locked.svg" alt=""><strong>첫 발자국</strong><span>광장에 처음 들어설 때</span></li>
-        <li><img src="/assets/design/badges/badge-memory-line-locked.svg" alt=""><strong>한 줄의 기억</strong><span>남긴 짧은 기록을 모을 때</span></li>
-        <li><img src="/assets/design/badges/badge-plaza-sound-locked.svg" alt=""><strong>광장의 소리</strong><span>버스킹 스팟에서 귀를 기울일 때</span></li>
-      </ul>
-    </section>
-  </main>
+  <nav class="mobile-dock" aria-label="모바일 하단 메뉴"><a href="/main.html" data-nav="home" class="active" aria-current="page"><span class="nav-icon" data-icon="main" aria-hidden="true"></span>MAIN</a><a href="/spaces.html" data-nav="spaces"><span class="nav-icon" data-icon="space" aria-hidden="true"></span>공간</a><a href="/heritage.html" data-nav="heritage"><span class="nav-icon" data-icon="artists" aria-hidden="true"></span>예술가</a><a href="/about.html" data-nav="about"><span class="nav-icon" data-icon="story" aria-hidden="true"></span>이야기</a></nav>
+  <main id="main" tabindex="-1" class="" data-view="home"><section class="hub-intro"><div class="eyebrow">HWA HYE MOK · 부산에서 만나는 나의 세계</div><h1>오늘은 어떤 나로<br>부산을 걸어 볼까요?</h1><p>나의 캐릭터를 고르고, 공간으로 들어가세요.<br>거리에서 창작을 만나고, 발견한 아이템을 모아 보세요.</p></section>
+<section class="entry-profile" aria-labelledby="profile-title"><div class="profile-copy"><span class="eyebrow">01 / 나의 캐릭터</span><h2 id="profile-title">광장에서 만날 나</h2><p>지금 고른 역할과 모습으로 서면광장에 입장합니다. 맵 안에서도 바꿀 수 있어요.</p><div class="profile-symbol" aria-hidden="true">✳</div><p data-profile-summary aria-live="polite">노란 재킷 · 음악인 · 피아노</p></div><div class="profile-fields"><fieldset><legend>어떤 활동을 해 볼까요?</legend><div class="profile-roles"><label><input type="radio" name="entry-role" value="music" checked> 음악인 <small>악기를 연주해요</small></label><label><input type="radio" name="entry-role" value="art"> 미술인 <small>그림을 그려요</small></label></div></fieldset><label>캐릭터<select id="entry-char"><option value="01">베이지 패딩</option><option value="02">남색 재킷</option><option value="03">정장 코트</option><option value="04">자주 패딩</option><option value="05">올리브 재킷</option><option value="06" selected>노란 재킷</option><option value="07">초록 재킷</option></select></label><label>옷차림<select id="entry-outfit"><option value="0">원래 옷</option><option value="1">다른 옷 1</option><option value="2">다른 옷 2</option></select></label><label>활동명 <small>선택 · 8자 이내</small><input id="entry-nick" maxlength="8" autocomplete="off" placeholder="광장에서 부를 이름"></label><a href="/map.html" class="button profile-enter" data-profile-enter>이 캐릭터로 서면광장 입장 →</a><p class="profile-status" data-profile-status role="status"></p><a class="text-link" href="/map.html">맵에서 캐릭터 고르기 →</a><a class="text-link" href="/spaces.html" data-profile-spaces>전체 공간 둘러보기 →</a></div></section>
+<section class="hub-links" aria-label="다른 곳 둘러보기"><a href="/spaces.html"><span class="eyebrow">02 / 공간</span><h2>부산의 장소를 따라</h2><p>서면광장 · 해운대 · 광안리 · 부산역</p><span>공간 둘러보기 →</span></a><a href="/heritage.html"><span class="eyebrow">03 / 예술가</span><h2>누구나, 자신의 창작을</h2><p>작품과 연주, 나의 활동을 소개하는 열린 자리</p><span>예술가 공간 보기 →</span></a></section>
+</main>
   <footer class="footer hwm-footer">
     <div class="footer-bottom"><div class="footer-identity"><strong>화혜목</strong><span>© 2026 HWA HYE MOK. MADE OF BUSAN.</span></div><div class="footer-links"><button data-action="notice">이용 안내</button><button data-action="privacy">개인정보 안내</button><button data-action="credits">콘텐츠 출처</button><a href="#main">맨 위로 ↑</a></div></div>
     <p class="demo-footer">교육 프로젝트로 만든 비상업 체험 공간입니다. 부산의 기억을 모티프로 재창작했습니다.</p>

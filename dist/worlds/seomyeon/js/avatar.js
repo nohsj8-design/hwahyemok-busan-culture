@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { add, lerp, TAU } from './util.js?v=8e1289266ede';
-import { COLORS, SKINS, HAIR_COLORS, HAIRS, BODIES, AGES, INSTRUMENTS, MEDIA, R } from './data.js?v=8e1289266ede';
+import { add, lerp, TAU } from './util.js?v=973b7733e829';
+import { COLORS, SKINS, HAIR_COLORS, HAIRS, BODIES, AGES, INSTRUMENTS, MEDIA, R } from './data.js?v=973b7733e829';
 
 const dark = new THREE.MeshLambertMaterial({ color: 0x22252e });
 const shoe = new THREE.MeshLambertMaterial({ color: 0x3a3f4d });

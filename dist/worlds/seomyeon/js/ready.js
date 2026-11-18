@@ -14,7 +14,7 @@ import * as THREE from 'three';
  */
 export const READY_ON = new URLSearchParams(location.search).get('ready') !== 'off';
 
-export function waitReady({ renderer, scene, camera, prepare, setText, maxMs = 35000 }) {
+export function waitReady({ renderer, scene, camera, prepare, setText = () => {}, setProgress = () => {}, maxMs = 35000 }) {
   const t0 = performance.now();
   let lastRes = t0, nRes = 0;
   // 새 파일이 언제 마지막으로 들어왔는지 (모델·그림·글꼴 모두)
@@ -29,31 +29,38 @@ export function waitReady({ renderer, scene, camera, prepare, setText, maxMs = 3
   M.onProgress = (url, done, total) => { mDone = done; mTotal = total; lastRes = performance.now(); if (prevProg) prevProg(url, done, total); };
 
   return new Promise((resolve) => {
-    let stage = 1, last = performance.now(), times = [], stableSince = 0;
-    const finish = () => { if (obs) obs.disconnect(); M.onProgress = prevProg; resolve(); };
+    let stage = 1, last = performance.now(), times = [], stableSince = 0, preparationFailed = false;
+    const finish = (reason = 'ready') => {
+      if (obs) obs.disconnect(); M.onProgress = prevProg;
+      if (reason === 'ready' && preparationFailed) reason = 'partial';
+      resolve({ ready: reason === 'ready', reason });
+    };
     const loop = (now) => {
       const dt = now - last; last = now;
       const elapsed = now - t0;
       if (elapsed > maxMs) {
         if (stage < 3 && prepare) { try { prepare(); } catch (e) { console.warn(e); } }
-        finish(); return;
+        finish('timeout'); return;
       }
       if (stage === 1) {
+        setProgress(1, mTotal ? mDone / mTotal : 0);
         setText(mTotal ? `건물과 사람을 세우는 중… ${Math.min(99, Math.round((mDone / mTotal) * 100))}%` : '건물과 사람을 세우는 중…');
-        if (elapsed > 1500 && now - lastRes > 1200) { stage = 2; setText('빛과 거리를 준비하는 중…'); }
+        if (elapsed > 1500 && now - lastRes > 1200) { stage = 2; setText('빛과 거리를 준비하는 중…'); setProgress(2, 0); }
       } else if (stage === 2) {
         // 글자가 화면에 바뀐 뒤 무거운 일을 하도록 한 장면 쉬었다가
         stage = 2.5;
       } else if (stage === 2.5) {
-        try { if (prepare) prepare(); } catch (e) { console.warn(e); }
-        warmUp(renderer, scene, camera);
+        try { if (prepare) prepare(); } catch (e) { preparationFailed = true; console.warn(e); }
+        try { warmUp(renderer, scene, camera); } catch (e) { preparationFailed = true; console.warn(e); }
         stage = 3; times = []; stableSince = now;
+        setProgress(3, 0);
         setText('마무리하는 중…');
       } else if (stage === 3) {
         // 늦게 들어온 파일이 있으면 그것이 자리 잡을 때까지 기다린다
         if (now - lastRes < 800) { times = []; stableSince = now; }
         times.push(dt);
         if (times.length > 24) times.shift();
+        setProgress(3, Math.min(1, times.length / 24));
         if (times.length >= 24) {
           const s = times.slice().sort((a, b) => a - b), med = s[12];
           const worst = s[s.length - 1];

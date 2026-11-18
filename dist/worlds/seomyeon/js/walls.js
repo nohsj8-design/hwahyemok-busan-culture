@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { mergeStatic } from './batch.js?v=8e1289266ede';
+import { mergeStatic } from './batch.js?v=973b7733e829';
 
 /**
  * 자유 벽 3개를 갤러리 벽으로 (js/photos.js 가 ?art=v2 일 때 부른다). props.js 는 고치지 않는다 (만들어진 벽을 찾아 재질과 장식만 바꾼다).

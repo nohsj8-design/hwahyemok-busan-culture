@@ -1,0 +1,19 @@
+/* The dock and its companion control share one geometry, including safe area. */
+[hidden]{display:none!important}
+.memory-group{margin-top:28px}.memory-group h2{font-size:18px;margin-bottom:14px}
+.memory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:16px}
+.memory-card{margin:0;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--paper);min-width:0;overflow-wrap:anywhere}
+.memory-card img{display:block;width:100%;height:180px;object-fit:contain;background:#ebe6da;border-radius:6px;margin-bottom:12px}
+.memory-card h3{font-size:15px;margin:0 0 8px}.memory-card p{margin:0}.memory-wish{white-space:pre-wrap}
+.world-expand{position:static;display:block;width:fit-content;margin:12px auto}
+body.world-wide{overflow:hidden;padding:0}
+body.world-wide .world-frame{position:fixed;inset:0;z-index:1000;width:100vw;height:100dvh;min-height:0}
+@media(max-width:1000px){
+  :root{--dock-height:60px;--dock-safe:env(safe-area-inset-bottom,0px)}
+  body{padding-bottom:calc(var(--dock-height) + var(--dock-safe) + 88px)}
+  main#main{padding-bottom:28px}
+  .mobile-dock{box-sizing:border-box;min-height:calc(var(--dock-height) + var(--dock-safe));padding-bottom:calc(8px + var(--dock-safe))}
+  .chat-trigger{box-sizing:border-box;right:16px;bottom:calc(var(--dock-height) + var(--dock-safe) + 16px)!important;width:48px;height:48px;min-height:48px;padding:8px;font-size:0;gap:0;justify-content:center}
+  .chat-trigger:before{width:30px;height:30px}
+  #navigation-chat{bottom:calc(var(--dock-height) + var(--dock-safe) + 76px);height:min(580px,calc(100dvh - var(--dock-height) - var(--dock-safe) - 100px));max-height:calc(100dvh - var(--dock-height) - var(--dock-safe) - 100px)}
+}

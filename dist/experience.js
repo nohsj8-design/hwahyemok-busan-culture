@@ -4,8 +4,7 @@ let toastTimer;
 document.addEventListener('click',event=>{
  const collection=event.target.closest('[data-collection-filter]');
  if(collection){
-  all('[data-collection-filter]').forEach(b=>{const selected=b===collection;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));});
-  all('.book-card').forEach(card=>card.hidden=collection.dataset.collectionFilter==='memory');
+  globalThis.HWM_COLLECTION.filter(collection.dataset.collectionFilter);
  }
  const spot=event.target.closest('[data-spot]');
  if(spot){

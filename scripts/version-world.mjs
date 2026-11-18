@@ -1,7 +1,7 @@
 import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 const base=new URL('../dist/worlds/seomyeon/',import.meta.url);
-const names=['index.html','css/style.css',...readdirSync(new URL('js/',base)).filter(f=>/\.m?js$/.test(f)).sort().map(f=>'js/'+f)];
+const names=['index.html',...readdirSync(new URL('css/',base)).filter(f=>/\.css$/.test(f)).sort().map(f=>'css/'+f),...readdirSync(new URL('js/',base)).filter(f=>/\.m?js$/.test(f)).sort().map(f=>'js/'+f)];
 const clean=text=>text.replace(/\?v=[a-f0-9]{12}/g,'');
 const hash=createHash('sha256');
 for(const name of names)hash.update(name).update(clean(readFileSync(new URL(name,base),'utf8')));

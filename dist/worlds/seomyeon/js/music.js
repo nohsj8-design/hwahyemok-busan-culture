@@ -1,9 +1,10 @@
 import * as THREE from 'three';
-import { audioNodes } from './audio.js?v=8e1289266ede';
-import { save, persist, MAX } from './store.js?v=8e1289266ede';
-import { INSTRUMENTS, instOf, R } from './data.js?v=8e1289266ede';
-import { add, mat, clamp } from './util.js?v=8e1289266ede';
-import * as SMP from './samples.js?v=8e1289266ede';
+import { input } from './input.js?v=973b7733e829';
+import { audioNodes } from './audio.js?v=973b7733e829';
+import { save, persist, MAX } from './store.js?v=973b7733e829';
+import { INSTRUMENTS, instOf, R } from './data.js?v=973b7733e829';
+import { add, mat, clamp } from './util.js?v=973b7733e829';
+import * as SMP from './samples.js?v=973b7733e829';
 
 /*
  * 광장의 음악
@@ -562,8 +563,9 @@ export function buildMusic(scene, stages, hooks) {
    *  pro    (화면 이름 '자판 보고 치기'): 자판 네 줄이 악기가 된다.                                                     */
   const MODE_NAME = { loop: '캐주얼', casual: '건반 치기', pro: '자판 보고 치기' };
   const isPads = () => inst.ui === 'pads';
-  const modesFor = () => ['loop', 'casual', 'pro'];
-  const mode = () => (K.mode === 'casual' || K.mode === 'pro' ? K.mode : 'loop');
+  const modesFor = () => input.touch ? ['loop', 'casual'] : ['loop', 'casual', 'pro'];
+  const mode = () => (K.mode === 'casual' || (!input.touch && K.mode === 'pro') ? K.mode : 'loop');
+  window.addEventListener('world-input-change', () => { if (M.open) { allOff(); renderDock(); } });
   const easy = () => mode() === 'casual';
   const layout = () => { const m = mode(); return m === 'loop' ? 'loop' : m === 'casual' ? 'cas' : m === 'std' ? 'piano' : FRET_TUNE[inst.id] ? 'fret' : 'rows'; };
   const oct = { r: 0 };                        // 음역(옥타브)
@@ -939,11 +941,11 @@ export function buildMusic(scene, stages, hooks) {
     if (old) { old.remove(); return; }
     const wrap = el('div', ''); wrap.id = 'mkHelp';
     const card = el('div', 'mkh-card');
-    card.append(el('h3', '', `${inst.icon} ${inst.name} · ${MODE_NAME[md]}`), el('p', '', helpText()));
+    card.append(el('h3', '', `${inst.icon} ${inst.name} · ${MODE_NAME[md]}`), el('p', '', input.touch ? (md === 'loop' ? '칸을 누르면 리듬에 소리가 더해집니다. 다시 누르면 빠집니다. 마음에 들면 이 자리에 남기기를 누르세요.' : '화면의 건반이나 패드를 손가락으로 누르면 소리가 납니다. 녹음한 뒤 이 자리에 남기기를 누르세요.') : helpText()));
     const keys = [];
     if (md === 'loop') { /* 자판을 쓰지 않는다 */ }
-    else if (md === 'casual') keys.push(['Space', pads ? '울림 남기기' : '누르고 있으면 길게 울립니다']);
-    else {
+    else if (md === 'casual' && !input.touch) keys.push(['Space', pads ? '울림 남기기' : '누르고 있으면 길게 울립니다']);
+    else if (!input.touch) {
       if (!pads) {
         if (layout() === 'rows') keys.push(['Shift', '누른 채 치면 반음 위(♯)']);
         keys.push(['- =', '옥타브 아래로 · 위로'], ["' · .", '누르는 동안 한 옥타브 위 · 아래'], ['↑ ↓', '조를 반음 위 · 아래로']);

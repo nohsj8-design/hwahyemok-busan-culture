@@ -16,21 +16,21 @@ test('local assets and destinations resolve in every experience view',()=>{
   assert.doesNotMatch(html,/programs.html|<form|booking-form/);
  }
 });
-test('only one playable world; craft worlds stay locked',()=>{
- assert.equal((views.home.match(/class="world-card/g)||[]).length,3);
- assert.equal((views.home.match(/href="\/map.html"/g)||[]).length,3);
- assert.doesNotMatch(views.home,/aria-disabled|is-selected/);
- for(const key of ['mokgong','hwahye']){
-  assert.match(views.home,new RegExp('href="/loading-'+key+'\\.html"'));
-  assert.match(views[key],/COMING SOON/);
-  assert.doesNotMatch(views[key],/<iframe/);
- }
- assert.match(views.loading,/3D/);
- assert.match(views.plaza,/src="\/worlds\/seomyeon\/index.html"/);
+test('four place cards expose only the currently open plaza',()=>{
+ assert.equal((views.spaces.match(/class="space-card/g)||[]).length,4);
+ assert.equal((views.spaces.match(/href="\/map.html"/g)||[]).length,1);
+ for(const label of ['서면광장','해운대','광안리','부산역'])assert.ok(views.spaces.includes(label));
+ assert.doesNotMatch(views.home,/목공방|화혜 공방|이름 미정/);
+ for(const key of ['mokgong','hwahye']){assert.match(views[key],/COMING SOON/);assert.doesNotMatch(views[key],/<iframe/);}
+ assert.match(views.plaza,/data-plaza-gate/);assert.doesNotMatch(views.plaza,/<iframe/);
 });
-test('collection has no invented acquired badge or persistent writes',()=>{
+
+test('collection has no invented acquired badge and its projection never writes world records',()=>{
  assert.doesNotMatch(views.collection,/is-unlocked|방금 획득/);
  const script=readFileSync(new URL('experience.js',root),'utf8');
  assert.doesNotMatch(script,/fetch\(|localStorage|sessionStorage/);
- assert.match(views.collection,/아직 담은 기록이 없/);
+ const projection=readFileSync(new URL('collection.js',root),'utf8');
+ assert.doesNotMatch(projection,/setItem|removeItem|localStorage\.clear|fetch\(/);
+ assert.match(projection,/localStorage\.getItem/);
+ assert.match(views.collection,/아직 보관 중인 아이템이 없/);
 });

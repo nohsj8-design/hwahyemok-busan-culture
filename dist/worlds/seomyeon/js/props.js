@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { TAU, deg, polar, faceCenter, faceOut, mat, glowMat, signMat, add, textTex, canvasTex, wrapText, DISPLAY_FONT } from './util.js?v=8e1289266ede';
-import { R } from './data.js?v=8e1289266ede';
+import { TAU, deg, polar, faceCenter, faceOut, mat, glowMat, signMat, add, textTex, canvasTex, wrapText, DISPLAY_FONT } from './util.js?v=973b7733e829';
+import { R } from './data.js?v=973b7733e829';
 
 /** 광장의 장소들. stations: 가까이 가면 행동 버튼이 뜨는 자리 */
 export function buildProps(scene, world) {

@@ -1,11 +1,13 @@
 import * as THREE from 'three';
-import { save, persist, MAX } from './store.js?v=8e1289266ede';
-import { FACTS, IF_STORY, COLORS, HATS, INSTRUMENTS, MEDIA, SKINS, HAIRS, HAIR_COLORS, BODIES, AGES, CHARACTERS, OUTFITS, instOf, mediumOf } from './data.js?v=8e1289266ede';
-import { DISPLAY_FONT } from './util.js?v=8e1289266ede';
-import { CREDIT } from './samples.js?v=8e1289266ede';
+import { input } from './input.js?v=973b7733e829';
+import { save, persist, MAX } from './store.js?v=973b7733e829';
+import { FACTS, IF_STORY, COLORS, HATS, INSTRUMENTS, MEDIA, SKINS, HAIRS, HAIR_COLORS, BODIES, AGES, CHARACTERS, OUTFITS, instOf, mediumOf } from './data.js?v=973b7733e829';
+import { DISPLAY_FONT } from './util.js?v=973b7733e829';
+import { CREDIT } from './samples.js?v=973b7733e829';
 
 const $ = (id) => document.getElementById(id);
 const hex = (c) => '#' + c.toString(16).padStart(6, '0');
+document.querySelectorAll('.emo').forEach(button => { button.setAttribute('aria-label', button.querySelector('span')?.textContent || '동작'); });
 
 export function el(tag, props = {}, children = []) {
   const n = document.createElement(tag);
@@ -36,7 +38,8 @@ export function setAction(label, fn) {
   if (label === actionLabel) return;
   actionLabel = label;
   b.innerHTML = '';
-  b.append(label, el('kbd', { text: 'E' }));
+  b.append(el('span', { class: 'action-label', text: label }), el('span', { class: 'action-touch', text: '눌러서 행동' }), el('kbd', { text: 'E' }));
+  b.setAttribute('aria-label', label);
   b.classList.remove('hidden');
   b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
 }
@@ -44,8 +47,9 @@ export function fireAction() { if (actionFn && !panelOpen()) actionFn(); }
 $('action').addEventListener('click', (e) => { e.stopPropagation(); fireAction(); });
 
 /* ---------- 패널 ---------- */
-let onClose = null;
+let onClose = null, panelReturnFocus = null;
 export function openPanel(title, nodes, closeCb) {
+  if (!panelOpen()) panelReturnFocus = document.activeElement;
   $('panelTitle').textContent = title;
   const body = $('panelBody');
   body.innerHTML = '';
@@ -53,17 +57,27 @@ export function openPanel(title, nodes, closeCb) {
   body.scrollTop = 0;
   $('panel').classList.remove('hidden', 'wide', 'small');
   onClose = closeCb || null;
+  $('panelClose').focus();
 }
 export function closePanel() {
   if ($('panel').classList.contains('hidden')) return;
   $('panel').classList.add('hidden');
   const cb = onClose; onClose = null;
   if (cb) cb();
+  if (panelReturnFocus?.isConnected) panelReturnFocus.focus();
 }
 export const panelOpen = () => !$('panel').classList.contains('hidden');
 export const panelTitle = () => $('panelTitle').textContent;
 $('panelClose').addEventListener('click', closePanel);
 $('panel').addEventListener('pointerdown', (e) => { if (e.target === $('panel') && !$('panel').classList.contains('wide')) closePanel(); });
+$('panel').addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePanel(); }
+  if (e.key !== 'Tab') return;
+  const focusable = [...$('panel').querySelectorAll('button, a[href], input, select, textarea, [tabindex="0"]')].filter(n => !n.disabled && n.getClientRects().length);
+  const first = focusable[0], last = focusable[focusable.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
 
 /* ---------- 말풍선 (3D 위치를 화면에 붙인다) ---------- */
 const bubbles = [];
@@ -129,7 +143,9 @@ export function downloadJpg(src, filename) {
 export function showGate({ onEnter, onLook, onBig, start }) {
   const gate = $('gate'), card = $('gateCard');
   const P = save.profile;
-  let step = start != null ? start : save.entered ? 3 : 0;
+  let prepared=false;
+  if(start==null){try{prepared=sessionStorage.getItem('hwahyemok.entry-profile.v1')==='yes';sessionStorage.removeItem('hwahyemok.entry-profile.v1');}catch{}}
+  let step = start != null ? start : (save.entered || prepared) ? 3 : 0;
   gate.classList.remove('hidden');
   $('ui').classList.add('hidden');
 
@@ -157,6 +173,8 @@ export function showGate({ onEnter, onLook, onBig, start }) {
           { id: 'music', icon: '🎵', name: '음악인', desc: '악기를 골라 직접 연주합니다' },
           { id: 'art', icon: '🎨', name: '미술인', desc: '재료를 골라 그리고, 종이를 남깁니다' },
         ], P.role, (v) => { P.role = v; }, 'big'),
+        el('button', { class: 'btn gate-quick', type: 'button', text: '기본 모습으로 바로 들어가기', onclick: () => { Object.assign(P, { nick: '', role: 'music', inst: 'piano', char: '06', outfit: 0 }); onLook(); go(); } }),
+        el('p', { class: 'gate-note', text: '입장 후 상단 캐릭터 재설정에서 바꿀 수 있습니다.' }),
       );
     } else if (step === 1 && P.role === 'music') {
       card.append(el('p', { class: 'gate-lead', text: '악기마다 낼 수 있는 음은 빠짐없이 열려 있습니다. 누르는 대로 소리가 납니다.' }));
@@ -184,7 +202,7 @@ export function showGate({ onEnter, onLook, onBig, start }) {
       big.addEventListener('change', () => onBig(big.checked));
       card.append(
         el('p', { class: 'gate-lead', text: summary() + '로 들어갑니다.' }),
-        row('활동명 (선택, 이 기기에만 저장)', nick),
+        row('활동명 (선택)', nick),
         el('label', { class: 'gate-check' }, [big, ' 큰 글씨로 보기']),
         el('button', { class: 'cta', text: '광장으로', onclick: go }),
         el('p', { class: 'gate-note', text: '실제 서면교차로 자리에 놓아 본 상상의 광장입니다. 실제 부산탑은 1981년에 철거되었습니다. 로그인도 채팅도 없습니다.' }),
@@ -217,27 +235,59 @@ export function storyPanel() {
   ];
 }
 
+export function placesPanel() {
+  return [
+    el('h3', { text: '광장에서 해 볼 것' }),
+    el('ul', { class: 'places-list' }, [
+      '부산탑: 소원 빌기 · 탑돌이', '포토존: 기념사진', '전차 타는 곳',
+      '벤치에 앉기', '자유 벽: 종이 걸기',
+    ].map(text => el('li', { text }))),
+    el('p', { class: 'muted', text: input.touch ? '바닥을 톡 누르면 걷고, 손가락으로 끌면 둘러봅니다. 가까이 가서 나타나는 행동 버튼을 누르세요.' : '땅 누르기 = 걷기 / 끌기 = 둘러보기 / E 또는 화면의 행동 버튼 = 행동' }),
+  ];
+}
+
+let placesShown = false;
+export function showPlacesOnce() {
+  const key = 'hwahyemok.seomyeon.onboard.v1';
+  if (placesShown) return;
+  try { if (localStorage.getItem(key) === 'done') return; } catch { /* Still usable without storage. */ }
+  placesShown = true;
+  const remember = () => { try { localStorage.setItem(key, 'done'); } catch { /* Session-only dismissal. */ } };
+  const nodes = placesPanel().slice(1);
+  nodes.push(el('div', { class: 'visit-actions' }, [
+    el('button', { class: 'btn red', type: 'button', text: '시작하기', onclick: closePanel }),
+    el('button', { class: 'btn', type: 'button', text: '건너뛰기', onclick: closePanel }),
+  ]));
+  openPanel('광장에서 해 볼 것', nodes, remember);
+  $('panelBody').querySelector('button').focus();
+}
+
 export function helpPanel(role) {
   return [
-    el('p', { text: '부산탑이 서 있는 넓은 광장입니다. 로그인도 채팅도 없고, 남긴 것은 이 기기에만 저장됩니다.' }),
+    ...placesPanel(),
+    el('p', { text: '부산탑이 서 있는 넓은 광장입니다. 로그인과 채팅이 없는 혼자 즐기는 공간입니다.' }),
     el('div', { class: 'keys' }, [
       el('b', { text: '땅 누르기' }), el('span', { text: '그 자리로 걸어갑니다' }),
       el('b', { text: '끌기' }), el('span', { text: '둘러봅니다. 위로 끌면 하늘과 탑 꼭대기까지 올려다봅니다' }),
-      el('b', { text: '휠 · 두 손가락' }), el('span', { text: '가까이, 멀리' }),
-      el('b', { text: 'WASD · 방향키' }), el('span', { text: '직접 걷기 (연주 창이 열려 있으면 방향키만)' }),
-      el('b', { text: 'E' }), el('span', { text: '눈앞의 행동 (종이 줍기, 전차 타기, 차 타기·내리기 등)' }),
-      el('b', { text: role === 'music' ? 'M' : 'P' }), el('span', { text: role === 'music' ? '악기 꺼내기' : '화실 열기' }),
+      el('b', { text: input.touch ? '두 손가락 벌리기 · 오므리기' : '휠 · 두 손가락' }), el('span', { text: '가까이, 멀리' }),
+      ...(input.touch ? [] : [el('b', { text: 'WASD · 방향키' }), el('span', { text: '직접 걷기 (연주 창이 열려 있으면 방향키만)' })]),
+      el('b', { text: input.touch ? '화면의 행동 버튼' : 'E' }), el('span', { text: '눈앞의 행동 (종이 줍기, 전차 타기, 차 타기·내리기 등)' }),
+      el('b', { text: input.touch ? (role === 'music' ? '연주 버튼' : '그리기 버튼') : (role === 'music' ? 'M' : 'P') }), el('span', { text: role === 'music' ? '악기 꺼내기' : '화실 열기' }),
     ]),
     role === 'music'
-      ? el('p', { text: '악기 창에서는 누르는 대로 소리가 납니다. ‘이소모픽 배열’을 고르면 자판 네 줄이 악기가 됩니다(오른쪽 = 온음, 윗줄 = 4도 위). [ ] 로 조를 옮기고 \' 로 음계를 바꾸며, Space 는 서스테인입니다. 오른손은 아래 표현 패드 위에서 좌우로 음 높이, 위아래로 세기, 흔들면 비브라토. 녹음해서 그 자리에 남기면 떠나도 계속 울립니다.' })
+      ? (input.touch ? el('p', { text: '연주 버튼을 누른 뒤, 캐주얼에서는 칸을 눌러 리듬을 만들고 건반 치기에서는 손가락으로 건반을 누릅니다. 마음에 들면 ‘이 자리에 남기기’를 누르세요.' }) : el('p', { text: '악기 창에서는 누르는 대로 소리가 납니다. ‘이소모픽 배열’을 고르면 자판 네 줄이 악기가 됩니다(오른쪽 = 온음, 윗줄 = 4도 위). [ ] 로 조를 옮기고 \' 로 음계를 바꾸며, Space 는 서스테인입니다. 오른손은 아래 표현 패드 위에서 좌우로 음 높이, 위아래로 세기, 흔들면 비브라토. 녹음해서 그 자리에 남기면 떠나도 계속 울립니다.' }))
       : el('p', { text: '화실에서 그린 그림은 종이 한 장으로 발 앞에 놓입니다. 광장의 종이는 누구든 주워 작품집에 넣을 수 있고, 자유 벽에 걸 수 있습니다.' }),
     el('p', { class: 'muted', text: '찻길을 건너 건물 앞 인도와 다섯 갈래 거리까지 걸어갈 수 있습니다. 찻길에 서면 차가 멈추고, 가까운 차나 버스에 탈 수 있습니다.' }),
     el('p', { class: 'muted', text: CREDIT }),
     el('p', {}, [el('a', {href:'https://github.com/gleitz/midi-js-soundfonts',target:'_blank',rel:'noopener noreferrer',text:'음원 출처'}), ' · ', el('a', {href:'https://creativecommons.org/licenses/by/3.0/',target:'_blank',rel:'noopener noreferrer',text:'CC BY 3.0 이용조건'})]),
-    el('p', {class:'muted',text:'활동명·그림·연주·소원은 이 브라우저에만 저장되며 다른 방문자와 공유되지 않습니다. 실명이나 연락처는 입력하지 마세요.'}),
-    el('p', { class: 'muted', text: '광장의 시간은 24분에 한 바퀴 돕니다. 밤이 가장 길고, 새벽과 노을이 그다음, 낮은 잠깐입니다.' }),
+    el('p', {class:'muted',text:'활동명·그림·연주·소원은 다른 방문자와 공유되지 않습니다. 실명이나 연락처는 입력하지 마세요.'}),
+    el('p', { class: 'muted', text: '광장은 언제나 ‘빛 축제의 밤’입니다.' }),
   ];
 }
+
+window.addEventListener('world-input-change', () => {
+  if (panelOpen() && panelTitle() === '도움말') openPanel('도움말', helpPanel(save.profile.role));
+});
 
 /** 한 줄 남기기 목록 */
 export function noteEditor({ list, placeholder, button, onAdd, onRemove, hint }) {

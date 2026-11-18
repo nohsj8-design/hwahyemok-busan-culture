@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { TAU, deg, angDiff } from './util.js?v=8e1289266ede';
-import { R, ROADS } from './data.js?v=8e1289266ede';
-import { makePerson, makeKeyboard, SIZE } from './people.js?v=8e1289266ede';
+import { TAU, deg, angDiff } from './util.js?v=973b7733e829';
+import { R, ROADS } from './data.js?v=973b7733e829';
+import { makePerson, makeKeyboard, SIZE } from './people.js?v=973b7733e829';
 
 /**
  * 광장과 거리의 시민 21명 (접속자가 아니라 풍경).

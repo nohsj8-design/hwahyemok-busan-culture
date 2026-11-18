@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { TAU, mat, glowMat, signMat, textTex, add, polar, lerp, mod, setInst, rng, env } from './util.js?v=8e1289266ede';
-import { R } from './data.js?v=8e1289266ede';
-import { TOWER_V2, concreteMat, buildCoreV2 } from './tower2.js?v=8e1289266ede';      // 2026-11-16 몸체 2판 (사진 재조사·흰 콘크리트 질감). ?tower=old 면 아래의 예전 몸체
+import { TAU, mat, glowMat, signMat, textTex, add, polar, lerp, mod, setInst, rng, env } from './util.js?v=973b7733e829';
+import { R } from './data.js?v=973b7733e829';
+import { TOWER_V2, concreteMat, buildCoreV2 } from './tower2.js?v=973b7733e829';      // 2026-11-16 몸체 2판 (사진 재조사·흰 콘크리트 질감). ?tower=old 면 아래의 예전 몸체
 
 /*
  * 부산탑. 부산역사문화대전의 1970년대 사진과 기록(높이 23m, 둘레 24m, 아치형, ‘부’ 자 형상,
