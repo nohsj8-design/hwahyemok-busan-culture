@@ -1,0 +1,129 @@
+.mock-artists [hidden] { display: none !important; }
+.mock-world-controls {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  margin: 0 0 12px; font-weight: 700;
+}
+.mock-world-controls p { margin: 0; }
+.mock-world-controls p span { color: #54534b; font-weight: 500; }
+.mock-scroll-buttons { display: flex; gap: 8px; }
+.mock-scroll-buttons button, .mock-composer-head button {
+  width: 44px; height: 44px; flex: none; border: 1px solid #9a9687;
+  border-radius: 50%; background: #fffcf5; color: #21221c; font-size: 1.5rem; cursor: pointer;
+}
+.mock-scroll-buttons button:disabled { opacity: .45; cursor: default; }
+.mock-worlds .mock-world-track {
+  --world-gap: 16px;
+  display: flex !important; gap: var(--world-gap); overflow-x: auto;
+  padding: 3px 0 12px; scroll-padding: 0;
+  scroll-snap-type: x mandatory; overscroll-behavior-inline: contain;
+  scrollbar-color: #817d70 #e5e0d4;
+}
+.mock-worlds .mock-world-track .world-card {
+  flex: 0 0 calc((100% - 3 * var(--world-gap)) / 3.22);
+  min-width: 0; scroll-snap-align: start; display: flex; flex-direction: column;
+}
+.mock-world-track .world-card .world-body { flex: 1; display: flex; flex-direction: column; }
+.mock-world-track .world-card .play-btn { margin-top: auto; }
+.mock-world-track .place-card .hook { color: #d2cbbc; }
+.mock-world-track .place-card .play-btn { justify-content: center; }
+.mock-world-track .world-card:hover { transform: none; }
+.mock-world-track .world-cover > .place-art { position: absolute; inset: 0; }
+.mock-page { width: min(calc(100% - 68px), 1220px); margin: 0 auto; padding: 44px 0 72px; color: #24241e; }
+.mock-page h1, .mock-home-artists h2 { font-size: clamp(2rem, 5.3vw, 4.2rem); line-height: 1.04; letter-spacing: -.045em; margin: .25em 0 .32em; }
+.mock-page p, .mock-home-artists p { font-size: 1rem; line-height: 1.6; }
+.mock-artist-hero, .mock-home-artists {
+  display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(220px, .7fr); gap: clamp(24px, 6vw, 90px);
+  background: #ebe5d7; border: 1px solid #d5cbba; border-radius: 18px; padding: clamp(22px, 4vw, 54px);
+}
+.mock-home-artists { margin: 16px 34px; }
+.mock-artist-hero p, .mock-home-artists p { max-width: 45ch; color: #49453b; }
+.mock-formats { display: grid; align-content: center; gap: 0; padding: 0; margin: 0; list-style: none; }
+.mock-formats li { display: grid; gap: 4px; padding: 13px 0; border-top: 1px solid #b8ac96; }
+.mock-formats li:last-child { border-bottom: 1px solid #b8ac96; }
+.mock-formats span { color: #504b40; font-size: .9rem; }
+.mock-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 24px; }
+.mock-button {
+  display: inline-flex; justify-content: center; align-items: center; min-height: 44px;
+  padding: 10px 16px; border: 1px solid #2a2922; border-radius: 8px; font-size: 1rem; font-weight: 700;
+  text-decoration: none; color: #fffaf2; background: #292821; cursor: pointer;
+}
+.mock-button:hover { background: #4e4033; color: #fffaf2; }
+.mock-button--secondary { background: transparent; color: #292821; }
+.mock-button--secondary:hover { background: #dad0bc; color: #292821; }
+.mock-feed { margin-top: 42px; scroll-margin-top: 96px; }
+.mock-feed-head { display: flex; align-items: end; flex-wrap: wrap; justify-content: space-between; gap: 12px 20px; }
+.mock-feed-head h2 { margin: 0; font-size: 1.8rem; }
+.mock-feed-head p { margin: 5px 0 0; }
+.mock-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.mock-filters button, .mock-other-places a {
+  border: 1px solid #aaa395; color: #2a2922; background: transparent; border-radius: 24px;
+  padding: 8px 13px; min-height: 44px; font-size: .95rem; cursor: pointer;
+}
+.mock-filters button[aria-pressed="true"] { color: #fffaf2; background: #292821; border-color: #292821; }
+#mock-feed-status { margin: 0; }
+#mock-feed-status:not(:empty) { padding-top: 12px; }
+.mock-posts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+.mock-post { min-width: 0; border-radius: 12px; overflow: hidden; background: #fffdf6; border: 1px solid #d9d0be; }
+.mock-post-media { width: 100%; aspect-ratio: 16 / 10; display: block; border: 0; object-fit: cover; }
+.mock-video, .mock-link-art { display: grid; place-items: center; }
+.mock-video { background: radial-gradient(ellipse at 58% 65%, #9b573d, #322520 70%); }
+.mock-video button { color: #fffaf2; background: #241e19; border: 1px solid #fff6d9; width: 56px; height: 56px; border-radius: 50%; cursor: pointer; }
+.mock-link-art { background: #cad6c9; color: #294035; font-size: 3.5rem; }
+.mock-post-body { padding: 17px; overflow-wrap: anywhere; }
+.mock-post-body h3 { margin: 8px 0 2px; font-size: 1.2rem; }
+.mock-post-body p { margin: 9px 0; white-space: pre-wrap; }
+.mock-post-body .mock-author { font-size: .9rem; color: #5b5448; margin: 0; }
+.mock-post-body a, .mock-back { color: #753823; text-decoration: underline; text-underline-offset: .2em; }
+.mock-label { display: inline-block; font-size: .86rem; font-weight: 700; color: #673925; background: #f1e1d1; border-radius: 20px; padding: 5px 9px; }
+.mock-composer { width: min(94vw, 530px); padding: 0; border: 1px solid #b4a995; border-radius: 14px; color: #2a2922; background: #fffdf6; }
+.mock-composer::backdrop { background: #211e1ac2; }
+.mock-composer form { display: grid; gap: 12px; padding: clamp(16px, 5vw, 28px); }
+.mock-composer-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.mock-composer h2, .mock-composer p { margin: 0; }
+.mock-composer label { display: grid; gap: 5px; font-weight: 700; }
+.mock-composer label span { display: inline; font-weight: 400; }
+.mock-composer label:has(textarea) { display: block; }
+.mock-composer input, .mock-composer select, .mock-composer textarea {
+  width: 100%; border: 1px solid #9d9382; border-radius: 5px; padding: 9px; font: inherit; font-weight: 400; color: inherit; background: #fff;
+}
+.mock-composer textarea { display: block; margin-top: 5px; resize: vertical; }
+#mock-form-error:empty { display: none; }
+#mock-form-error { color: #8f291b; }
+.mock-place-header { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-top: 19px; }
+.mock-place-header p { margin: 0 0 20px; }
+.mock-place-figure { margin: 0; }
+.mock-place-figure .place-art { height: clamp(270px, 44vw, 485px); border-radius: 14px; }
+.mock-place-figure figcaption { margin: 8px 0 20px; color: #555046; }
+.mock-other-places { display: flex; flex-wrap: wrap; gap: 8px; }
+.mock-other-places a { display: inline-flex; align-items: center; }
+.place-art {
+  --water: #205864; --land: #d4b77e; --road: #fff2cf;
+  position: relative; overflow: hidden; isolation: isolate;
+  background: repeating-linear-gradient(117deg, transparent 0 23px, #f8e5b977 24px 27px), repeating-linear-gradient(23deg, var(--land) 0 25px, #eed9ae 26px 29px);
+}
+.place-water { position: absolute; inset: 0; background: repeating-linear-gradient(166deg, transparent 0 23px, #e3faf515 24px 25px), var(--water); clip-path: polygon(35% 0, 100% 0, 100% 100%, 17% 100%, 28% 75%, 54% 54%, 56% 40%, 43% 22%); }
+.place-route { position: absolute; left: 23%; top: 46%; width: 76%; height: 3%; transform: rotate(-17deg); border-radius: 12px; background: var(--road); box-shadow: 0 0 0 4px #362e2866; }
+.place-art--haeundae { --water: #397e82; --land: #cfa98c; }
+.place-art--haeundae .place-water { clip-path: polygon(100% 10%, 100% 100%, 0 100%, 0 77%, 34% 55%, 53% 61%, 73% 50%, 91% 37%); }
+.place-art--haeundae .place-route { left: 0; top: 48%; width: 100%; transform: rotate(-8deg); }
+.place-art--busan-station { --water: #474f68; --land: #c2b7a2; }
+.place-art--busan-station .place-water { clip-path: polygon(82% 0, 100% 0, 100% 100%, 64% 100%, 67% 75%, 78% 57%, 70% 28%); }
+.place-art--busan-station .place-route { width: 105%; left: -32%; top: 47%; transform: rotate(-29deg); }
+.place-pin { position: absolute; display: flex; gap: 6px; align-items: center; color: #231e16; }
+.place-pin::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: #894329; border: 3px solid #fff8e3; box-shadow: 0 0 0 1px #402a21; }
+.place-pin--feature { left: 47%; top: 31%; }
+.place-pin--spot { left: 15%; top: 63%; }
+.place-pin span { white-space: nowrap; padding: 4px 7px; border-radius: 4px; background: #fff7e2; font-size: .81rem; font-weight: 750; }
+.place-art--busan-station .place-pin--feature { left: 11%; top: 35%; }
+.place-art--busan-station .place-pin--spot { left: 25%; top: 65%; }
+@media (max-width: 1000px) {
+  .mock-worlds .mock-world-track .world-card { flex-basis: calc((100% - 2 * var(--world-gap)) / 2.22); }
+}
+@media (max-width: 720px) {
+  .mock-worlds .mock-world-track { --world-gap: 12px; }
+  .mock-worlds .mock-world-track .world-card { flex-basis: 84%; }
+  .mock-worlds .mock-world-track, .mock-world-controls { margin-inline: 5%; }
+  .mock-home-artists { margin-inline: 5%; }
+  .mock-page { width: 90%; padding-top: 25px; }
+  .mock-home-artists, .mock-artist-hero, .mock-posts { grid-template-columns: minmax(0, 1fr); }
+}

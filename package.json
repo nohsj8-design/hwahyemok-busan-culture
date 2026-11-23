@@ -5,6 +5,7 @@
   "description": "화혜목 — 부산 로컬 디지털 문화 체험 프로토타입",
   "scripts": {
     "dev": "node server.mjs",
+    "build": "npm run check && node scripts/build-menu-mockup.mjs",
     "check": "node scripts/generate-pages.mjs && node scripts/version-world.mjs && node scripts/check-site-syntax.mjs && node scripts/validate-structured-data.mjs && node --test scripts/navigation-guide.test.mjs scripts/pages.test.mjs scripts/experience.test.mjs scripts/world.test.mjs scripts/p0.test.mjs scripts/mobile-entry.test.mjs scripts/plaza-gate.test.mjs scripts/display-mode.test.mjs scripts/loading.test.mjs",
     "check:schema": "node scripts/validate-structured-data.mjs",
     "test:guide": "node --test scripts/navigation-guide.test.mjs"

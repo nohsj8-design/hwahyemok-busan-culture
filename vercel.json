@@ -1,8 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "npm run check",
-  "outputDirectory": "dist",
+  "buildCommand": "npm run build",
+  "outputDirectory": "release-dist",
   "installCommand": "",
   "headers": [
     {
@@ -50,8 +50,23 @@
     },
     {
       "source": "/artists.html",
-      "destination": "/main.html",
-      "permanent": true
+      "destination": "/heritage.html",
+      "permanent": false
+    },
+    {
+      "source": "/indie.html",
+      "destination": "/heritage.html",
+      "permanent": false
+    },
+    {
+      "source": "/loading-mokgong.html",
+      "destination": "/gwangalli.html",
+      "permanent": false
+    },
+    {
+      "source": "/loading-hwahye.html",
+      "destination": "/haeundae.html",
+      "permanent": false
     },
     {
       "source": "/spaces.html",
