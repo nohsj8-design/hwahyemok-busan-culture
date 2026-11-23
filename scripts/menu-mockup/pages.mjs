@@ -22,13 +22,9 @@ function placeCard(place) {
 }
 
 function homeArtist() {
-  return `<section class="artists mock-home-artists" id="artists" aria-labelledby="artists-title">
-    <div class="mock-home-copy"><span class="eyebrow">ARTISTS</span>
-      <h2 id="artists-title">예술가 소개</h2>
-      <p>처음 만든 그림부터 무대 영상까지. 누구나 작품을 올리고 자신의 작업을 알리는 공개 창작 피드입니다.</p>
-      <div class="mock-actions"><a class="mock-button" href="/heritage.html">작품 둘러보기</a><a class="mock-button mock-button--secondary" href="/heritage.html#write">내 작품 소개하기</a></div>
-    </div>
-    <ul class="mock-formats" aria-label="공유할 수 있는 콘텐츠"><li><b>이미지</b><span>그림, 사진, 공예 작품</span></li><li><b>YouTube</b><span>연주, 공연, 작업 영상</span></li><li><b>SNS 링크</b><span>인스타그램, 포트폴리오</span></li></ul>
+  return `<section class="mock-home-artists" id="artists" aria-labelledby="artists-title">
+    <div><h2 id="artists-title">예술가 소개</h2><p>누구나 작품을 소개하는 게시판</p></div>
+    <a class="mock-button mock-button--secondary" href="/heritage.html">게시판 보기</a>
   </section>`;
 }
 
@@ -62,23 +58,19 @@ export function placeContent(place) {
 }
 
 export const artistContent = `<section class="mock-page mock-artists" aria-labelledby="artist-title">
-  <header class="mock-artist-hero">
-    <div><div class="eyebrow">ARTISTS · 공개 창작 피드</div><h1 id="artist-title">예술가 소개</h1>
-      <p>직업 예술가도, 취미로 만드는 사람도. 누구나 그림, 연주 영상, SNS 주소로 자신의 작업을 소개하고 새로운 관객을 만나는 공간입니다.</p>
-      <div class="mock-actions"><a class="mock-button mock-button--secondary" href="#feed">작품 둘러보기</a><button class="mock-button" type="button" data-compose>내 작품 소개하기</button></div>
-    </div>
-    <ul class="mock-formats" aria-label="작품 소개 방식"><li><b>이미지 업로드</b><span>작품 사진이나 그림</span></li><li><b>YouTube 영상</b><span>연주와 공연, 작업 과정</span></li><li><b>SNS 링크</b><span>인스타그램이나 포트폴리오</span></li></ul>
+  <header class="mock-board-header">
+    <h1 id="artist-title">예술가 소개</h1>
+    <p>직업 예술가도 취미 창작자도 이미지, YouTube 영상, SNS 링크로 작품을 소개할 수 있어요.</p>
   </header>
-  <section class="mock-feed" id="feed" aria-labelledby="feed-title">
-    <div class="mock-feed-head"><div><h2 id="feed-title">작품 피드</h2><p>게시물 예시와 이 화면에서 작성한 테스트 게시물을 볼 수 있어요.</p></div><div class="mock-filters" role="group" aria-label="콘텐츠 형식">
+  <section class="mock-board" id="feed" aria-label="작품 게시판">
+    <div class="mock-board-toolbar"><div class="mock-filters" role="group" aria-label="콘텐츠 형식">
       <button type="button" data-feed-filter="all" aria-pressed="true">전체</button><button type="button" data-feed-filter="image" aria-pressed="false">이미지</button><button type="button" data-feed-filter="video" aria-pressed="false">동영상</button><button type="button" data-feed-filter="link" aria-pressed="false">SNS 링크</button>
-    </div></div>
+    </div><button class="mock-button" type="button" data-compose>글쓰기</button></div>
     <p role="status" id="mock-feed-status"></p>
-    <div class="mock-posts">
-      <article class="mock-post" data-post="image"><img class="mock-post-media" src="/assets/redesign/tiles/tile-heritage-ottchil-najeon-512.webp" alt="짙은 옻칠 위에 놓인 자개 무늬"><div class="mock-post-body"><span class="mock-label">이미지 · 예시</span><h3>빛을 담은 자개</h3><p class="mock-author">화혜목 샘플</p><p>옻칠 표면에 자개가 만드는 빛의 변화를 담았습니다.</p></div></article>
-      <article class="mock-post" data-post="video"><div class="mock-post-media mock-video"><button type="button" data-video="YE7VzlLtp-4" aria-label="Big Buck Bunny 영상 재생">▶</button></div><div class="mock-post-body"><span class="mock-label">YouTube · 예시</span><h3>Big Buck Bunny</h3><p class="mock-author">Blender Foundation</p><p>영상 게시물의 임베딩 예시입니다.</p><a href="https://www.youtube.com/watch?v=YE7VzlLtp-4" target="_blank" rel="noopener noreferrer">YouTube에서 보기</a></div></article>
-      <article class="mock-post" data-post="link"><div class="mock-post-media mock-link-art" aria-hidden="true">↗</div><div class="mock-post-body"><span class="mock-label">SNS 링크 · 예시</span><h3>작업의 뒷이야기</h3><p class="mock-author">Blender Studio</p><p>창작자의 작업과 소식을 볼 수 있는 외부 프로필 링크 예시입니다.</p><a href="https://studio.blender.org/projects/big-buck-bunny/" target="_blank" rel="noopener noreferrer">작업 페이지 열기</a></div></article>
-    </div>
+    <div class="mock-post-columns" aria-hidden="true"><span>제목</span><span>작성자</span><span>형식</span></div>
+    <div class="mock-posts"></div>
+    <p class="mock-board-empty" id="mock-board-empty">아직 게시물이 없어요.</p>
+    <p class="mock-board-note">목업에서 작성한 글은 이 탭에서만 보이고, 새로고침하면 지워집니다.</p>
   </section>
   <dialog class="mock-composer" id="mock-composer" aria-labelledby="mock-compose-title">
     <form id="mock-post-form">
@@ -92,7 +84,7 @@ export const artistContent = `<section class="mock-page mock-artists" aria-label
       <label data-post-input="link" hidden>SNS·포트폴리오 주소<input type="url" name="link" placeholder="https://www.instagram.com/…" disabled></label>
       <label>작품 설명 <span>(선택)</span><textarea name="description" maxlength="500" rows="3"></textarea></label>
       <p id="mock-form-error" role="alert"></p>
-      <button class="mock-button" type="submit">피드에서 미리보기</button>
+      <button class="mock-button" type="submit">미리보기 등록</button>
     </form>
   </dialog>
 </section>`;

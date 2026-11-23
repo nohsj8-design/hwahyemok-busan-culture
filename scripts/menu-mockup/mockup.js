@@ -25,6 +25,7 @@ if (composer) {
   const fields = form.elements;
   const posts = document.querySelector('.mock-posts');
   const status = document.querySelector('#mock-feed-status');
+  const empty = document.querySelector('#mock-board-empty');
   const error = document.querySelector('#mock-form-error');
   const filters = [...document.querySelectorAll('[data-feed-filter]')];
   let opener;
@@ -36,6 +37,8 @@ if (composer) {
     for (const post of posts.children) {
       post.hidden = kind !== 'all' && post.dataset.post !== kind;
     }
+    empty.hidden = Boolean(posts.querySelector('[data-post]:not([hidden])'));
+    empty.textContent = kind === 'all' ? '아직 게시물이 없어요.' : '이 형식의 게시물이 없어요.';
   }
 
   function updateFields() {
@@ -183,28 +186,26 @@ if (composer) {
         error.textContent = 'https://로 시작하는 SNS 또는 포트폴리오 주소를 입력해 주세요.';
         return;
       }
-      media = element('div', 'mock-post-media mock-link-art', '↗');
-      media.setAttribute('aria-hidden', 'true');
       externalLink = link(url.href, `${url.hostname} 열기`);
     }
 
-    const card = element('article', 'mock-post', '');
-    card.dataset.post = kind;
+    const post = element('details', 'mock-post', '');
+    post.dataset.post = kind;
+    const summary = element('summary', 'mock-post-summary', '');
     const body = element('div', 'mock-post-body', '');
     const label = { image: '이미지', video: 'YouTube', link: 'SNS 링크' }[kind];
-    body.append(element('span', 'mock-label', `${label} · 내 미리보기`), element('h3', '', title), element('p', 'mock-author', author));
+    summary.append(element('span', 'mock-post-title', title), element('span', 'mock-author', author), element('span', 'mock-post-kind', label));
     if (description) body.append(element('p', '', description));
+    if (media) body.append(media);
     if (externalLink) body.append(externalLink);
-    card.append(media, body);
-    posts.prepend(card);
+    post.append(summary, body);
+    posts.prepend(post);
     setFilter('all');
-    status.textContent = '테스트 게시물을 피드 맨 위에 추가했습니다.';
+    status.textContent = '게시판에 미리보기 글을 추가했습니다.';
     form.reset();
     updateFields();
     composer.close();
-    card.tabIndex = -1;
-    // Allow the dialog's close handler to finish restoring its original focus first.
-    opener = card;
-    card.focus();
+    opener = summary;
+    summary.focus();
   });
 }
