@@ -7,6 +7,12 @@ const readSource = file => readFile(new URL(file, source), 'utf8');
 const { pages, navigationApp, guide, shell } = await renderMenuMockup(readSource, { preview: false });
 
 await cp(source, output, { recursive: true });
+const studioFiles = new URL('./menu-mockup/studio/', import.meta.url);
+const studioOutput = new URL('studio/', output);
+await cp(studioFiles, studioOutput, {
+  recursive: true,
+  filter: file => !file.endsWith('.mjs'),
+});
 const writes = new Map([...pages].map(([route, html]) => [route.slice(1), html]));
 writes.set('index.html', pages.get('/main.html'));
 writes.set('app.js', navigationApp);
