@@ -1,8 +1,10 @@
 export const places = [
-  { id: 'gwangalli', route: 'mokgong', name: '광안리', english: 'GWANGALLI', line: '광안대교 너머로 이어지는 밤바다', feature: '광안대교', spot: '해변 산책로' },
-  { id: 'haeundae', route: 'hwahye', name: '해운대', english: 'HAEUNDAE', line: '모래사장과 도시가 만나는 해안', feature: '해운대 해변', spot: '해변 광장' },
-  { id: 'busan-station', route: 'station', name: '부산역', english: 'BUSAN STATION', line: '부산에 도착하는 첫 장면', feature: '부산역', spot: '역 앞 광장' },
+  { id: 'gwangalli', map: 'gwangalli', route: 'mokgong', name: '광안리 해변', english: 'GWANGALLI', line: '광안대교 너머로 이어지는 밤바다', feature: '광안대교', spot: '해변 산책로' },
+  { id: 'haeundae', map: 'gunamro', route: 'hwahye', name: '해운대 구남로', english: 'HAEUNDAE', line: '모래사장과 도시가 만나는 해안', feature: '해운대 해변', spot: '해변 광장' },
+  { id: 'busan-station', map: 'busanstation', route: 'station', name: '부산역 광장', english: 'BUSAN STATION', line: '부산에 도착하는 첫 장면', feature: '부산역', spot: '역 앞 광장' },
 ];
+
+export const worldUrl = map => map ? `/worlds/busan/index.html?map=${map}` : '/worlds/busan/index.html';
 
 export function placeArt(place, showLabels = false) {
   return `<div class="place-art place-art--${place.id}" ${showLabels ? '' : 'aria-hidden="true"'}>
@@ -13,10 +15,10 @@ export function placeArt(place, showLabels = false) {
 }
 
 function placeCard(place) {
-  return `<article class="world-card is-locked place-card" id="world-${place.id}">
-    <div class="world-cover">${placeArt(place)}<span class="cover-status">맵 목업</span></div>
+  return `<article class="world-card is-open place-card" id="world-${place.id}">
+    <div class="world-cover">${placeArt(place)}<span class="cover-status">입장 가능</span></div>
     <div class="world-body"><h2>${place.name}</h2><p class="hook">${place.line}</p>
-      <a class="play-btn" href="/${place.id}.html"><span class="play-ko">맵 미리보기</span></a>
+      <a class="play-btn" href="${worldUrl(place.map)}"><span class="play-ko">${place.name} 입장</span></a>
     </div>
   </article>`;
 }

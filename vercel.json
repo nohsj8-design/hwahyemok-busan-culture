@@ -72,6 +72,21 @@
       "source": "/spaces.html",
       "destination": "/main.html#worlds",
       "permanent": false
+    },
+    {
+      "source": "/gwangalli.html",
+      "destination": "/worlds/busan/index.html?map=gwangalli",
+      "permanent": false
+    },
+    {
+      "source": "/haeundae.html",
+      "destination": "/worlds/busan/index.html?map=gunamro",
+      "permanent": false
+    },
+    {
+      "source": "/busan-station.html",
+      "destination": "/worlds/busan/index.html?map=busanstation",
+      "permanent": false
     }
   ]
 }

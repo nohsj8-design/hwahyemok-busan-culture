@@ -1,4 +1,4 @@
-import { homeContent, placeContent, places } from './pages.mjs';
+import { homeContent, placeContent, places, worldUrl } from './pages.mjs';
 import { studioContent } from './studio/studio.mjs';
 
 export const redirects = new Map([
@@ -20,9 +20,11 @@ export async function renderMenuMockup(readSource, { preview = true } = {}) {
       .replace('<title>화혜목 — 예술가</title>', '<title>화혜목 — 예술가 소개</title>')
       .replace('placeholder="예: 화혜 공방은 언제 열리나요?"', 'placeholder="예: 부산역 맵을 보고 싶어요"')
       .replace('href="/map.html" data-nav="space"', 'href="/main.html#worlds" data-nav="space"')
-      .replaceAll(/(<a\b[^>]*href=")\/loading-(mokgong|hwahye)\.html("[^>]*>)([\s\S]*?)(<\/a>)/g, (original, start, route, rest, label, end) => {
-        const place = places.find(entry => entry.route === route);
-        return start + '/' + place.id + '.html' + rest + label.replace(/목공방|화혜 공방/, place.name).replace('>가제<', '>목업<') + end;
+      .replace(/(<div class="nav-group"[^>]*>[\s\S]*?<\/span>공간<\/span>)[\s\S]*?<\/div>/, (_, heading) => {
+        const links = [['서면 광장', worldUrl(), 'plaza', 'seomyeon'], ...places.map(p => [p.name, worldUrl(p.map), p.route, 'space'])];
+        return heading + links.map(([name, url, route, icon]) =>
+          `<a href="${url}" data-nav="${route}"><span class="nav-icon" data-icon="${icon}" aria-hidden="true"></span>${name}<span class="nav-pill is-open">입장 가능</span></a>`
+        ).join('') + '</div>';
       });
     if (preview) result = result.replace(/<link rel="canonical"[^>]*>/, '<meta name="robots" content="noindex">');
     return result;
@@ -54,8 +56,8 @@ export async function renderMenuMockup(readSource, { preview = true } = {}) {
 
   const mobileLinks = [
     ['MAIN', '/main.html', 'main'],
-    ['서면 광장', '/map.html', 'seomyeon'],
-    ...places.map(place => [place.name, `/${place.id}.html`, place.route === 'station' ? 'space' : place.route]),
+    ['서면 광장', worldUrl(), 'seomyeon'],
+    ...places.map(place => [place.name, worldUrl(place.map), place.route === 'station' ? 'space' : place.route]),
     ['예술가 소개', '/heritage.html', 'artists'],
     ['화혜목 이야기', '/about.html', 'story'],
     ['나의 모음집', '/collection.html', 'collection'],
@@ -70,15 +72,15 @@ export async function renderMenuMockup(readSource, { preview = true } = {}) {
     .replace("currentRoute==='hwahye'?'hwm-soon is-hwahye':", '')
     .replace("currentRoute==='mokgong'?'hwm-soon is-mokgong':", '')
     .replace("['plaza','loading','mokgong','hwahye']", "['plaza','loading','mokgong','hwahye','station']")
-    .replace('목공방과 화혜 공방은 준비 중입니다.', '광안리·해운대·부산역은 맵 목업으로 둘러볼 수 있습니다.')
+    .replace('목공방과 화혜 공방은 준비 중입니다.', '광안리 해변·해운대 구남로·부산역 광장에도 입장할 수 있습니다.')
     .replace(/case 'menu':openModal\([\s\S]*?;break;/, () => `case 'menu':openModal(${JSON.stringify(`<div class="modal-inner"><h2 id="modal-title">화혜목</h2><nav class="hwm-mobile-menu" aria-label="모바일 메뉴">${mobileLinks}</nav></div>`)},'menu');break;`);
 
   const guide = guideSource
     .replace("mokgong:'목공방 (가제)',hwahye:'화혜 공방 (가제)',heritage:'예술가'", "mokgong:'광안리',hwahye:'해운대',station:'부산역',heritage:'예술가 소개'")
     .replace('서면 광장, 목공방, 화혜 공방 세 공간과 예술가 자리를 안내해요.', '부산의 네 공간과 아티스트 스튜디오를 안내해요.')
-    .replace(/  if\(\/목공방[^\n]+/, `  if(/부산역/.test(q))return answer('부산역 개념도를 둘러볼 수 있어요.',[route('station')]);
-    if(/광안리|광안대교|목공방/.test(q))return answer('광안리 개념도를 둘러볼 수 있어요.',[route('mokgong')]);
-    if(/해운대|화혜공방/.test(q))return answer('해운대 개념도를 둘러볼 수 있어요.',[route('hwahye')]);
+    .replace(/  if\(\/목공방[^\n]+/, `  if(/부산역/.test(q))return answer('부산역 맵에 입장할 수 있어요.',[route('station')]);
+    if(/광안리|광안대교|목공방/.test(q))return answer('광안리 맵에 입장할 수 있어요.',[route('mokgong')]);
+    if(/해운대|화혜공방/.test(q))return answer('해운대 맵에 입장할 수 있어요.',[route('hwahye')]);
     if(/예술가|스튜디오|창작피드|작품소개|인스타|유튜브/.test(q))return answer('아티스트 스튜디오에서 부산 공간에 내 작품을 배치하고 관람객이 볼 화면을 미리 확인할 수 있어요.',[route('heritage')]);`)
     .replace('예술가 페이지에서 무형유산 장인과 인디 작가 자리를 볼 수 있어요. 아직 소개는 준비 중입니다.', '아티스트 스튜디오에서 가상 전시·공연을 미리 볼 수 있어요.');
   return { pages, navigationApp, guide, shell };
