@@ -30,6 +30,7 @@ function homeArtist() {
 
 export function homeContent(main) {
   const plaza = main.match(/<article class="world-card is-open"[\s\S]*?<\/article>/)[0]
+    .replace('href="/map.html"', 'href="/worlds/busan/index.html"')
     .replace('/heritage.html#indie', '/heritage.html')
     .replace('이 공간과 이어질 작가 자리 →', '예술가 소개 둘러보기');
   const remaining = main.slice(main.indexOf('<nav class="info-row"'));
