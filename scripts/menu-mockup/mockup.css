@@ -13,7 +13,7 @@
 .mock-scroll-buttons button:disabled { opacity: .45; cursor: default; }
 .mock-worlds .mock-world-track {
   --world-gap: 16px;
-  display: flex !important; gap: var(--world-gap); overflow-x: auto;
+  display: flex !important; align-items: stretch; gap: var(--world-gap); overflow-x: auto;
   padding: 3px 0 12px; scroll-padding: 0;
   scroll-snap-type: x mandatory; overscroll-behavior-inline: contain;
   scrollbar-color: #817d70 #e5e0d4;
@@ -23,7 +23,7 @@
   min-width: 0; scroll-snap-align: start; display: flex; flex-direction: column;
 }
 .mock-world-track .world-card .world-body { flex: 1; display: flex; flex-direction: column; }
-.mock-world-track .world-card .play-btn { margin-top: auto; }
+.mock-world-track .world-card .play-btn { margin-top: auto; box-sizing: border-box; flex: 0 0 48px; height: 48px; }
 .mock-world-track .place-card .hook { color: #d2cbbc; }
 .mock-world-track .place-card .play-btn { justify-content: center; }
 .mock-world-track .world-card:hover { transform: none; }

@@ -16,7 +16,7 @@ export function placeArt(place, showLabels = false) {
 
 function placeCard(place) {
   return `<article class="world-card is-open place-card" id="world-${place.id}">
-    <div class="world-cover">${placeArt(place)}<span class="cover-status">입장 가능</span></div>
+    <div class="world-cover"><img src="/assets/world-cards/${place.map}.jpg" alt="${place.name} 플레이 화면" width="880" height="460"><span class="cover-status">입장 가능</span></div>
     <div class="world-body"><h2>${place.name}</h2><p class="hook">${place.line}</p>
       <a class="play-btn" href="${worldUrl(place.map)}"><span class="play-ko">${place.name} 입장</span></a>
     </div>
@@ -32,6 +32,7 @@ function homeArtist() {
 
 export function homeContent(main) {
   const plaza = main.match(/<article class="world-card is-open"[\s\S]*?<\/article>/)[0]
+    .replace(/(<a class="play-btn"[^>]*>[\s\S]*?<\/a>)(\s*)(<a class="bridge"[^>]*>[\s\S]*?<\/a>)/, '$3$2$1')
     .replace('href="/map.html"', 'href="/worlds/busan/index.html"')
     .replace('/heritage.html#indie', '/heritage.html')
     .replace('이 공간과 이어질 작가 자리 →', '예술가 소개 둘러보기');
