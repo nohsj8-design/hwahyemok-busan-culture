@@ -1,0 +1,159 @@
+/* 화면 단추·안내 2판 (시험, ?ui=v2 · js/ui2.js 가 body 에 .ui2 를 붙이고 이 파일을 읽는다)
+ * 기준: 화혜목 디자인 시안 v10 의 광장 HUD — 어두운 반투명 바탕 + 종이색 글씨 + 가는 테두리, 강조는 코랄 하나, 글꼴 Pretendard.
+ * style.css 는 그대로 두고 덮어쓴다. 악기·그리기 판 안쪽(건반, 패드 등)은 이번 초안에서 건드리지 않았다 (틀과 단추만). */
+
+body.ui2{
+  --u-ink:#242822; --u-paper:#f4f2eb; --u-coral:#ed492c; --u-coral-d:#c93a20; --u-line:#d6d6cb; --u-muted:#6f746b;
+  --u-glass:rgba(18,19,16,.62); --u-glass-2:rgba(18,19,16,.82); --u-edge:rgba(244,242,235,.16); --u-soft:rgba(244,242,235,.72);
+  --display:"Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif;
+  --body:"Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;
+  --red:var(--u-coral); --cream:var(--u-paper); --ink:var(--u-ink); --muted:var(--u-muted); --line:var(--u-line); --gold:var(--u-coral); --navy:var(--u-ink); --blue:var(--u-ink);
+  letter-spacing:-.01em;
+}
+body.ui2 .u2-glyph{font-family:var(--body);font-weight:700;font-size:17px;line-height:1;font-style:normal}
+
+/* ---------- 위: 이름표 + 도구 ---------- */
+body.ui2 #brand{background:var(--u-glass);border:1px solid var(--u-edge);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:5px 16px 5px 5px;gap:10px;align-items:center}
+body.ui2 #brand .u2-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--u-paper);font-style:normal}
+body.ui2 #brand b{font-family:var(--body);font-weight:700;font-size:15px;color:var(--u-paper)}
+body.ui2 #brand span{font-size:12px;color:var(--u-soft);opacity:1;font-weight:500}
+
+body.ui2 #tools{gap:2px;background:var(--u-glass);border:1px solid var(--u-edge);border-radius:999px;padding:4px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);flex-wrap:nowrap}
+body.ui2 .tool{background:transparent;color:var(--u-paper);border-radius:999px;min-width:40px;min-height:40px;padding:0 12px 0 10px;flex-direction:row;gap:7px;box-shadow:none;transition:background .15s,color .15s}
+body.ui2 .tool:hover{background:rgba(244,242,235,.1)}
+body.ui2 .tool:active{transform:none;box-shadow:none;background:rgba(244,242,235,.16)}
+body.ui2 .tool i{display:grid;place-items:center;width:22px;height:22px;font-size:0;font-style:normal}
+body.ui2 .tool i svg{width:20px;height:20px}
+body.ui2 .tool span{font-size:13px;font-weight:600;color:var(--u-soft)}
+body.ui2 .tool.on,body.ui2 #tBgm.on{background:rgba(237,73,44,.2);color:#ffd2c7;opacity:1}
+body.ui2 .tool.on span{color:#ffd2c7}
+body.ui2 #tBgm:not(.on){opacity:.62}
+body.ui2 .tool em{background:var(--u-coral);font-size:10px;top:-4px;right:-2px}
+body.ui2 .tool:focus-visible,body.ui2 .emo:focus-visible,body.ui2 #action:focus-visible,body.ui2 .cta:focus-visible,body.ui2 .btn:focus-visible,body.ui2 .make:focus-visible{outline:2px solid var(--u-coral);outline-offset:2px}
+
+/* ---------- 탑돌이 · 알림 · 말풍선 ---------- */
+body.ui2 #lapbar{background:var(--u-glass);border:1px solid var(--u-edge);backdrop-filter:blur(10px);padding:7px 16px}
+body.ui2 #lapText{font-family:var(--body);font-weight:650;font-size:14px}
+body.ui2 #lapDots i{background:rgba(244,242,235,.22)}
+body.ui2 #lapDots i.on{background:var(--u-coral);box-shadow:0 0 10px rgba(237,73,44,.8)}
+body.ui2 .toast{background:var(--u-glass-2);color:var(--u-paper);border:1px solid var(--u-edge);backdrop-filter:blur(10px);border-radius:12px;font-size:14px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+body.ui2 .toast.gold{background:var(--u-coral);color:#fff;border-color:transparent;font-family:var(--body);font-weight:700;font-size:16px}
+body.ui2 .bubble{font-family:var(--body);background:var(--u-paper);color:var(--u-ink);border-radius:12px;font-weight:600;font-size:14px}
+body.ui2 .bubble:after{background:var(--u-paper)}
+body.ui2 .bubble.tag{background:var(--u-glass);color:var(--u-paper);border:1px solid var(--u-edge);font-weight:600;font-size:12px}
+
+/* ---------- 가운데 행동 단추 ---------- */
+body.ui2 #action{background:var(--u-coral);font-family:var(--body);font-weight:700;font-size:16px;letter-spacing:-.01em;padding:13px 24px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 10px 30px rgba(237,73,44,.45)}
+body.ui2 #action:hover{background:#f05a3e}
+body.ui2 #action:active{transform:translateX(-50%) scale(.97);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 4px 14px rgba(237,73,44,.4)}
+body.ui2 #action kbd{background:rgba(255,255,255,.2);font-family:var(--body);font-weight:600}
+
+/* ---------- 왼쪽 아래: 몸짓 ---------- */
+body.ui2 #emotes{gap:2px;background:var(--u-glass);border:1px solid var(--u-edge);border-radius:18px;padding:5px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+body.ui2 .emo{background:transparent;color:var(--u-paper);border-radius:13px;min-width:58px;min-height:54px;padding:6px 6px 5px;gap:3px;justify-content:center;box-shadow:none;font-size:0;transition:background .15s}
+body.ui2 .emo:hover{background:rgba(244,242,235,.1)}
+body.ui2 .emo:active{transform:none;background:rgba(244,242,235,.16)}
+body.ui2 .emo i.u2{display:grid;place-items:center;font-style:normal}
+body.ui2 .emo i.u2 svg{width:22px;height:22px}
+body.ui2 .emo span{font-size:11.5px;font-weight:600;color:var(--u-soft)}
+body.ui2 .emo.on{background:var(--u-coral);color:#fff}
+body.ui2 .emo.on span{color:#fff}
+body.ui2 #stamina{height:3px;bottom:-7px;background:rgba(244,242,235,.14)}
+body.ui2 #stamina i{background:var(--u-paper)}
+body.ui2 #stamina.tired i{background:var(--u-coral)}
+
+/* ---------- 오른쪽 아래: 작품집 · 연주/그리기 ---------- */
+body.ui2 #create{gap:8px;align-items:stretch}
+body.ui2 .make{font-family:var(--body);border-radius:18px;box-shadow:none;transition:transform .12s,background .15s,box-shadow .15s}
+body.ui2 .make:active{transform:scale(.97);box-shadow:none}
+body.ui2 .make i{font-style:normal;display:grid;place-items:center;font-size:0}
+body.ui2 .make i svg{width:24px;height:24px}
+body.ui2 .make span{font-size:14px;font-weight:700}
+body.ui2 .make.bag{display:flex;flex-direction:column;grid-template-columns:none;margin-top:0;padding:8px 14px;      /* style.css 의 작품집 창 격자(.bag)가 단추에도 걸려 옆으로 늘어나던 것을 막는다 */
+  background:var(--u-glass);border:1px solid var(--u-edge);color:var(--u-paper);min-width:70px;min-height:62px;gap:3px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+body.ui2 .make.bag span{font-size:12px;font-weight:600;color:var(--u-soft)}
+body.ui2 .make.bag:hover{background:rgba(18,19,16,.75)}
+body.ui2 .make em{background:var(--u-coral);color:#fff;font-size:11px;font-weight:700;top:-5px;right:-5px;box-shadow:0 0 0 2px rgba(18,19,16,.8)}
+body.ui2 #bMake,body.ui2 #bMake.art{background:var(--u-coral);color:#fff;flex-direction:row;gap:9px;min-width:124px;min-height:62px;padding:0 24px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 12px 32px rgba(237,73,44,.45)}
+body.ui2 #bMake span{font-size:17px}
+body.ui2 #bMake:hover{background:#f05a3e}
+
+/* ---------- 창 (설명·작품집·설정) ---------- */
+body.ui2 #panel{background:rgba(10,11,9,.5)}
+body.ui2 .sheet{background:var(--u-paper);color:var(--u-ink);border:1px solid var(--u-line);border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.45)}
+body.ui2 .sheet header{padding:18px 20px 8px;border-bottom:1px solid var(--u-line);margin-bottom:6px}
+body.ui2 .sheet h2{font-family:var(--body);font-weight:700;font-size:20px;letter-spacing:-.02em}
+body.ui2 #panelClose{background:transparent;border:1px solid var(--u-line);color:var(--u-ink);font-weight:600;min-height:38px;padding:6px 16px}
+body.ui2 #panelClose:hover{border-color:var(--u-ink)}
+body.ui2 #panelBody{padding:6px 20px 22px}
+body.ui2 .btn{background:#fff;border:1px solid var(--u-line);color:var(--u-ink);border-radius:10px;font-weight:600}
+body.ui2 .btn:hover{border-color:var(--u-ink)}
+body.ui2 .btn.red{background:var(--u-coral);border-color:var(--u-coral);color:#fff}
+body.ui2 .btn.blue{background:var(--u-ink);border-color:var(--u-ink);color:var(--u-paper)}
+body.ui2 .btn.on{background:var(--u-ink);border-color:var(--u-ink);color:var(--u-paper)}
+body.ui2 .btn.wide{font-family:var(--body);font-weight:700;font-size:16px}
+body.ui2 input[type=text]{border:1px solid var(--u-line);border-radius:10px}
+body.ui2 input[type=text]:focus{border-color:var(--u-ink)}
+body.ui2 .tagline{background:var(--u-ink);font-weight:600}
+body.ui2 .tagline.if{background:var(--u-coral)}
+body.ui2 .tagline.real{background:#4f6b52}
+body.ui2 .fact,body.ui2 .bag-item,body.ui2 .dex div{border-color:var(--u-line);border-radius:12px}
+body.ui2 blockquote{border-left-color:var(--u-coral)}
+body.ui2 .card-word{background:#fff;border:1px solid var(--u-line);border-radius:16px}
+body.ui2 .card-word .w{font-family:var(--body);font-weight:700;color:var(--u-coral)}
+body.ui2 .stamp.got{border-color:var(--u-coral);color:var(--u-coral)}
+body.ui2 .dex div{font-family:var(--body);font-weight:600}
+
+/* ---------- 입장 카드 ---------- */
+body.ui2 #gate{background:linear-gradient(90deg,rgba(10,11,9,.62),rgba(10,11,9,0) 64%)}
+body.ui2 .gate-card{background:rgba(244,242,235,.97);border:1px solid var(--u-line);border-radius:20px;color:var(--u-ink);box-shadow:0 24px 70px rgba(0,0,0,.5)}
+body.ui2 .gate-kicker{background:transparent;color:var(--u-coral);padding:0;font-size:12px;font-weight:700;letter-spacing:.08em}
+body.ui2 .gate-card h1{font-family:var(--body);font-weight:700;letter-spacing:-.03em}
+body.ui2 .gate-lead{color:#4a4f46}
+body.ui2 .g-steps i{background:var(--u-line);height:4px}
+body.ui2 .g-steps i.done{background:#f3b3a6}
+body.ui2 .g-steps i.on{background:var(--u-coral)}
+body.ui2 .g-row>label,body.ui2 .gate-row label{color:var(--u-ink);font-weight:650}
+body.ui2 .opts .o,body.ui2 .persona{border:1px solid var(--u-line);border-radius:12px;font-weight:600}
+body.ui2 .opts .o:hover,body.ui2 .persona:hover{border-color:var(--u-ink)}
+body.ui2 .opts .o.on,body.ui2 .persona.on{border-color:var(--u-coral);background:#fff4f0;box-shadow:0 0 0 1px var(--u-coral)}
+body.ui2 .opts.big .o span,body.ui2 .opts .o span{font-family:var(--body);font-weight:700}
+body.ui2 .opts.dots .o.on{box-shadow:0 0 0 2px var(--u-coral)}
+body.ui2 .pick button.on{box-shadow:0 0 0 2px var(--u-coral)}
+body.ui2 .g-nav{background:linear-gradient(rgba(244,242,235,0),rgba(244,242,235,.98) 35%)}
+body.ui2 .g-nav .next{font-family:var(--body);font-weight:700}
+body.ui2 .cta{background:var(--u-coral);font-family:var(--body);font-weight:700;font-size:17px;border-radius:12px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 10px 26px rgba(237,73,44,.35)}
+body.ui2 .cta:hover{background:#f05a3e}
+body.ui2 .cta:active{transform:scale(.985);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 4px 12px rgba(237,73,44,.3)}
+body.ui2 .gate-note{color:var(--u-muted)}
+
+/* ---------- 악기·그리기 판의 틀 (안쪽 건반·패드는 그대로) ---------- */
+body.ui2 #dock{background:rgba(20,21,18,.94);border:1px solid rgba(244,242,235,.12);border-radius:18px}
+body.ui2 .dock-head b,body.ui2 .mode-pick h3,body.ui2 .mode-card b{font-family:var(--body);font-weight:700}
+body.ui2 .chip{background:rgba(244,242,235,.07);border:1px solid rgba(244,242,235,.14);font-weight:600}
+body.ui2 .chip.on{background:var(--u-coral);border-color:var(--u-coral);color:#fff}
+body.ui2 .dock-x{background:transparent;border:1px solid rgba(244,242,235,.22);font-weight:600}
+body.ui2 .dock-row .btn{background:rgba(244,242,235,.08);border:1px solid rgba(244,242,235,.14);color:var(--u-paper)}
+body.ui2 .dock-row .btn.red,body.ui2 .dock-row .btn.on{background:var(--u-coral);border-color:var(--u-coral);color:#fff;font-family:var(--body);font-weight:700}
+body.ui2 .mode-card{border:1px solid rgba(244,242,235,.14);border-radius:14px}
+body.ui2 .mode-card:hover,body.ui2 .mode-card:focus-visible{border-color:var(--u-coral);background:rgba(237,73,44,.1)}
+
+
+/* ---------- 좁은 화면 ---------- */
+@media (max-width:1100px){
+  body.ui2 .tool span{display:none}
+  body.ui2 .tool{padding:0;min-width:40px}
+}
+@media (max-width:640px){
+  body.ui2 #brand{padding:4px 12px 4px 4px}
+  body.ui2 #brand .u2-mark{width:26px;height:26px}
+  body.ui2 #tools{flex:0 1 auto;margin-left:auto;padding:3px}
+  body.ui2 #tools .tool{flex:0 0 auto;min-width:38px;min-height:38px}
+  /* 몸짓은 왼쪽에 세로로 세운다 (가로로 두면 오른쪽 작품집·연주 단추와 겹친다). 글자는 화면에서만 숨기고 읽어 주기에는 남긴다 */
+  body.ui2 #emotes{flex-direction:column;gap:2px;padding:4px;border-radius:16px}
+  body.ui2 .emo{min-width:46px;min-height:46px;padding:0}
+  body.ui2 .emo span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  body.ui2 #stamina{left:auto;right:-8px;top:6px;bottom:6px;width:3px;height:auto}
+  body.ui2 #bMake,body.ui2 #bMake.art{min-width:96px;padding:0 16px;min-height:56px}
+  body.ui2 .make.bag{min-width:58px;min-height:56px}
+}

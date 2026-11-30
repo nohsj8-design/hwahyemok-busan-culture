@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>화혜목 — 부산 월드</title>
+<link rel="icon" href="/assets/hwahyemok-logo.png">
+<link rel="canonical" href="https://hwahyemok-busan-culture.vercel.app/worlds/seomyeon/index.html">
+<meta name="description" content="부산탑을 모티프로 재창작한 3D 광장. 아바타로 걷고 연주하고 그릴 수 있습니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/world.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="stage"></div>
+
+<section id="loading" aria-labelledby="entry-title"><div class="entry-copy"><div class="entry-marks"><img src="/assets/hwahyemok-logo.png" alt="화혜목" width="52" height="52"><img src="/assets/design/emblems/emblem-seomyeon.svg" alt="서면 월드" width="52" height="52"></div><p class="entry-brand">화혜목 / FIRST WORLD</p><h1 id="entry-title">현대로 넘어온<br>서면 로터리 부산탑</h1><p class="entry-era">부산의 기억 → 오늘의 창작</p><p class="entry-caption">인디 · 거리예술 / 1인용 3D 체험</p><div class="entry-line" aria-hidden="true"></div><p class="ld-sub" role="status">3D 광장을 준비하고 있습니다…</p><button id="entry-start" type="button" disabled>광장 준비 중</button><a class="entry-back" href="/main.html" target="_top">MAIN으로 돌아가기 ↗</a><p class="entry-note">부산탑을 모티프로 재창작한 가상 공간입니다.<br>남긴 작품은 이 브라우저에만 저장됩니다.</p></div></section>
+
+<div id="ui" class="hidden">
+  <div id="top">
+    <div id="brand"><b>서면 로터리 광장</b><span id="clock"></span></div>
+    <div id="tools"><a class="tool home-link" href="/main.html" target="_top" title="화혜목 MAIN으로"><i>⌂</i><span>MAIN</span></a>
+      <button class="tool" id="tPhoto" title="지금 화면 찍기"><i>📷</i><span>사진</span></button>
+      <button class="tool" id="tSound" title="모든 소리"><i id="soundIcon">🔊</i><span>소리</span></button>
+      <button class="tool" id="tBgm" title="배경음 켜고 끄기"><i id="bgmIcon">🎶</i><span>배경음</span></button>
+      <button class="tool" id="tBig" title="큰 글씨"><i>가</i><span>크게</span></button>
+      <button class="tool" id="tMe" title="캐릭터 재설정"><i>🔄</i><span>캐릭터 재설정</span></button>
+      <button class="tool" id="tHelp" title="도움말"><i>?</i><span>도움</span></button>
+    </div>
+  </div>
+
+  <div id="coins" class="hidden" title="버스킹 후원 코인 (가상 재화, 이 기기에만 저장)"><i class="coin-ico" aria-hidden="true"></i><b>0</b><span>코인</span></div>
+
+  <div id="lapbar" class="hidden"><span id="lapText">탑돌이</span><div id="lapDots"></div></div>
+
+  <div id="bubbles"></div>
+  <div id="toasts"></div>
+
+  <button id="action" class="hidden"></button>
+
+  <div id="emotes">
+    <button class="emo" data-e="bow">🙇<span>인사</span></button>
+    <button class="emo" data-e="lie" id="lieBtn">🛌<span>눕기</span></button>
+    <button class="emo" data-e="jump">⤴<span>점프</span></button>
+    <button class="emo" data-e="dance" id="danceBtn">🕺<span>춤</span></button>
+    <button class="emo" id="runBtn">🏃<span>달리기</span></button>
+    <div id="stamina" class="hidden"><i></i></div>
+  </div>
+  <div id="create">
+    <button class="make bag" id="bBag"><i>🗂️</i><span>작품집</span><em id="bagBadge">0</em></button>
+    <button class="make" id="bMake"><i id="makeIcon">🎵</i><span id="makeLabel">연주</span></button>
+  </div>
+</div>
+
+<div id="dock" class="hidden"></div>
+
+<div id="panel" class="hidden">
+  <div class="sheet">
+    <header><h2 id="panelTitle"></h2><button id="panelClose" aria-label="닫기">닫기</button></header>
+    <div id="panelBody"></div>
+  </div>
+</div>
+
+<div id="gate" class="hidden"><div class="gate-card" id="gateCard"></div></div>
+
+<div id="flash"></div>
+<div id="count" class="hidden"></div>
+
+<script type="module" src="js/boot.js"></script>
+</body>
+</html>
