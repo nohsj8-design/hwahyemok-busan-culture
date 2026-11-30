@@ -465,7 +465,7 @@ export function buildWorld(scene, quality) {
   blend(1);
 
   /* ---------- 빌딩 전광판 ---------- */
-  let tAll = 0, galleryT = 0, galleryI = 0, tickT = 0;
+  let tAll = 0, galleryT = 0, galleryI = 0, tickT = 0, galleryN = 0;
   const kinds = ['gallery', 'eq', 'ticker', 'gallery', 'eq'];
   screens.forEach((s, i) => { s.kind = kinds[i % kinds.length]; });
   function drawGallery(s, item) {
@@ -531,6 +531,7 @@ export function buildWorld(scene, quality) {
 
 
     galleryT -= dt; tickT -= dt;
+    if (world.gallery.length !== galleryN) { galleryN = world.gallery.length; galleryT = 0; }      // 그림이 늦게 읽혀 들어오면 바로 다시 건다 (R08: 처음 몇 초 빈 판으로 보이던 것)
     const doGallery = galleryT <= 0, doTick = tickT <= 0;
     if (doGallery) { galleryT = 5; galleryI++; }
     if (doTick) tickT = 0.12;

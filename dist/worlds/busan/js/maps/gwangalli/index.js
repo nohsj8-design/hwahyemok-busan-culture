@@ -4,7 +4,14 @@ import { QUALITY } from '../../quality.js';
 import { buildSky } from '../../sky.js';
 import { makeStageFloor } from '../../stage.js';
 import { buildBridge } from './bridge.js';
-import { buildSea, buildFoam, buildSand, buildFootprints } from '../../beach.js';
+import { buildSea, buildFoam, buildSand, buildFootprints, bendOf } from '../../beach.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { applyNight, rng } from '../../util.js';
+import { place, setRenderer, updateBuildings } from '../../buildings.js';
+import { buildLaneTraffic } from '../../vehicles.js';
+import { buildShopBlocks, buildSigns, signsForBlocks, windowTexture, boxBuilding } from '../../streetfront.js';
+import { buildPalms } from '../../palms.js';
+import { MINRAK } from './minrak.js';
 
 /*
  * 광안리 해변 (노을, 고정).
@@ -13,7 +20,8 @@ import { buildSea, buildFoam, buildSand, buildFootprints } from '../../beach.js'
  *  - 실제: 광안리 해변은 남동쪽 만을 향해 반달 모양으로 1.4km, 모래사장 폭 25~110m(가운데 약 48m로 넓힘). 광안대교가 만 입구를 가로지른다.
  *    해는 오른쪽(서·남서, 남천동·이기대 쪽)으로 진다. 다리 너머 왼쪽 멀리 해운대 마린시티 초고층.
  *  - 모래사장 z -52(물가) ~ 2, 폭 약 50m. 마른 모래는 평평(높이 0), 물가 12m는 바다 쪽으로 낮아진다
- *  - 계단식 호안 z 2~8 (네 단, 한 단 0.4m), 산책로 z 8~16 (높이 1.6), 해변 도로 z 16~30, 건물 줄 z 34~
+ *  - 계단식 호안 z 2~8 (네 단, 한 단 0.4m), 산책로 z 8~16 (높이 1.6, 점토 블록·인공 야자수), 해안도로 z 16~30 (4차로, 차가 붐빈다), 건너편 인도, 건물 줄 z 35~
+ *  - R07 정합성: 반달로 휘는 해변, 부피 있는 상가 줄 + 간판, 뒷줄 중·고층(서면 모델 재사용), 양 끝(남천동 아파트 단지 / 민락 회센터·수변공원), 파라솔 줄·선베드
  *  - 광안대교: 현수교 가운데가 물가에서 약 0.8km 앞, 살짝 오른쪽. 다리는 오른쪽 앞에서 왼쪽 뒤로 비스듬히 지난다
  *    (R04: 1.15km → 0.8km. 근거: 해변 앞줄 숙소들의 '광안대교까지 0.88km' 표기(물가에서 약 100m 뒤) + 해변 사진에서 주탑이 화면 높이의 약 1/6로 보임.
  *     게임 화각(세로 58도)이 휴대폰 사진(가로 약 70도)보다 넓어 실제 거리에선 작아 보이므로 실제보다 조금 더 당겼다)
@@ -27,14 +35,29 @@ const SUN = new THREE.Vector3(0.83, 0.075, -0.56).normalize();      // 해: 오�
 const BEACH = { x0: -132, x1: 132 };
 const STEP = { z0: 2, d: 1.5, h: 0.4, n: 4 };      // 계단식 호안
 const PROM = { z0: 8, z1: 16, y: 1.6 };
+const ROAD = { z0: 16, z1: 30 };      // 해안도로 4차로 (바다 쪽 2차로는 -x 방향, 건너편 2차로는 +x 방향: 오른쪽 통행)
 const ARRIVE_AT = { x: -6, z: -48.6, face: Math.PI - 0.42 };      // 도착 자리: 물가. 바다를 보되 조금 오른쪽(해·다리 사이)
 const STAGES = [{ x: -22, z: -2.6, a: 0 }, { x: 34, z: -24, a: 0 }];
+/* 반달 해변 (R07): 걷는 구간(가운데 약 260m)은 거의 곧고, 그 밖에서 해변·산책로·도로·건물 줄이 함께 바다 쪽으로 휜다.
+ * 실제 해변 1.4km 의 양 끝이 만 쪽으로 휘어 들어가는 모양을 보이는 만큼만 (x 300m 에서 약 28m, 470m 에서 약 96m) */
+const BEND = { x0: 100, k: 0.0007 };
+const bz = bendOf(BEND), bzd = (x) => Math.sign(x) * 2 * BEND.k * Math.max(Math.abs(x) - BEND.x0, 0);      // 휜 양, 휜 기울기
+const SAND = { x0: -300, x1: 430 };      // 모래사장 끝: 왼쪽(동, 민락)은 수변공원, 오른쪽(서, 남천동)은 멀리까지
+const PARK = { x0: -470, x1: -300 };      // 민락수변공원 (바다 쪽 계단식 공원)
+/* 경계 (R09): 산책로(높이 1.6)에서 모래 쪽으로 나온 전망 데크와 모래로 내려가는 경사로 */
+const DECKS = [-105, -70, 20, 98].map((x) => ({ x, w: 9, z0: 1.0 }));      // 데크: 폭 9m, 산책로 끝(z 8)에서 모래 쪽 z 1.0 까지 (7m 내밀기)
+const RAMPS = [{ x: -88 }, { x: 80 }].map((r) => ({ ...r, w: 2.6, z0: -8, z1: PROM.z0 }));      // 경사로: 폭 2.6m, 길이 16m (기울기 1:10)
+const inDeck = (x, zs) => DECKS.find((d) => Math.abs(x - d.x) <= d.w / 2 && zs >= d.z0 && zs < PROM.z0);
+const inRamp = (x, zs) => RAMPS.find((r) => Math.abs(x - r.x) <= r.w / 2 && zs >= r.z0 && zs < r.z1);
 
-/** 모래 높이: 마른 모래는 0, 물가 쪽으로 내려간다 (z -40 → -52 에서 -0.75) */
-export const sandY = (z) => (z >= -40 ? 0 : z >= -52 ? -0.75 * ((-40 - z) / 12) ** 1.3 : -0.75 - (-52 - z) * 0.08);
+/** 모래 높이: 마른 모래는 0, 물가 쪽으로 내려간다 (z -40 → -52 에서 -0.75). x 를 주면 휜 물가를 따른다 */
+export const sandY = (z, x = 0) => { z += bz(x); return z >= -40 ? 0 : z >= -52 ? -0.75 * ((-40 - z) / 12) ** 1.3 : -0.75 - (-52 - z) * 0.08; };
 function groundY(x, z) {
-  if (z < STEP.z0) { const st = STAGES.find((s) => Math.hypot(x - s.x, z - s.z) < 2.9); return st ? 0.08 : sandY(z); }
-  if (z < PROM.z0) return Math.min(STEP.n, Math.floor((z - STEP.z0) / STEP.d) + 1) * STEP.h;
+  const zs = z + bz(x);
+  if (inDeck(x, zs)) return PROM.y;
+  const rp = inRamp(x, zs); if (rp) { const ry = PROM.y * (zs - rp.z0) / (rp.z1 - rp.z0); if (zs < STEP.z0) return Math.max(ry, sandY(z, x)); return Math.max(ry, Math.min(STEP.n, Math.floor((zs - STEP.z0) / STEP.d) + 1) * STEP.h); }
+  if (zs < STEP.z0) { const st = STAGES.find((s) => Math.hypot(x - s.x, z - s.z) < 2.9); return st ? 0.08 : sandY(z, x); }
+  if (zs < PROM.z0) return Math.min(STEP.n, Math.floor((zs - STEP.z0) / STEP.d) + 1) * STEP.h;
   return PROM.y;
 }
 
@@ -65,10 +88,13 @@ const CROWD = {
   y: 0,
   yAt: (x, z) => groundY(x, z),
   pick(w, ring, rand) {
-    if (w.zone === 'sit') return { x: w.sx, z: STEP.z0 + (w.sk - 0.5) * STEP.d + 0.3 };
-    if (w.zone === 'shore') return { x: BEACH.x0 + 10 + rand() * (BEACH.x1 - BEACH.x0 - 20), z: -47 + rand() * 4 };
-    if (w.zone === 'prom') return { x: BEACH.x0 + 6 + rand() * (BEACH.x1 - BEACH.x0 - 12), z: 10 + rand() * 4 };
-    return { x: BEACH.x0 + 15 + rand() * (BEACH.x1 - BEACH.x0 - 30), z: -36 + rand() * 30 };
+    if (w.zone === 'sit') return { x: w.sx, z: STEP.z0 + (w.sk - 0.5) * STEP.d + 0.3 - bz(w.sx) };
+    if (w.zone === 'shore') { const x = BEACH.x0 + 10 + rand() * (BEACH.x1 - BEACH.x0 - 20); return { x, z: -47 + rand() * 4 - bz(x) }; }
+    if (w.zone === 'prom') { const x = BEACH.x0 + 6 + rand() * (BEACH.x1 - BEACH.x0 - 12); return { x, z: 10 + rand() * 3 - bz(x) }; }      // 산책로 뒤쪽은 야자수·화단 자리라 앞쪽 3m 를 걷는다
+    for (let k = 0; k < 8; k++) {      // 모래사장: 파라솔 줄은 피한다
+      const x = BEACH.x0 + 15 + rand() * (BEACH.x1 - BEACH.x0 - 30), z = -36 + rand() * 30;
+      if (!inParasols(x, z) || k === 7) return { x, z: z - bz(x) };
+    }
   },
   gathers: (w) => w.zone !== 'prom',      // 계단에 앉은 사람도 일어나 모인다 (가까워서)
   pauseFace: (w) => (w.zone === 'sit' || w.zone === 'shore' ? Math.PI : null),      // 앉은 사람·물가 사람은 바다(노을)를 본다
@@ -78,18 +104,39 @@ const CROWD = {
     return { pause: 1 + Math.random() * 4 };
   },
   keep(w) { w.x = Math.max(BEACH.x0 + 2, Math.min(BEACH.x1 - 2, w.x)); },
-  walkable: (x, z) => x > BEACH.x0 + 4 && x < BEACH.x1 - 4 && z > -49 && z < -1,      // 관객을 무대 쪽으로 옮겨 놓아도 되는 곳 (모래사장)
+  walkable: (x, z) => x > BEACH.x0 + 4 && x < BEACH.x1 - 4 && z + bz(x) > -49 && z + bz(x) < -1,      // 관객을 무대 쪽으로 옮겨 놓아도 되는 곳 (모래사장)
   longShadow: { dir: [-SUN.x, -SUN.z], len: 6.5 },      // 해가 낮아 사람 그림자가 육지 쪽으로 길게
 };
+
+/* 모래사장 파라솔 줄 (여름 대여 파라솔): 물가와 평행하게 두 줄씩, 무대 둘레와 물가 길·계단 앞 길은 비운다 */
+const PARASOL = { rows: [-13, -18.5], step: 4.6, spans: [[-126, -36], [-10, 20], [48, 126]] };
+function inParasols(x, z) { return PARASOL.spans.some(([a, b]) => x > a - 2 && x < b + 2) && z > -21.5 && z < -10; }
 
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0, ...o });
 function loadTex(url, srgb = true) { const t = new THREE.TextureLoader().load(url); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 function box(g, w, h, d, m, x, y, z, o = {}) { const me = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); me.position.set(x, y, z); me.castShadow = !!o.cast; me.receiveShadow = o.recv !== false; g.add(me); return me; }
+/** 해안을 따라 휘는 긴 상자 (x0~x1, 곧은 좌표의 z0~z1). 8m 마다 마디를 두어 휜 물가를 따른다 */
+function bentBox(g, x0, x1, y0, y1, z0, z1, m, o = {}) {
+  const w = x1 - x0, seg = Math.max(1, Math.round(w / 8));
+  const geo = new THREE.BoxGeometry(w, y1 - y0, z1 - z0, seg, 1, 1).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) - bz(p.getX(i)));
+  if (o.uvScale) { const u = geo.attributes.uv, n = geo.attributes.normal; for (let i = 0; i < u.count; i++) { const L = Math.abs(n.getY(i)) > 0.5 ? [w, z1 - z0] : Math.abs(n.getX(i)) > 0.5 ? [z1 - z0, y1 - y0] : [w, y1 - y0]; u.setXY(i, u.getX(i) * L[0] / o.uvScale, u.getY(i) * L[1] / o.uvScale); } }
+  geo.computeVertexNormals();
+  const me = new THREE.Mesh(geo, m); me.castShadow = !!o.cast; me.receiveShadow = true; g.add(me); return me;
+}
+/** 곧은 좌표 (x, zs) → 휜 해안 위 자리와, 바다를 보는 방향 */
+const onCoast = (x, zs) => ({ x, z: zs - bz(x), rot: Math.PI + Math.atan(bzd(x)) });
+
+/* 간판 글자: 일반 단어만 (상호·상표 없음) */
+const WORDS = ['카페', '횟집', '치킨', '호프', '편의점', '노래방', '숙박', '베이커리', '조개구이', '수제버거', '생맥주', '브런치', '디저트', '와인바', '분식', '아이스크림', '오션뷰 카페', '게스트하우스', '약국', '펍', '포차', '피자'];
 
 function build(api) {
-  const { scene, quality } = api;
+  const { scene, quality, renderer } = api;
   const env = buildSky(scene, TOD, { shadowSize: quality.shadowSize, span: 70 });
   env.sun.shadow.bias = -0.0006;
+  applyNight(TOD.night);      // 차 전조등·간판처럼 밤낮으로 밝기가 바뀌는 재질을 노을 밝기로
+  setRenderer(renderer, scene);
   const statics = [], obstacles = [];
   const add = (o) => { scene.add(o); statics.push(o); return o; };
 
@@ -100,14 +147,14 @@ function build(api) {
   scene.add(sun);
   scene.add(clouds());
 
-  /* ---------- 바다 + 거품 ---------- */
-  const sea = buildSea({ level: WATER, sunDir: SUN, sky: { top: TOD.top, mid: TOD.mid, bot: TOD.bot, glow: 0xff9a50, sun: 0xffd2a0, deep: 0x3a3a5c }, fog: { color: TOD.fog, far: 2600 }, shore: { z: -50.1, w: 4.5 } });      // 엔진 공용 js/beach.js (R04 에 옮김, 값은 그대로)
+  /* ---------- 바다 + 거품 (반달로 휜 물가) ---------- */
+  const sea = buildSea({ level: WATER, sunDir: SUN, sky: { top: TOD.top, mid: TOD.mid, bot: TOD.bot, glow: 0xff9a50, sun: 0xffd2a0, deep: 0x3a3a5c }, fog: { color: TOD.fog, far: 2600 }, shore: { z: -50.1, w: 4.5 }, bend: BEND });      // 엔진 공용 js/beach.js
   scene.add(sea.mesh);
-  const foam = buildFoam({ x0: -200, x1: 200, z0: -57, z1: -42, yAt: sandY });
+  const foam = buildFoam({ x0: SAND.x0, x1: SAND.x1, z0: -57.6, z1: -46.6,      /* R10: 끝선이 물이 끝나는 곳(z -50.1) 앞뒤 2m 안에서만 오간다 (예전엔 모래 위 7m 까지 올라 떠 보였다) */ yAt: sandY, bend: BEND, breakup: [0.07, 0.05, 0.45] });      // R08: 잘게 끊긴 끝선이 멀리서 모래 위 차선처럼 보였다 → 길게 이어지고 가끔 끊긴다
   scene.add(foam.mesh);
 
   /* ---------- 모래: 마른 모래(밝은 금빛) → 분명한 경계 → 젖은 모래(어둡게 노을을 비춤, 얕은 물웅덩이) ---------- */
-  const sand = buildSand({ yAt: sandY, wetZ: -43.6, tint: 0xfff0c4, base: '#f2daa8', wetMul: 0.55, wetTint: [0.92, 0.8, 0.88], reflect: 0.3, specWet: 0.14,      /* R05: 젖은 모래에 비친 해가 하얗게 번지지 않게 (반사는 남김) */ sky: { hor: TOD.bot, mid: TOD.mid, glow: 0xff9a50, sunDir: SUN } });
+  const sand = buildSand({ x0: SAND.x0, x1: SAND.x1, repeat: [42 * (SAND.x1 - SAND.x0) / 420, 9], yAt: sandY, bend: BEND, wetZ: -43.6, tint: 0xfff0c4, base: '#f2daa8', wetMul: 0.55, wetTint: [0.92, 0.8, 0.88], reflect: 0.3, specWet: 0.14,      /* R05: 젖은 모래에 비친 해가 하얗게 번지지 않게 (반사는 남김) */ sky: { hor: TOD.bot, mid: TOD.mid, glow: 0xff9a50, sunDir: SUN } });
   scene.add(sand.mesh);
   /* 발자국: 이유 있는 자리에만 — 물가를 따라 걸은 줄, 무대 둘레(관객이 선 자리), 계단 앞(오르내린 자리) */
   const prints = buildFootprints({
@@ -126,56 +173,205 @@ function build(api) {
   });
   if (prints) scene.add(prints);
 
-  /* ---------- 계단식 호안 · 산책로 · 해변 도로 ---------- */
-  const deck = std(0xc8b8a4, { roughness: 0.8 }), asphalt = std(0x3a363c, { roughness: 0.92 });
+  /* ---------- 계단식 호안 · 산책로(점토 블록) · 해안도로 · 건너편 인도 — 모두 해안을 따라 휜다 ---------- */
+  const asphalt = std(0x3a363c, { roughness: 0.92 });
   const shore = new THREE.Group();
-  /* 계단식 호안 (R04): 단마다 밝은 윗면 / 어두운 앞면 / 노을빛 받는 모서리. 돌 결은 코드로 그린 그림 한 장, 단은 서로 겹치지 않게 쌓는다 */
+  /* 계단식 호안 (R04): 단마다 밝은 윗면 / 어두운 앞면 / 노을빛 받는 모서리 */
   const stepTop = std(0xffffff, { map: stoneTex('top'), roughness: 0.88 });
   const stepFront = std(0xffffff, { map: stoneTex('front'), roughness: 0.92 });
-  const SW = BEACH.x1 - BEACH.x0 + 20;
+  for (const t of [stepTop.map, stepFront.map]) t.repeat.x = (SAND.x1 - SAND.x0 + 20) / 8;
   for (let k = 0; k < STEP.n; k++) {
     const z0 = STEP.z0 + k * STEP.d, z1 = k === STEP.n - 1 ? PROM.z0 : z0 + STEP.d;
-    const geo = new THREE.BoxGeometry(SW, STEP.h, z1 - z0);
-    const me = new THREE.Mesh(geo, [stepFront, stepFront, stepTop, stepTop, stepFront, stepFront]);
-    me.position.set(0, k * STEP.h + STEP.h / 2, (z0 + z1) / 2); me.receiveShadow = true; me.castShadow = true; shore.add(me);
-    if (k) box(shore, SW, k * STEP.h, z1 - z0, stepFront, 0, k * STEP.h / 2, (z0 + z1) / 2);      // 단 아래 채움 (옆에서 비지 않게)
+    bentBox(shore, SAND.x0, SAND.x1 + 20, 0, (k + 1) * STEP.h, z0, z1, [stepFront, stepFront, stepTop, stepTop, stepFront, stepFront], { cast: true });
   }
-  box(shore, BEACH.x1 - BEACH.x0 + 20, PROM.y, PROM.z1 - PROM.z0, deck, 0, PROM.y / 2, (PROM.z0 + PROM.z1) / 2);
-  box(shore, 400, 1.5, 14, asphalt, 0, 0.75, 23);
-  box(shore, 400, 1.62, 4, std(0x8a8279), 0, 0.81, 32);      // 건너편 인도
-  const lane = std(0xd8d2c0, { emissive: 0x201c14 });
-  for (let x = -190; x < 190; x += 10) box(shore, 4.5, 0.02, 0.18, lane, x, 1.51, 23);
-  box(shore, BEACH.x1 - BEACH.x0 + 20, 0.55, 0.35, std(0xd8cab6, { roughness: 0.85 }), 0, PROM.y + 0.275, PROM.z1 - 0.2, { cast: true });      // 산책로 뒤 낮은 돌 턱 (예전 어두운 띠 대신 밝은 돌)
+  /* 산책로: 점토 블록 (붉은 갈색 벽돌을 엇갈려 깐 무늬, 군데군데 짙은 블록) — 예전 매끈한 띠 대신 */
+  const paveMat = std(0xffffff, { map: paverTex('clay'), roughness: 0.9 });
+  bentBox(shore, SAND.x0, SAND.x1 + 20, 0, PROM.y, PROM.z0, PROM.z1, [stepFront, stepFront, paveMat, paveMat, stepFront, stepFront], { uvScale: 4 });
+  bentBox(shore, -640, 480, 0, 1.5, ROAD.z0, ROAD.z1, asphalt);
+  const walkMat = std(0xffffff, { map: paverTex('grey'), roughness: 0.9 });
+  bentBox(shore, -640, 480, 0, 1.62, ROAD.z1, 34.5, [stepFront, stepFront, walkMat, walkMat, stepFront, stepFront], { uvScale: 4 });      // 건너편 인도 (회색 블록)
+  bentBox(shore, -640, 480, 0, 1.6, 34.5, 260, std(0x6f6862, { roughness: 0.95 }));      // 건물 뒤 땅
+  // 차선: 가운데 노란 겹선, 같은 방향 차로 사이 흰 점선 (휜 길을 따라)
+  const white = std(0xd8d2c0, { emissive: 0x201c14 }), yellow = std(0xd9a932, { emissive: 0x2a1c08 });
+  const dash = (m, x, zs, len, wd) => { const c = onCoast(x, zs), me = box(shore, len, 0.02, wd, m, c.x, 1.51, c.z); me.rotation.y = c.rot - Math.PI; };
+  for (let x = -470; x < 470; x += 10) { dash(white, x, 19.5, 4.5, 0.16); dash(white, x, 26.5, 4.5, 0.16); }
+  for (let x = -470; x < 470; x += 6) { dash(yellow, x, 22.85, 6.05, 0.13); dash(yellow, x, 23.15, 6.05, 0.13); }
+  bentBox(shore, SAND.x0, SAND.x1 + 20, PROM.y, PROM.y + 0.55, PROM.z1 - 0.37, PROM.z1 - 0.02, [stepFront, stepFront, stepTop, stepTop, stepFront, stepFront], { cast: true });      // 산책로 뒤 낮은 돌 턱 (R08: 호안 계단과 같은 돌 결)
   add(shore);
-  // 산책로 가로등 (막 켜지는 때): 전구만 은은하게
+
+  /* ---------- 민락수변공원 (왼쪽 끝, 동): 바다 쪽으로 내려가는 계단식 공원, 바닥은 색 블록 ---------- */
+  const park = new THREE.Group(), parkMat = std(0xffffff, { map: paverTex('color'), roughness: 0.9 });
+  bentBox(park, PARK.x0, PARK.x1, -1, PROM.y, -14, PROM.z1, [stepFront, stepFront, parkMat, parkMat, stepFront, stepFront], { uvScale: 5 });
+  for (let k = 0; k < 5; k++) bentBox(park, PARK.x0, PARK.x1, -1.2, PROM.y - (k + 1) * 0.46, -14 - (k + 1) * 2.2, -14 - k * 2.2, [stepFront, stepFront, stepTop, stepTop, stepFront, stepFront], { cast: true });      // 물로 내려가는 계단 (밀물 때 아래 단이 잠긴다)
+  /* 공원 위: 흰 그늘막 넷과 벤치 (사람이 쉬는 자리라는 것이 멀리서도 읽히게) */
+  const white2 = std(0xeeeae2, { roughness: 0.6 });
+  for (let k = 0; k < 4; k++) {
+    const x = -330 - k * 34, c = onCoast(x, -7), pg = new THREE.Group();      // R09: 뒤쪽에 통유리 복합상가가 들어서 그늘막은 바다 쪽으로
+    for (const [px, pz] of [[-3.5, -2.5], [3.5, -2.5], [-3.5, 2.5], [3.5, 2.5]]) box(pg, 0.18, 3, 0.18, white2, px, 1.5, pz, { cast: true });
+    for (let b = -2.5; b <= 2.5; b += 0.8) box(pg, 7.6, 0.12, 0.16, white2, 0, 3.05, b, { cast: true });
+    box(pg, 4, 0.45, 0.5, std(0x9a8470), 0, 0.22, 0);
+    pg.position.set(c.x, PROM.y, c.z); pg.rotation.y = c.rot; park.add(pg);
+  }
+  add(park);
+
+  /* ---------- 가로등 · 인공 야자수 · 화단 (해변 테마거리) ---------- */
   const poleM = std(0x2f2d32, { metalness: 0.5, roughness: 0.5 }), bulbM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffd6a0).multiplyScalar(1.3) });
   const lamps = new THREE.Group();
-  for (let x = BEACH.x0 + 8; x < BEACH.x1; x += 22) {
-    box(lamps, 0.14, 5, 0.14, poleM, x, PROM.y + 2.5, PROM.z1 - 1, { cast: true });
-    const b = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 8), bulbM); b.position.set(x, PROM.y + 5.1, PROM.z1 - 1); lamps.add(b);
+  for (let x = BEACH.x0 + 8 - 22 * 7; x < SAND.x1; x += 22) {
+    const c = onCoast(x, PROM.z1 - 1);
+    box(lamps, 0.14, 5, 0.14, poleM, c.x, PROM.y + 2.5, c.z, { cast: true });
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 8), bulbM); b.position.set(c.x, PROM.y + 5.1, c.z); lamps.add(b);
   }
   add(lamps);
+  /* 야자수: 산책로 뒤쪽(도로 쪽) 줄, 가로등 사이마다 한 그루 (약 11m 간격). 둥근 화단 + 사이사이 낮은 녹지대 */
+  const palmSpots = [], planter = std(0xcfc2ae, { roughness: 0.9 }), green = std(0x2c3b22, { roughness: 1 });      // 짙은 관목 색 (밝은 초록은 판처럼 튀었다, R09 더 짙게)
+  const greens = new THREE.Group();
+  for (let x = BEACH.x0 + 8 - 22 * 7 + 11; x < SAND.x1 - 4; x += 11) {
+    if (Math.abs(x - 60) < 5) continue;      // 택시 정류장 자리
+    const c = onCoast(x, PROM.z1 - 1.6), lampHere = Math.abs(((x - (BEACH.x0 + 8)) % 22 + 22) % 22) < 1;
+    if (lampHere) continue;
+    palmSpots.push({ x: c.x, y: PROM.y + 0.45, z: c.z, h: 6.2 + ((x * 7.3) % 1.6), rot: x * 1.7, crown: 0.95 + ((x * 3.1) % 0.2) });
+    box(greens, 1.7, 0.45, 1.7, planter, c.x, PROM.y + 0.225, c.z);
+    box(greens, 1.5, 0.06, 1.5, green, c.x, PROM.y + 0.47, c.z);
+    obstacles.push({ x: c.x, z: c.z, r: 1.0 });
+    const g2 = onCoast(x + 5.5, PROM.z1 - 1.3);      // 녹지대: 다음 야자수와의 사이 (낮은 관목 띠)
+    const hedge = box(greens, 3.0, 0.32, 0.8, green, g2.x, PROM.y + 0.16, g2.z); hedge.rotation.y = g2.rot - Math.PI;
+  }
+  add(greens);
+  const palms = buildPalms(palmSpots);
+  scene.add(palms);
 
-  /* ---------- 건물 줄: 받은 그림 세 장을 얇은 판으로 이어 세운다 (같은 그림이 붙지 않게 뒤집어 섞는다) ---------- */
-  const front = new THREE.Group();
+  /* ---------- 경계 (R09): 전망 데크 · 경사로 · 난간 · 발 씻는 곳 · 안내판 ---------- */
+  scene.add(buildEdge(obstacles));
+
+  /* ---------- 모래사장 파라솔 줄 · 공원 쪽 선베드 ---------- */
+  scene.add(buildParasols());
+
+  /* ---------- 해안도로의 차: 노을 시간이라 붐빈다 (느리게 밀렸다 섰다, 버스·택시 섞임) ---------- */
+  const lane = (zs, dir) => ({ z: zs, dir, x0: -340, x1: 340, y: 1.5, bend: bz, bendD: bzd });      // 양 끝(약 340m)은 멀고 휘어 있어 차가 처음으로 돌아가도 보이지 않는다
+  const traffic = buildLaneTraffic(scene, {
+    lanes: [lane(17.75, -1), lane(21.25, -1), lane(24.75, 1), lane(28.25, 1)],
+    perLane: QUALITY.light ? 22 : 28, vmax: 8, jam: 0.8,      /* R09: 성능 (38→28대, 정체를 조금 올려 보이는 구간은 그대로 붐빈다) */ busEvery: 7, taxiEvery: 4, routes: ['광안리 ↔ 해운대', '광안리 ↔ 서면', '수영 ↔ 남천동'], seed: 41,
+  });
+  const instCars = traffic.instance();
+
+  /* ---------- 건물 줄 ----------
+   * 앞줄(해안도로 건너편): 받은 광안리 가게 그림 두 장(front1 카페 줄, front3 파스텔 줄)을 건물 하나씩 잘라 부피 있는 상자로 세운다.
+   *   들여쌓기·깊이를 섞고 사이를 조금 띄워 모서리에서 옆면이 보이게. 간판은 코드로 (1~2층 가로 간판, 세로 돌출 간판, 차양)
+   * 뒷줄: 서면 건물 모델(3·5·9번)을 다시 쓰고 세로 면에 광안리 고층 그림(front2)에서 잘라 낸 벽을 입힌다 (js/buildings.js)
+   * 더 뒤: 예전처럼 고층 그림 판 (가까이 갈 수 없는 곳) */
+  const F1 = [[0.012, 0.088], [0.088, 0.171], [0.171, 0.264], [0.264, 0.368], [0.369, 0.447], [0.447, 0.521], [0.521, 0.589], [0.589, 0.677], [0.677, 0.768], [0.768, 0.84], [0.84, 0.994]];
+  const F3 = [[0.004, 0.16], [0.16, 0.312], [0.312, 0.418], [0.418, 0.602], [0.602, 0.797], [0.797, 0.998]];
+  const order = [
+    ['f3', 0, 0], ['f3', 1, 0], ['f3', 2, 0], ['f1', 0, 0], ['f1', 1, 0], ['f1', 2, 0], ['f1', 3, 0], ['f3', 3, 0], ['f1', 4, 0], ['f1', 5, 0], ['f1', 6, 0], ['f1', 7, 0],
+    ['f3', 4, 0], ['f3', 5, 0], ['f1', 8, 0], ['f1', 9, 0], ['f1', 10, 0], ['f1', 6, 1], ['f3', 2, 1], ['f1', 3, 1], ['f1', 0, 1], ['f3', 0, 1], ['f1', 8, 1],
+    ['f1', 2, 1], ['f1', 9, 1], ['f3', 4, 1], ['f1', 5, 1], ['f1', 1, 1], ['f3', 1, 1], ['f1', 7, 1], ['f1', 4, 1], ['f3', 3, 1], ['f1', 10, 1], ['f3', 5, 1],
+  ];
+  const MPP = { f1: 26 / 535, f3: 17 / 890 };      // 그림 1px 이 몇 m (원본 크기 기준, 예전 판과 같은 크기)
+  const SRCW = { f1: 3072, f3: 2560 };
+  const rowR = rng(77), frontRow = { f1: [], f3: [] };
+  let cx = -206;
+  for (const [img, idx, flip] of order) {
+    const [u0, u1] = (img === 'f1' ? F1 : F3)[idx], w = (u1 - u0) * SRCW[img] * MPP[img];
+    const gap = 0.4 + rowR() * 1.8, back = rowR() * 2.6;
+    const c = onCoast(cx + w / 2, 35.2 + back);
+    frontRow[img].push({ u0, u1, flip: !!flip, x: c.x, z: c.z, rot: c.rot, d: 10 + rowR() * 7, y: 1.6 });
+    cx += w + gap;
+  }
+  const signGroup = new THREE.Group(); scene.add(signGroup);
+  let signs = null;
+  const allBlocks = [];
+  Promise.all([
+    buildShopBlocks({ image: TEX('front1', 'png'), mPerPx: MPP.f1, srcW: SRCW.f1, blocks: frontRow.f1, tint: [1.0, 0.95, 0.93], frontTint: 0xf8e6dc, seed: 5 }),
+    buildShopBlocks({ image: TEX('front3', 'png'), mPerPx: MPP.f3, srcW: SRCW.f3, blocks: frontRow.f3, tint: [1.0, 0.96, 0.95], frontTint: 0xf4e4e0, seed: 8 }),
+  ]).then((rows) => {
+    for (const r of rows) { scene.add(r.group); allBlocks.push(...r.blocks); }
+    allBlocks.sort((a, b) => a.x - b.x);
+    signs = buildSigns([...signsForBlocks(allBlocks, WORDS, { seed: 21 }), ...endSigns], { glow: 0.42 });
+    signGroup.add(signs.mesh);
+  }).catch((e) => { if (Q.has('debug')) console.error('gwangalli shops', e); });
+
+  /* 뒷줄 중·고층: 서면 모델 3종을 돌리고 크기·외벽을 바꿔 같은 모습이 나란히 서지 않게 */
+  const walls = facadeCrops();
+  const BACK = [
+    { x: -188, zs: 66, m: '05', w: 22, h: 44, d: 18, f: 0, r: 0 }, { x: -150, zs: 78, m: '09', w: 26, h: 58, d: 20, f: 2, r: 1 },
+    { x: -108, zs: 64, m: '03', w: 20, h: 36, d: 16, f: 3, r: 0 }, { x: -64, zs: 82, m: '05', w: 24, h: 62, d: 20, f: 1, r: 2 },
+    { x: -18, zs: 68, m: '09', w: 22, h: 40, d: 18, f: 3, r: 3 }, { x: 28, zs: 80, m: '03', w: 26, h: 54, d: 20, f: 0, r: 1 },
+    { x: 74, zs: 66, m: '05', w: 20, h: 46, d: 16, f: 2, r: 0 }, { x: 118, zs: 84, m: '09', w: 24, h: 66, d: 22, f: 1, r: 2 },
+    { x: 162, zs: 68, m: '03', w: 22, h: 38, d: 18, f: 3, r: 3 }, { x: 204, zs: 80, m: '05', w: 26, h: 56, d: 20, f: 0, r: 1 },
+  ];
+  for (const b of BACK) {
+    const c = onCoast(b.x, b.zs), g = new THREE.Group();
+    g.position.set(c.x, PROM.y, c.z); g.rotation.y = c.rot + b.r * Math.PI / 2;
+    scene.add(g);
+    place(g, 'buildings/' + b.m, { fit: { w: b.w, h: b.h, d: b.d }, lod: 'near', facade: [walls[b.f], 24, 1, 2] });      // 늘 모델로 (먼 상자는 모델 밖 빈 곳이 어두운 테두리로 보였다)      // 창 불빛 계산은 끈다 (노을 그림 그대로)
+  }
+
+  /* ---------- 양 끝 ----------
+   * 오른쪽(서, 남천동): 해변이 휘어 들어가는 자리 뒤로 큰 아파트 단지 (14~15층 판상형, 줄지어 선 동)
+   * 왼쪽(동, 민락): 회센터(10층)와 회타운 건물들, 그 앞 바다 쪽 계단식 수변공원 */
+  const ends = new THREE.Group();
+  /* 오른쪽 끝 남천동 (R09): 받은 그림의 판상형 아파트(15층 안팎)를 부피 있는 동으로. 두 줄로 엇갈려 선다 */
+  const NAM = [[138, 545], [545, 985], [985, 1262], [1262, 1472], [0, 138]], NSRC = 1472 * 2, NMPP = 0.086 / 2;
+  const namBlocks = [];
+  [[0, 262, 48], [1, 322, 50], [2, 374, 47], [3, 406, 49], [4, 432, 46], [1, 280, 104, 1], [0, 345, 108, 1], [2, 404, 102, 1]].forEach(([k, x, zs, flip]) => {
+    const c = onCoast(x, zs); namBlocks.push({ u0: NAM[k][0] / 1472, u1: NAM[k][1] / 1472, flip: !!flip, x: c.x, z: c.z, rot: c.rot, d: 14, y: PROM.y });
+  });
+  buildShopBlocks({ image: TEX('namcheon', 'png'), mPerPx: NMPP, srcW: NSRC, blocks: namBlocks, seed: 31, frontTint: 0xf2e6e4, selfLit: 0.45 })      /* 역광이라 그림 속 저녁빛을 조금 살린다 */.then((r) => scene.add(r.group)).catch(() => {});
+  const fishMat = std(0xffffff, { map: windowTexture('office', { wall: '#d9dde0', glass: '#3f5262', band: '#b8bec4' }), roughness: 0.8 });
+  const townMat = std(0xffffff, { map: windowTexture('office', { wall: '#e7dccb', glass: '#4f5a64', band: '#cdbfa8', seed: 6 }), roughness: 0.9 });
+  const fish = onCoast(-262, 72);      // R09: 앞줄을 횟집 줄에 내주고 한 줄 뒤에서 높게 솟는다
+  ends.add(boxBuilding({ w: 42, h: 38, d: 30, x: fish.x, z: fish.z, rot: fish.rot - Math.PI, y: PROM.y, mat: fishMat, cellW: 8, floorH: 3.4 }));
+  const endSigns = [];
+  { const cs = Math.cos(fish.rot), sn = Math.sin(fish.rot), at = (lx, ly, lz) => ({ x: fish.x + lx * cs + lz * sn, y: PROM.y + ly, z: fish.z - lx * sn + lz * cs, rot: fish.rot });
+    endSigns.push({ type: 'h', ...at(0, 34.5, 15.05), w: 18, h: 3.2, word: '회센터', c: 1 }, { type: 'v', ...at(-19, 24, 15), w: 2.2, h: 10, word: '회센터', c: 0 }, { type: 'v', ...at(19, 24, 15), w: 2.2, h: 10, word: '활어', c: 5 }); }
+  /* 왼쪽 끝 민락 (R09): 받은 그림의 횟집·회센터 줄을 건물마다 부피 있는 상자로. 그림 속 간판 틀에 코드 간판(네온이 켜지기 시작), 세로 간판을 더 빽빽하게 */
+  const MB = MINRAK.blocks, mTot = MB.reduce((s, b) => s + b.r[2] - b.r[0], 0), mpp = MINRAK.mPerPx;
+  const minBlocks = [], minSigns = [];
+  { let ux = 0, cx = -211;
+    MB.forEach((b, i) => {
+      const wpx = b.r[2] - b.r[0], w = wpx * mpp, back = [0.6, 0, 1.4, 0.2, 2.0, 0.5, 0][i];
+      const c = onCoast(cx - w / 2, 35.6 + back);
+      minBlocks.push({ u0: ux / mTot, u1: (ux + wpx) / mTot, x: c.x, z: c.z, rot: c.rot, d: 12 + (i % 3) * 3, y: PROM.y });
+      const cs = Math.cos(c.rot), sn = Math.sin(c.rot), at = (lx, ly, lz) => ({ x: c.x + lx * cs + lz * sn, y: PROM.y + ly, z: c.z - lx * sn + lz * cs, rot: c.rot });
+      const mid = (b.r[0] + b.r[2]) / 2;
+      for (const s of b.signs) minSigns.push({ type: 'h', ...at(((s.r[0] + s.r[2]) / 2 - mid) * mpp, (MINRAK.base - (s.r[1] + s.r[3]) / 2) * mpp, 0.05), w: (s.r[2] - s.r[0]) * mpp, h: (s.r[3] - s.r[1]) * mpp * 1.1, word: s.word, c: s.c });
+      if (i % 2 === 0) minSigns.push({ type: 'v', ...at(w / 2 - 0.6, 9.5, 0), w: 0.9, h: 4.8, word: ['숙박', '횟집', '노래방', '회센터'][i / 2], c: [6, 1, 8, 0][i / 2] });
+      ux += wpx; cx -= w + 0.8;
+    });
+  }
+  buildShopBlocks({ image: TEX('minrak', 'png'), mPerPx: mpp / 2, srcW: mTot * 2, blocks: minBlocks, seed: 41, selfLit: 0.3 }).then((r) => {
+    scene.add(r.group);
+    const s2 = buildSigns(minSigns, { glow: 0.95 }); scene.add(s2.mesh);      // 노을이라 민락 간판은 앞줄보다 밝게 (네온이 켜지는 때)
+  }).catch(() => {});
+  /* 민락수변공원 위 통유리 복합상가 (받은 그림): 광안대교를 보는 통창과 계단 좌석 */
+  { const mk = onCoast(-392, 4.5);
+    buildShopBlocks({ image: TEX('market', 'png'), mPerPx: 0.04 / 2, srcW: 1472 * 2, blocks: [{ u0: 0, u1: 1, x: mk.x, z: mk.z, rot: mk.rot, d: 11, y: PROM.y }], seed: 51, selfLit: 0.35 }).then((r) => scene.add(r.group)).catch(() => {}); }
+  /* 민락 너머 (수영강 쪽 동네): 걸어갈 수 없는 곳이라 부피 있는 상자만 */
+  [[-372, 46, 22, 26], [-398, 40, 18, 18], [-430, 50, 26, 34], [-468, 44, 20, 22], [-505, 52, 30, 40], [-545, 46, 22, 28], [-590, 50, 28, 36]].forEach(([x, zs, w, h], i) => {
+    const c = onCoast(x, zs); ends.add(boxBuilding({ w, h, d: 18, x: c.x, z: c.z, rot: c.rot - Math.PI, y: PROM.y, mat: i % 2 ? townMat : fishMat, cellW: 8, floorH: 3.2 }));
+    const cs = Math.cos(c.rot), sn = Math.sin(c.rot), at = (lx, ly, lz) => ({ x: c.x + lx * cs + lz * sn, y: PROM.y + ly, z: c.z - lx * sn + lz * cs, rot: c.rot });
+    endSigns.push({ type: 'v', ...at(w / 2 - 1, h * 0.55, 9), w: 1.4, h: Math.min(9, h * 0.4), word: ['횟집', '숙박', '회센터', '노래방', '숙박', '횟집', '호프'][i], c: (i * 3) % 9 });      // 멀리서도 보이는 큰 세로 간판
+  });
+  add(ends);
+
+  /* 더 뒤: 고층 그림 판 (멀어서 판이어도 된다) */
+  const farRow = new THREE.Group();
   const panel = (file, w, h, x, z, flip = false, tint = 0xffffff) => {
     const t = loadTex(TEX(file, 'png'));
     if (flip) { t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; t.offset.x = 1; }
     const m = new THREE.MeshBasicMaterial({ map: t, transparent: false, alphaTest: 0.5, color: tint, fog: true, side: THREE.FrontSide });
     const me = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
     me.position.set(x, 1.6 + h / 2, z); me.rotation.y = Math.PI;      // 바다(-z)를 본다
-    front.add(me);
+    farRow.add(me);
   };
-  const r1 = 1395 / 243, r2 = 1472 / 570, r3 = 1472 / 512;
-  panel('front3', 17 * r3, 17, -103, 34.5, false, 0xeed8d6);          // 파스텔 낮은 줄 (왼쪽)
-  panel('front1', 26 * r1, 26, -0.5, 34.2, false, 0xf4dcd2);          // 카페 줄 (가운데)
-  panel('front3', 17 * r3, 17, 99, 34.5, true, 0xeed8d6);             // 파스텔 (오른쪽, 뒤집음)
-  panel('front2', 78 * r2, 78, -30, 150, false, 0xdcc6cc);            // 뒤줄 고층 유리 (한 블록 뒤, 옅게)
-  panel('front2', 78 * r2, 78, 175, 160, true, 0xd4bec6);
-  panel('front2', 78 * r2, 78, -235, 160, true, 0xd4bec6);
-  scene.add(front);
+  const r2 = 1472 / 570;
+  panel('front2', 96 * r2, 96, -30, 190, false, 0xdcc6cc);      // R08: 높이를 섞는다
+  panel('front2', 80 * r2, 80, 205, 210, true, 0xd4bec6);
+  panel('front2', 86 * r2, 86, -265, 205, true, 0xd4bec6);
+  scene.add(farRow);
 
-  /* ---------- 광안대교: 현수교 가운데가 약 1.15km 앞, 오른쪽 앞에서 왼쪽 뒤로 ---------- */
+  /* ---------- 광안대교: 현수교 가운데가 약 0.8km 앞, 오른쪽 앞에서 왼쪽 뒤로 ---------- */
   const bridge = buildBridge({ approach: 1500 });
   bridge.position.set(95, WATER, -850);
   bridge.rotation.y = Math.atan2(0.26, 1);      // 다리 방향: 왼쪽으로 갈수록 멀어진다
@@ -183,10 +379,12 @@ function build(api) {
 
   /* ---------- 먼 풍경: 다리 너머 왼쪽 마린시티, 오른쪽 낮은 산 ---------- */
   scene.add(skyline());
-  scene.add(farHills());
+  scene.add(igidae());      // R09: 오른쪽 먼 바다 = 이기대 곶과 용호동 초고층 (받은 그림). 예전 코드 산은 그 오른쪽 끝을 잇는 데만 낮게
+  scene.add(farHills(0.5));
+  scene.add(ships());
 
   /* ---------- 버스킹 무대 ---------- */
-  for (const s of STAGES) makeStageFloor(scene, { x: s.x, z: s.z, y: sandY(s.z), r: 3, style: 'deck' });
+  for (const s of STAGES) makeStageFloor(scene, { x: s.x, z: s.z, y: sandY(s.z, s.x), r: 3, style: 'deck' });
 
   /* ---------- 택시 정류장 (이동 지점) ---------- */
   const taxi = new THREE.Group();
@@ -200,7 +398,7 @@ function build(api) {
   obstacles.push({ x: 62, z: 14.6, r: 0.4 });
 
   const batch = mergeStatic(scene, statics, 'gwangalli');
-  const walkable = (x, z) => x >= BEACH.x0 && x <= BEACH.x1 && z >= -50.5 && z <= PROM.z1 - 0.6;
+  const walkable = (x, z) => { const zs = z + bz(x); return x >= BEACH.x0 && x <= BEACH.x1 && zs >= -50.5 && zs <= PROM.z1 - 0.6; };
   const M = {
     env, obstacles, stations: [], stages: STAGES, benches: [], walls: [], columns: [],
     spawn: new THREE.Vector3(ARRIVE_AT.x, 0, ARRIVE_AT.z),      // 처음 들어와도 물가에서 (바다와 다리가 주인공)
@@ -215,18 +413,173 @@ function build(api) {
     enterFace: () => ARRIVE_AT.face,      // 들어가면 바다(조금 오른쪽, 해 쪽)를 본다
     clickTarget(hit) {
       if (Math.abs(hit.x) > 400 || hit.z < -200 || hit.z > 100) return false;
-      hit.x = Math.max(BEACH.x0, Math.min(BEACH.x1, hit.x)); hit.z = Math.max(-50.5, Math.min(PROM.z1 - 0.6, hit.z));
+      hit.x = Math.max(BEACH.x0, Math.min(BEACH.x1, hit.x)); const b = bz(hit.x); hit.z = Math.max(-50.5, Math.min(PROM.z1 - 0.6, hit.z + b)) - b;
       return true;
     },
-    camClamp(vA, vB) { vB.y = Math.max(vB.y, groundY(vB.x, vB.z) + 0.5, WATER + 0.6); if (vB.z > 30) vB.z = 30; },
-    clampDrop: (x, z) => [Math.max(BEACH.x0 + 1, Math.min(BEACH.x1 - 1, x)), Math.max(-40, Math.min(1, z))],
+    camClamp(vA, vB) { vB.y = Math.max(vB.y, groundY(vB.x, vB.z) + 0.5, WATER + 0.6); if (vB.z + bz(vB.x) > 30) vB.z = 30 - bz(vB.x); },
+    clampDrop: (x, z) => { const cx2 = Math.max(BEACH.x0 + 1, Math.min(BEACH.x1 - 1, x)), b = bz(cx2); return [cx2, Math.max(-40, Math.min(1, z + b)) - b]; },
     timeUpdate: (dt, instant) => { if (instant) document.getElementById('clock').textContent = '노을'; },
     introCam: (cam, camera) => { cam.pos.set(-30, 9, 10); cam.look.set(60, 30, -1100); camera.position.copy(cam.pos); camera.lookAt(cam.look); },
-    update(dt) { env.follow(api.player.pos); sea.update(dt); foam.update(dt); },
-    debug: { batch, env, bridge, sea },
+    update(dt) { env.follow(api.player.pos); sea.update(dt); foam.update(dt); traffic.update(dt); updateBuildings(api.camera ? api.camera.position : api.player.pos); },
+    debug: { batch, env, bridge, sea, traffic, instCars, get signs() { return signs; }, blocks: allBlocks },
   };
   if (Q.has('debug')) console.log('gwangalli batch', batch);
   return M;
+}
+
+/** 광안리 고층 그림(front2)에서 벽을 네모나게 잘라 외벽 그림으로 (뒷줄 모델에 입힌다). 0: 회색 유리 타워, 1: 회색·흰 아파트, 2: 유리 타워 아래층, 3: 흰 아파트 (노을이 붉게 비친 곳은 반복되면 얼룩져 보여 뺐다) */
+function facadeCrops() {
+  const S = QUALITY.light ? 0.5 : 1, CROPS = [[40, 150, 330], [1236, 130, 280], [866, 400, 180], [1650, 120, 330]];
+  const img = new Image(); img.src = TEX('front2', 'png');
+  return CROPS.map(([x, y, s]) => {
+    const c = document.createElement('canvas'); c.width = c.height = 512;
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
+    const draw = () => { c.getContext('2d').drawImage(img, x * S, y * S, s * S, s * S, 0, 0, 512, 512); t.needsUpdate = true; };
+    if (img.complete && img.naturalWidth) draw(); else img.addEventListener('load', draw);
+    return t;
+  });
+}
+
+/** 파라솔 줄 (파랑·주황 두 색을 번갈아, 줄무늬 천) + 공원 쪽 선베드. 종류마다 한 번에 그린다 */
+function buildParasols() {
+  const g = new THREE.Group();
+  const stripe = (a, b) => { const c = document.createElement('canvas'); c.width = 256; c.height = 8; const x = c.getContext('2d'); for (let i = 0; i < 16; i++) { x.fillStyle = i % 2 ? b : a; x.fillRect(i * 16, 0, 16, 8); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const canopy = new THREE.ConeGeometry(1.3, 0.45, 16, 1, true).translate(0, 2.05, 0);
+  const pole = new THREE.CylinderGeometry(0.022, 0.022, 2.25, 5).translate(0, 1.0, 0);      // 모래에 25cm 박는다
+  const spots = [[], []];
+  for (const zr of PARASOL.rows) for (const [a, b] of PARASOL.spans) {
+    for (let x = a, k = 0; x <= b; x += PARASOL.step, k++) {
+      if (STAGES.some((s) => Math.hypot(x - s.x, zr - s.z) < 8)) continue;
+      spots[(k + (zr < -15 ? 1 : 0)) % 2].push([x + ((x * 13.7) % 0.6), zr + ((x * 5.3) % 0.5)]);
+    }
+  }
+  const mats = [stripe('#2f6cb0', '#f4f1ea'), stripe('#e0782e', '#f6efe2')].map((t) => new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, roughness: 0.8 }));
+  const m4 = new THREE.Matrix4(), all = [];
+  spots.forEach((list, i) => {
+    const im = new THREE.InstancedMesh(canopy, mats[i], list.length);
+    list.forEach(([x, z], j) => { im.setMatrixAt(j, m4.makeRotationY(x).setPosition(x, sandY(z, x), z)); all.push([x, z]); });
+    im.castShadow = true; im.receiveShadow = true; g.add(im);
+  });
+  const pm = new THREE.InstancedMesh(pole, std(0x8e8780, { roughness: 0.6 }), all.length);
+  all.forEach(([x, z], j) => pm.setMatrixAt(j, m4.makeTranslation(x, sandY(z, x), z)));
+  pm.castShadow = true; g.add(pm);
+  /* 선베드: 해변 양 끝 공원 쪽 (흰 틀, 등받이를 세운 것) — 두 개씩 짝지어 바다를 본다 */
+  const bed = mergeGeometries([new THREE.BoxGeometry(0.7, 0.08, 1.4).translate(0, 0.32, 0.25), new THREE.BoxGeometry(0.7, 0.08, 0.75).rotateX(0.95).translate(0, 0.58, -0.62)]
+    .concat([[-0.3, 0.75], [0.3, 0.75], [-0.3, -0.4], [0.3, -0.4]].map(([x, z]) => new THREE.BoxGeometry(0.05, 0.3, 0.05).translate(x, 0.15, z))));
+  const beds = [];
+  for (const [x0, x1] of [[-128, -110], [108, 126]]) for (const z of [-26, -29.5]) for (let x = x0; x <= x1; x += 1.9) beds.push([x, z]);
+  const bm = new THREE.InstancedMesh(bed, std(0xf2efe8, { roughness: 0.7 }), beds.length);
+  beds.forEach(([x, z], j) => bm.setMatrixAt(j, m4.makeRotationY(Math.PI).setPosition(x, sandY(z, x), z)));      // 등받이가 육지 쪽, 다리를 바다 쪽으로
+  bm.castShadow = true; bm.receiveShadow = true; g.add(bm);
+  return g;
+}
+
+/** 경계: 전망 데크(나무 바닥·강철 기둥·유리 난간), 경사로(돌 경사판·옆벽·손잡이), 경사로 아래 발 씻는 곳, 경사로 위 안내판 */
+function buildEdge(obstacles) {
+  const g = new THREE.Group();
+  const plankC = document.createElement('canvas'); plankC.width = 256; plankC.height = 256;
+  { const x = plankC.getContext('2d'); let s = 13; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647); for (let i = 0; i < 16; i++) { const v = 150 + r() * 40 | 0; x.fillStyle = `rgb(${v},${v * 0.72 | 0},${v * 0.5 | 0})`; x.fillRect(0, i * 16, 256, 15); x.fillStyle = 'rgba(40,24,14,0.5)'; x.fillRect(0, i * 16 + 15, 256, 1); } }
+  const plankT = new THREE.CanvasTexture(plankC); plankT.colorSpace = THREE.SRGBColorSpace; plankT.wrapS = plankT.wrapT = THREE.RepeatWrapping; plankT.repeat.set(2, 2);
+  const wood = std(0xffffff, { map: plankT, roughness: 0.8 }), steel = std(0x9aa0a6, { metalness: 0.6, roughness: 0.35 }), glass = new THREE.MeshStandardMaterial({ color: 0xcfe4ee, transparent: true, opacity: 0.28, roughness: 0.1, metalness: 0.2, depthWrite: false });
+  const stone = std(0xc9bba8, { roughness: 0.9 });
+  const put = (geo, m, x, y, z, rot, cast = true) => { const me = new THREE.Mesh(geo, m); me.position.set(x, y, z); me.rotation.y = rot; me.castShadow = cast; me.receiveShadow = true; g.add(me); return me; };
+  for (const d of DECKS) {
+    const L = PROM.z0 - d.z0, c = onCoast(d.x, (PROM.z0 + d.z0) / 2), rot = c.rot - Math.PI;
+    const deck = new THREE.Group(); deck.position.set(c.x, 0, c.z); deck.rotation.y = rot; g.add(deck);
+    const add2 = (geo, m, x, y, z, cast = true) => { const me = new THREE.Mesh(geo, m); me.position.set(x, y, z); me.castShadow = cast; me.receiveShadow = true; deck.add(me); };
+    add2(new THREE.BoxGeometry(d.w, 0.25, L), wood, 0, PROM.y - 0.12, 0);      // 나무 바닥 (산책로와 같은 높이)
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) add2(new THREE.BoxGeometry(0.22, PROM.y, 0.22), steel, sx * (d.w / 2 - 0.4), PROM.y / 2 - 0.2, sz * (L / 2 - 0.5));      // 강철 기둥
+    // 난간: 앞·양옆 (높이 1.1m, 유리판 + 윗난간)
+    const rail = (len, x, z, ry) => { const r = new THREE.Group(); r.position.set(x, PROM.y, z); r.rotation.y = ry; deck.add(r);
+      const gp = new THREE.Mesh(new THREE.BoxGeometry(len, 0.95, 0.03), glass); gp.position.y = 0.5; r.add(gp);
+      const tr = new THREE.Mesh(new THREE.BoxGeometry(len, 0.06, 0.08), steel); tr.position.y = 1.08; tr.castShadow = true; r.add(tr);
+      for (let k = -len / 2; k <= len / 2 + 0.01; k += len / Math.max(1, Math.round(len / 1.6))) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.1, 0.05), steel); p.position.set(k, 0.55, 0); r.add(p); } };
+    rail(d.w, 0, L / 2, 0); rail(L, -d.w / 2, 0, Math.PI / 2); rail(L, d.w / 2, 0, Math.PI / 2);
+    // 난간을 넘어 떨어지지 않게 (걷는 몸이 부딪히는 자리)
+    for (let k = -d.w / 2; k <= d.w / 2; k += 0.9) { const p = onCoast(d.x + k, d.z0 - 0.1); obstacles.push({ x: p.x, z: p.z, r: 0.5 }); }
+    for (const sx of [-1, 1]) for (let zz = d.z0; zz < PROM.z0 - 0.5; zz += 0.9) { const p = onCoast(d.x + sx * (d.w / 2 + 0.1), zz); obstacles.push({ x: p.x, z: p.z, r: 0.5 }); }
+  }
+  for (const r of RAMPS) {
+    const L = r.z1 - r.z0, c = onCoast(r.x, (r.z0 + r.z1) / 2), rot = c.rot - Math.PI;
+    const ramp = new THREE.Group(); ramp.position.set(c.x, 0, c.z); ramp.rotation.y = rot; g.add(ramp);
+    // 경사판: 바다 쪽(지역 +z) 끝이 낮다. 쐐기 모양 (아래는 땅까지 채움)
+    const sh = new THREE.Shape(); sh.moveTo(-L / 2, 0); sh.lineTo(L / 2, 0); sh.lineTo(L / 2, 0.06); sh.lineTo(-L / 2, PROM.y); sh.lineTo(-L / 2, 0);
+    const wedge = new THREE.ExtrudeGeometry(sh, { depth: r.w, bevelEnabled: false }); wedge.rotateY(Math.PI / 2); wedge.translate(-r.w / 2, -0.02, 0);
+    const wm = new THREE.Mesh(wedge, stone); wm.receiveShadow = true; wm.castShadow = true; ramp.add(wm);
+    for (const sx of [-1, 1]) {      // 손잡이 (기울기를 따라)
+      const hr = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, Math.hypot(L, PROM.y), 6), steel);
+      hr.rotation.x = Math.PI / 2 + Math.atan2(PROM.y, L); hr.position.set(sx * (r.w / 2 - 0.05), PROM.y / 2 + 0.95, 0); ramp.add(hr);
+      for (let k = 0; k <= 4; k++) { const z = -L / 2 + L * k / 4, y = PROM.y * (1 - k / 4); const p = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.95, 0.04), steel); p.position.set(sx * (r.w / 2 - 0.05), y + 0.47, z); ramp.add(p); }
+    }
+    // 경사로 아래: 발 씻는 곳 (기둥 + 꼭지 + 바닥 배수판)
+    const ft = onCoast(r.x + 2.6, r.z0 + 0.8);
+    put(new THREE.BoxGeometry(0.16, 1.1, 0.16), steel, ft.x, sandY(ft.z, ft.x) + 0.55, ft.z, 0);
+    put(new THREE.BoxGeometry(1.2, 0.08, 1.2), std(0x6a6c70, { roughness: 0.6 }), ft.x, sandY(ft.z, ft.x) + 0.04, ft.z, 0, false);
+    put(new THREE.BoxGeometry(0.06, 0.06, 0.3), steel, ft.x, sandY(ft.z, ft.x) + 1.0, ft.z - 0.15, 0, false);
+    obstacles.push({ x: ft.x, z: ft.z, r: 0.4 });
+  }
+  // 안내판: 왼쪽 경사로 위 산책로 (해변 그림과 '해변 안내')
+  { const cv = document.createElement('canvas'); cv.width = 256; cv.height = 192; const x = cv.getContext('2d');
+    x.fillStyle = '#1f4a6e'; x.fillRect(0, 0, 256, 192); x.fillStyle = '#f2ead6'; x.fillRect(14, 50, 228, 128);
+    x.strokeStyle = '#2f7fb0'; x.lineWidth = 6; x.beginPath(); x.arc(128, 330, 250, Math.PI * 1.28, Math.PI * 1.72); x.stroke();      // 반달 해변
+    x.fillStyle = '#fff'; x.font = '34px "Jua", sans-serif'; x.textAlign = 'center'; x.fillText('해변 안내', 128, 36);
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+    const p = onCoast(RAMPS[0].x + 2.4, PROM.z0 + 1.2), rot = p.rot;
+    put(new THREE.BoxGeometry(0.1, 1.6, 0.1), steel, p.x, PROM.y + 0.8, p.z, rot);
+    const board = put(new THREE.PlaneGeometry(1.2, 0.9), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, side: THREE.DoubleSide }), p.x, PROM.y + 1.75, p.z, rot, false);
+    void board; obstacles.push({ x: p.x, z: p.z, r: 0.4 }); }
+  return g;
+}
+
+/** 오른쪽 먼 바다: 이기대 곶과 용호동 초고층 (받은 그림, 하늘은 뺐다). 광안대교 남천동 끝 너머, 해 지는 쪽 */
+function igidae() {
+  const t = loadTex(TEX('igidae', 'png')); t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; t.offset.x = 1;      // 원기둥 안쪽에서 보면 좌우가 뒤집혀서
+  const R = 2150, arc = 0.46, H = (R * arc) / (1472 / 442);
+  const me = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 24, 1, true, 0, arc), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, side: THREE.BackSide, fog: false, color: 0xe8c4bc }));      // 노을 안개빛으로 조금 물들인다
+  me.rotation.y = 2.16 + 0.05 - arc / 2;      // 가운데가 해 바로 왼쪽 — 다리 남천동 끝 너머, 해가 초고층 사이로 진다
+  me.position.y = H / 2 + WATER - 4;
+  me.renderOrder = -0.84;
+  return me;
+}
+/** 다리 사이 먼 바다의 배 두 척 (작은 실루엣) */
+function ships() {
+  const g = new THREE.Group(), hull = std(0x3a3640, { roughness: 0.8 }), cab = std(0xd8d0cc, { roughness: 0.7 });
+  for (const [x, z, s, ry] of [[-260, -1900, 1, 0.3], [320, -2300, 0.8, -0.2]]) {
+    const sh = new THREE.Group(); sh.position.set(x, WATER, z); sh.rotation.y = ry; sh.scale.setScalar(s);
+    const h = new THREE.Mesh(new THREE.BoxGeometry(46, 5, 9), hull); h.position.y = 2; sh.add(h);
+    const c = new THREE.Mesh(new THREE.BoxGeometry(10, 6, 7), cab); c.position.set(-14, 7, 0); sh.add(c);
+    const k = new THREE.Mesh(new THREE.BoxGeometry(24, 3, 7.5), std(0x8a3c34)); k.position.set(6, 5.5, 0); sh.add(k);      // 짐칸
+    g.add(sh);
+  }
+  return g;
+}
+
+/** 바닥 블록 그림. clay: 산책로 점토 블록(붉은 갈색, 엇갈려 깔기), grey: 건너편 인도 회색 블록, color: 수변공원 색 블록. 한 장 = 4m */
+function paverTex(kind) {
+  const S = 512, c = document.createElement('canvas'); c.width = c.height = S;
+  const g = c.getContext('2d');
+  const pal = kind === 'clay' ? ['#9c8476', '#8e7a6e', '#a8968a', '#86766c', '#a3887a', '#8c8680', '#99918b']      /* 노을빛을 받으면 붉어 보여서 회갈색 쪽으로 */ : kind === 'grey' ? ['#9a958e', '#8f8a84', '#a7a29a', '#86827c'] : ['#c9a77e', '#b9806a', '#9fa4a0', '#d0bfa2', '#a98f7a'];
+  let s = kind.length * 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  g.fillStyle = '#7a6c62'; g.fillRect(0, 0, S, S);      // 줄눈
+  const bw = kind === 'color' ? 64 : 26, bh = kind === 'color' ? 64 : 13;      // 벽돌 크기 (px): 점토 블록 약 20×10cm
+  if (kind === 'clay') {
+    // 헤링본: 가로·세로 벽돌을 번갈아
+    for (let y = -2 * bw; y < S + bw; y += bh) for (let x = -2 * bw; x < S + bw; x += 2 * bh) {
+      const ox = ((y / bh) % 2) * bh;
+      g.fillStyle = pal[(r() * pal.length) | 0]; g.fillRect(x + ox + 1, y + 1, bw - 2, bh - 2);
+      g.fillStyle = pal[(r() * pal.length) | 0]; g.fillRect(x + ox + bw - bh + 1, y + bh + 1, bh - 2, bw - 2);
+    }
+  } else {
+    for (let y = 0; y < S; y += bh) for (let x = -bw; x < S; x += bw) {
+      const ox = ((y / bh) % 2) * bw / 2;
+      g.fillStyle = pal[(r() * pal.length) | 0]; g.fillRect(x + ox + 1, y + 1, bw - 2, bh - 2);
+    }
+  }
+  const img = g.getImageData(0, 0, S, S), p = img.data;
+  for (let i = 0; i < p.length; i += 4) { const n = (r() - 0.5) * 16; p[i] += n; p[i + 1] += n; p[i + 2] += n; }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+  return t;
 }
 
 /** 호안 계단 돌 그림. top: 밝은 윗면 (안쪽 끝이 다음 단 그늘로 살짝 어둡다), front: 어두운 앞면 (위 모서리는 노을빛 받는 밝은 선, 아래는 접한 그늘) */
@@ -298,7 +651,7 @@ function skyline() {
 }
 
 /** 오른쪽 해 지는 쪽의 낮은 산과 동네 실루엣 (코드로 그린 그림, 역광이라 어둡다) */
-function farHills() {
+function farHills(k = 1) {
   const W = 1024, Hh = 128, c = document.createElement('canvas'); c.width = W; c.height = Hh;
   const g = c.getContext('2d'); g.clearRect(0, 0, W, Hh);
   g.fillStyle = '#86607a';
@@ -310,7 +663,8 @@ function farHills() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const R = 2100, arc = 1.0, H = 200;
   const me = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 24, 1, true, 0, arc), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, side: THREE.BackSide, fog: false, color: 0xf0c8c0, opacity: 0.85 }));
-  me.rotation.y = 1.66;      // 가운데가 해 지는 쪽(오른쪽 앞, +x -z)을 보게
+  me.rotation.y = 1.66 - (k < 1 ? 0.6 : 0);      // 가운데가 해 지는 쪽(오른쪽 앞, +x -z)을 보게 (R09: 이기대 그림 오른쪽으로 비켜 낮게)
+  me.scale.y = k < 1 ? 0.55 : 1;
   me.position.y = H / 2 + WATER - 30;
   me.renderOrder = -0.85;
   return me;

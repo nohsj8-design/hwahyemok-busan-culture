@@ -106,11 +106,16 @@ export function makeCrowd(scene, rand, stages, obstacles, layout) {
           const nx = pos.x + (w.x - pos.x) / d * WARP, nz = pos.z + (w.z - pos.z) / d * WARP;
           if (layout.walkable(nx, nz) && !visible(w.x, w.z) && !visible(nx, nz)) { w.x = nx; w.z = nz; near.push(w); continue; }
         }
-        if (d <= REACH || !layout.walkable) near.push(w);      // 옮기지 않는 맵은 예전처럼 가까운 7명
+        if (d <= (layout.reach || REACH) || !layout.walkable) near.push(w);      // reach: 맵마다 부르는 거리 (R09 구남로는 좁고 길어서 더 멀리서)      // 옮기지 않는 맵은 예전처럼 가까운 7명
       }
       near.forEach((w, i) => {
         const u = face == null ? (i / 7) * TAU + 0.4 : face + (i / 6 - 0.5) * 2.5, rr = 4.2 + (i % 2) * 1.3;      // 반원: 정면 기준 좌우 약 70도씩
-        w.mode = 'go'; w.goal = { x: pos.x + Math.cos(u) * rr, z: pos.z + Math.sin(u) * rr }; w.pause = 0; w.av.setMode(null);      // 앉아 있던 사람도 일어선다
+        let gx = Math.cos(u) * rr, gz = Math.sin(u) * rr;
+        if (layout.walkable && !layout.walkable(pos.x + gx, pos.z + gz)) {      // R08: 관객 자리가 걸을 수 없는 곳(찻길 등)이면 무대 쪽으로 당기거나 반대편으로
+          const tries = [[0.75, 1], [0.55, 1], [1, -1], [0.75, -1], [1, 0]];
+          for (const [k, mx] of tries) { const tx = mx === 0 ? 0 : gx * k * mx, tz = gz * k * (mx === 0 ? 1.3 : 1); if (layout.walkable(pos.x + tx, pos.z + tz)) { gx = tx; gz = tz; break; } }
+        }
+        w.mode = 'go'; w.goal = { x: pos.x + gx, z: pos.z + gz }; w.pause = 0; w.av.setMode(null);      // 앉아 있던 사람도 일어선다
       });
     },
     audience() { return list.filter((w) => w.mode === 'watch' && !w.hidden); },

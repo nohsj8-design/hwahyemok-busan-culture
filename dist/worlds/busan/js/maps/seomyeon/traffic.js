@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { TAU, deg, mod, clamp, angDiff, mat, glowMat, signMat, add, textTex, rng } from '../../util.js';
 import { R, ROADS } from './geo.js';
+import { vehicleKit } from '../../vehicles.js';
 
 /*
  * 교통의 요지: 다섯 갈래에서 차가 들어와 로터리를 돌고 다른 길로 빠져나간다.
@@ -9,37 +10,9 @@ import { R, ROADS } from './geo.js';
  */
 export function buildTraffic(scene, stopAngle) {
   const rand = rng(77);
-  const head = glowMat(0xfff2c8, 3.2, 0.35, 0xffffff);
-  const tail = glowMat(0xff2222, 2.4, 0.4, 0x551111);
-  const glass = mat(0x27313f), tire = mat(0x1b1c20), chrome = mat(0xb9c0c8);
-  const wheelGeo = new THREE.CylinderGeometry(0.34, 0.34, 0.26, 10).rotateZ(Math.PI / 2);
-  const bodyGeo = new THREE.BoxGeometry(1.8, 0.62, 4.2), cabGeo = new THREE.BoxGeometry(1.62, 0.56, 2.3), roofGeo = new THREE.BoxGeometry(1.66, 0.08, 2.1);
-  const lampGeo = new THREE.BoxGeometry(0.4, 0.16, 0.06);
-
-  function wheels(g, xs, zs, r = 1) {
-    for (const x of xs) for (const z of zs) add(g, wheelGeo, tire, x, 0.34 * r, z).scale.setScalar(r);
-  }
-  function makeCar(color, taxi) {
-    const g = new THREE.Group(), body = mat(color);
-    add(g, bodyGeo, body, 0, 0.66, 0, { cast: true });
-    add(g, cabGeo, glass, 0, 1.22, -0.15);
-    add(g, roofGeo, body, 0, 1.52, -0.15);
-    for (const sx of [-0.6, 0.6]) { add(g, lampGeo, head, sx, 0.72, 2.11); add(g, lampGeo, tail, sx, 0.74, -2.11); }
-    if (taxi) add(g, new THREE.BoxGeometry(0.6, 0.2, 0.24), glowMat(0xffe14a, 2.6, 0.5, 0xfff0a0), 0, 1.67, -0.1);
-    wheels(g, [-0.86, 0.86], [-1.35, 1.35]);
-    return { g, len: 4.2 };
-  }
-  function makeBus(color, route) {
-    const g = new THREE.Group();
-    add(g, new THREE.BoxGeometry(2.5, 2.5, 10.5), mat(color), 0, 1.75, 0, { cast: true });
-    add(g, new THREE.BoxGeometry(2.54, 0.95, 9.8), glass, 0, 2.2, 0.1);
-    add(g, new THREE.BoxGeometry(2.52, 0.3, 10.52), mat(0xf3efe4), 0, 0.95, 0);
-    add(g, new THREE.PlaneGeometry(2.1, 0.42), signMat(textTex(route, { w: 384, h: 76, bg: '#0c0d10', fg: '#ffb23a' }), 1, 2.0), 0, 2.86, 5.27);
-    for (const sx of [-0.85, 0.85]) { add(g, lampGeo, head, sx, 0.9, 5.27); add(g, lampGeo, tail, sx, 1.1, -5.27); }
-    wheels(g, [-1.16, 1.16], [-3.4, 3.4], 1.3);
-    return { g, len: 10.5 };
-  }
-
+  // 차 한 대를 만드는 도구는 R07 에 엔진 js/vehicles.js 로 옮겼다 (모양 그대로, 다른 맵의 차선 교통도 같은 것을 쓴다)
+  const { makeCar, makeBus, glass, tire, head, tail } = vehicleKit();
+  const chrome = mat(0xb9c0c8);
   const carColors = [0xf3efe4, 0x2a2e38, 0xb23a34, 0x3d6fb6, 0xc9ced6, 0x55606e, 0xffffff, 0x1b1d24];
   const busColors = [0x2f6fb6, 0x3d8f5a, 0xd2473c];
   const vehicles = [];
