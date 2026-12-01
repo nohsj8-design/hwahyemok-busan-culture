@@ -122,7 +122,7 @@ function postPage(){
   btn.onclick=async()=>{btn.disabled=true;try{Object.assign(p,await request('/api/posts/'+p.id+'/pick',{method:'POST'}));btn.textContent='▴ 픽 완료 · '+p.picks;toast('픽 완료',p.picks)}catch(e){btn.disabled=false;status.textContent=e.message}};
   main.querySelector('.share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);toast('링크 복사됨')}catch{toast(location.href)}};
 }
-function upload(){ if(demoMode)return page('링크 올리기','관리자',`<section class="group empty">${ic('link')}<b>시연 데모</b><span>예시 작품 픽 가능</span><a class="hot" href="/?view=board">게시판 보기</a></section>`);
+function upload(){ if(demoMode)return uploadDemo();
   const p=posts.find(x=>x.id===query.get('id')&&!x.demo)||{};
   page(p.id?'글 수정':'링크 올리기','관리자 등록',`<p class="intro-line">YouTube 또는 Instagram 작품 링크와 활동명을 소개합니다.</p>
   <nav class="form-steps" aria-label="등록 순서"><a href="#source">01 링크 붙여넣기</a><a href="#intro">02 소개</a><a href="#tags">03 태그 확인</a></nav>
@@ -255,4 +255,12 @@ function homeBoard(){
  }
  left.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{left.querySelectorAll('[data-sort]').forEach(x=>x.classList.toggle('on',x===b));render(b.dataset.sort)});
  render('recent');return true;
+}
+
+function uploadDemo(){
+ page('작품 올리기','',`<div class="upload-demo"><form class="upload-demo-form"><div class="platform-picker" role="group" aria-label="작품 플랫폼"><button type="button" data-platform="youtube" aria-pressed="true">${marks.youtube}<span>YouTube</span></button><button type="button" data-platform="instagram" aria-pressed="false">${marks.instagram}<span>Instagram</span></button></div><label><span class="upload-url-label">YouTube 링크</span><input name="url" type="url" required placeholder="https://www.youtube.com/watch?v=..." autocomplete="off"></label><div class="upload-demo-fields"><label>작품 제목<input name="title" required maxlength="100" placeholder="작품의 제목을 적어주세요"></label><label>활동명<input name="author" required maxlength="40" placeholder="활동명을 적어주세요"></label></div><label>분야<select name="category">${fields.map(f=>`<option>${f}</option>`).join('')}</select></label><label>작품 소개<textarea name="description" maxlength="1200" rows="4" placeholder="작품에 대해 자유롭게 소개해주세요"></textarea></label><div class="upload-demo-bottom"><small>등록 화면 시연 · 입력 내용은 저장되지 않습니다.</small><button class="hot" type="submit">등록 시연</button></div><p class="upload-demo-error" role="status"></p></form><aside class="upload-demo-preview"><span>미리보기</span><div class="upload-preview-platform"></div><h2 class="upload-preview-title">작품 제목</h2><p class="upload-preview-meta">활동명 · 음악</p><p class="upload-preview-description">작품 소개</p></aside></div>`);
+ const form=main.querySelector('.upload-demo-form');let platform='youtube';
+ const update=()=>{const data=Object.fromEntries(new FormData(form));main.querySelector('.upload-preview-platform').innerHTML=marks[platform];main.querySelector('.upload-preview-title').textContent=data.title||'작품 제목';main.querySelector('.upload-preview-meta').textContent=(data.author||'활동명')+' · '+data.category;main.querySelector('.upload-preview-description').textContent=data.description||'작품 소개'};
+ main.querySelectorAll('[data-platform]').forEach(button=>button.onclick=()=>{platform=button.dataset.platform;main.querySelectorAll('[data-platform]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));main.querySelector('.upload-url-label').textContent=platform==='youtube'?'YouTube 링크':'Instagram 링크';form.elements.url.placeholder=platform==='youtube'?'https://www.youtube.com/watch?v=...':'https://www.instagram.com/reel/...';form.elements.url.value='';main.querySelector('.upload-demo-error').textContent='';update()});
+ form.addEventListener('input',update);form.onsubmit=e=>{e.preventDefault();const host=new URL(form.elements.url.value).hostname.toLowerCase();const allowed=platform==='youtube'?['youtube.com','www.youtube.com','m.youtube.com','youtu.be']:['instagram.com','www.instagram.com'];if(!allowed.includes(host)){main.querySelector('.upload-demo-error').textContent='선택한 플랫폼의 링크를 입력해주세요.';return}main.querySelector('.upload-demo-error').textContent='';toast('등록 시연 완료 · 실제 게시되지 않습니다.')};update();
 }
