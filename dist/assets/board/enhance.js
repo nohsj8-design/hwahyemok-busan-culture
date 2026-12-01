@@ -19,16 +19,4 @@ function enhance(){
  observer.observe(main,{childList:true,subtree:true,characterData:true});
 }
 const observer=new MutationObserver(enhance);enhance();
-let timer;
-document.addEventListener('click',event=>{
- if(!event.target.closest('[data-week-pick],button.pick'))return;
- const status=main.querySelector('[role=status]');
- if(!status)return;
- const watch=new MutationObserver(()=>{
-  if(!status.textContent.trim())return;
-  let toast=document.querySelector('.ui-feedback');
-  if(!toast){toast=document.createElement('div');toast.className='ui-feedback';toast.setAttribute('role','status');document.body.append(toast)}
-  toast.textContent=status.textContent;status.textContent='';watch.disconnect();clearTimeout(timer);timer=setTimeout(()=>toast.remove(),2400);
- });
- watch.observe(status,{childList:true,characterData:true,subtree:true});setTimeout(()=>watch.disconnect(),8000);
-},true);
+// hotfix2: 픽·공유 토스트는 app.js toast()가 직접 띄움. 여기서는 문자 기호 → 아이콘 교체만 한다.
