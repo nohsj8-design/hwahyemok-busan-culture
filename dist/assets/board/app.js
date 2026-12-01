@@ -286,14 +286,7 @@ function uploadDemo(){
 }
 
 function localSponsors(host){
- const shops=[
- {name:'물결다방',area:'영도',type:'로스터리 카페',image:'cafe',line:'한 잔의 커피가 새로운 무대를 응원합니다.',support:'공연 아티스트 음료 지원',detail:'바다가 가까운 영도의 작은 카페라는 설정입니다. 공연을 준비하는 아티스트에게 커피와 휴식 시간을 후원합니다.'},
- {name:'사이드비 레코드',area:'전포',type:'레코드숍',image:'records',line:'좋아하는 음악이 동네의 무대가 될 때.',support:'아티스트 플레이리스트·음악 큐레이션',detail:'새로운 음악을 소개하는 전포의 독립 레코드숍이라는 설정입니다. 선정 아티스트의 음악을 매장에서 소개하고 공연 소식을 나눕니다.'},
- {name:'소소한 흙',area:'망미',type:'도자기 공방',image:'craft',line:'손으로 만든 마음을, 창작하는 사람에게.',support:'공연 기념 도자기 소품 지원',detail:'손으로 빚은 생활 도자기를 소개하는 망미의 공방이라는 설정입니다. 공연을 기념하는 작은 소품으로 창작자의 무대를 응원합니다.'}
- ];
- const section=document.createElement('section');section.className='local-sponsors';
- section.innerHTML=`<div class="sponsors-heading"><h2>함께 만드는 부산</h2><span>가상 후원 상점</span></div><div class="sponsor-stack">${shops.map((shop,i)=>`<button type="button" class="sponsor-card" data-shop="${i}"><div class="sponsor-photo"><img src="/assets/board/sponsors/${shop.image}.jpg" alt="${shop.name} 가상 상점 이미지" loading="lazy"><span>${shop.area} · ${shop.type}</span></div><div class="sponsor-copy"><h3>${shop.name}<span aria-hidden="true">↗</span></h3><p>${shop.line}</p><small>${shop.support}</small></div></button>`).join('')}</div>`;
+ const section=document.createElement('section');section.className='local-sponsors sponsor-banners';
+ section.innerHTML=`<div class="sponsors-heading"><h2>함께 만드는 부산</h2><span>가상 후원 배너</span></div><div class="sponsor-banner sponsor-banner-cafe"><span>영도 · 커피</span><strong>물결다방</strong><p>당신의 다음 무대에, 커피 한 잔.</p></div><div class="sponsor-banner sponsor-banner-records"><span>전포 · 레코드</span><strong>SIDE B RECORDS</strong><p>새로운 음악을, 더 가까이.</p></div><div class="sponsor-banner sponsor-banner-craft"><span>망미 · 도자기</span><strong>소소한 흙</strong><p>만드는 사람을 응원합니다.</p></div>`;
  host.append(section);
- let dialog=document.querySelector('.shop-dialog');if(!dialog){dialog=document.createElement('dialog');dialog.className='shop-dialog';document.body.append(dialog)}
- section.querySelectorAll('[data-shop]').forEach(button=>button.onclick=()=>{const shop=shops[Number(button.dataset.shop)];dialog.innerHTML=`<button type="button" class="shop-close" aria-label="닫기">×</button><img src="/assets/board/sponsors/${shop.image}.jpg" alt=""><div><small>가상 후원 상점 · ${shop.area}</small><h2>${shop.name}</h2><p>${shop.detail}</p><strong>${shop.support}</strong></div>`;dialog.querySelector('.shop-close').onclick=()=>dialog.close();dialog.showModal()});
 }
