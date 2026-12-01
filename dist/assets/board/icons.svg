@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="home" viewBox="0 0 24 24"><path d="m3 10 9-8 9 8v11h-6v-7H9v7H3Z"/></symbol>
+<symbol id="board" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h12"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="plaza" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+<symbol id="profile" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M3 21c0-7 18-7 18 0"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol></defs></svg>

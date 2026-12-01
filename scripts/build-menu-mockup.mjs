@@ -14,7 +14,7 @@ await cp(studioFiles, studioOutput, {
   filter: file => !file.endsWith('.mjs'),
 });
 const writes = new Map([...pages].map(([route, html]) => [route.slice(1), html]));
-writes.set('index.html', pages.get('/main.html'));
+writes.set('index.html', await readSource('assets/board/home.html'));
 writes.set('app.js', navigationApp);
 writes.set('navigation-guide.mjs', guide);
 for (const file of ['about.html', 'collection.html', 'map.html', 'loading.html', '404.html']) {
