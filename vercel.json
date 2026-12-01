@@ -39,6 +39,11 @@
   ],
   "redirects": [
     {
+      "source": "/main.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
       "source": "/programs.html",
       "destination": "/main.html",
       "permanent": true
