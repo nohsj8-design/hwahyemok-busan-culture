@@ -189,9 +189,8 @@ function plazaPage(){
   page('BUSAN METAVERSE !!','부산 월드',`<div class="split plaza-layout"><section>${plaza()}</section><aside>${sideList('전광판 상영 순서 · 시연 예시',sorted().slice(0,4))}</aside></div>`);
 }
 function performancePage(){
-  const artist=posts.find(p=>p.id==='example-0');if(!artist)return page('이달의 공연','공연','<p>공연 안내를 준비하고 있습니다.</p>');
-  page('이달의 공연','공연',`<div class="concert"><section><small>12월의 아티스트 · 예시</small><h2>겨울 바다, 골목 라이브</h2><p class="concert-artist">${escape(artist.author)}</p><dl><dt>일정</dt><dd>12월 20일 오후 6시 (예시)</dd><dt>장소</dt><dd>부산 서면 예시 공연장</dd><dt>입장</dt><dd>무료 · 선착순 (예시)</dd><dt>대표작</dt><dd>${escape(artist.title)}</dd></dl><p>발표용 공연 시나리오입니다.</p><div class="actions">${link('post',{id:artist.id},'대표작 보기')}${link('profile',{author:artist.author},'아티스트 프로필')}</div></section></div>
-  <div class="bottom-panels"><div class="desktop-feature">${group('대표작',`<a href="${url('post',{id:artist.id})}">${paper(artist)}<strong>${escape(artist.title)}</strong></a>`)}</div><div class="partner-panel">${group('후원 파트너 · 예시','<p class="partner">예시 카페 A · 음료 후원</p><p class="partner">예시 구청 문화과 · 장소 협력</p>')}</div>${sideList('다음 달 후보 · 예시',sorted().filter(p=>p.demo&&p.id!==artist.id).slice(0,3))}</div>`);
+ const artist=posts.find(p=>p.id==='example-0');if(!artist)return page('이달의 공연','공연','<p>공연 안내를 준비하고 있습니다.</p>');
+ page('이달의 공연','',`<section class="performance-overview"><header class="performance-title"><small>12월 · 공연 예시</small><h2>겨울 바다, 골목 라이브</h2><a href="${url('profile',{author:artist.author})}">${escape(artist.author)} ↗</a></header><div class="performance-info"><dl><dt>일시</dt><dd>12월 20일 오후 6시</dd><dt>장소</dt><dd>부산 서면 예시 공연장</dd><dt>입장</dt><dd>무료 · 선착순</dd></dl><div class="performance-links"><a class="hot" href="${url('post',{id:artist.id})}">대표작 보기 ↗</a><a href="${url('profile',{author:artist.author})}">아티스트 프로필</a></div></div></section><div class="performance-details"><section class="performance-support"><h2>함께하는 상점 <small>가상 후원</small></h2><div><strong>물결다방</strong><span>부산 영도구 · 음료 지원</span></div><div><strong>사이드비 레코드</strong><span>부산 부산진구 · 음악 큐레이션</span></div><div><strong>소소한 흙</strong><span>부산 수영구 · 기념 소품 지원</span></div></section>${sideList('다음 달 후보 · 예시',sorted().filter(p=>p.demo&&p.id!==artist.id).slice(0,3))}</div>`);
 }
 
 function render(){
