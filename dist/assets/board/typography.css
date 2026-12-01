@@ -1,0 +1,5 @@
+@font-face { font-family: 'BusanDandiMyeongjo'; src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l-2/l/부산단디명조L.woff2') format('woff2'); font-weight: 300; font-display: swap; }
+@font-face { font-family: 'BusanDandiMyeongjo'; src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l-2/l/부산단디명조M.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'BusanDandiMyeongjo'; src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l-2/l/부산단디명조B.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+body, button, input, textarea, select, .wk-rank, .weekly-rank { font-family: 'BusanDandiMyeongjo', 'Batang', serif; }
+footer .font-credit a { text-decoration: underline; text-underline-offset: .18em; }
