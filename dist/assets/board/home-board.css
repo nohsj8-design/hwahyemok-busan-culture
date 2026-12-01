@@ -73,3 +73,4 @@
 .culture-calendar::before,.culture-calendar::after{content:"";position:absolute;top:-5px;width:4px;height:10px;border-radius:3px;background:#a69484;z-index:1}.culture-calendar::before{left:16px}.culture-calendar::after{right:16px}
 .culture-calendar>i{width:6px;height:6px;border-radius:2px;background:#dfd4ca}.culture-calendar>i:nth-last-child(2){background:#f04432}
 @media(max-width:767px){.culture-news{padding:20px!important}.culture-news-vacant{min-height:205px;padding-inline:0}.culture-news-heading h2{font-size:18px}}
+footer .data-credit{font-size:11px;line-height:1.7;color:var(--muted);margin-top:8px}footer .data-credit a{text-decoration:underline;text-underline-offset:3px}
