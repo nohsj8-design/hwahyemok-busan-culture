@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>화혜목 — 부산 월드</title>
 <link rel="icon" href="/assets/hwahyemok-logo.png">
-<link rel="canonical" href="https://hwahyemok-busan-culture.vercel.app/worlds/seomyeon/index.html">
+<link rel="canonical" href="https://hwahyemok-busan-culture.vercel.app/worlds/busan/index.html">
 <meta name="description" content="부산탑을 모티프로 재창작한 3D 광장. 아바타로 걷고 연주하고 그릴 수 있습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,8 +18,10 @@
   "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
 } }
 </script>
+<script>if(/[?&]from=/.test(location.search))document.documentElement.style.background="#0c0d10";</script>
 </head>
 <body>
+<script src="js/taxicover.js"></script>
 <div id="stage"></div>
 
 <section id="loading" aria-labelledby="entry-title"><div class="entry-copy"><div class="entry-marks"><img src="/assets/hwahyemok-logo.png" alt="화혜목" width="52" height="52"><img src="/assets/design/emblems/emblem-seomyeon.svg" alt="서면 월드" width="52" height="52"></div><p class="entry-brand">화혜목 / FIRST WORLD</p><h1 id="entry-title">현대로 넘어온<br>서면 로터리 부산탑</h1><p class="entry-era">부산의 기억 → 오늘의 창작</p><p class="entry-caption">인디 · 거리예술 / 1인용 3D 체험</p><div class="entry-line" aria-hidden="true"></div><p class="ld-sub" role="status">3D 광장을 준비하고 있습니다…</p><button id="entry-start" type="button" disabled>광장 준비 중</button><a class="entry-back" href="/main.html" target="_top">MAIN으로 돌아가기 ↗</a><p class="entry-note">부산탑을 모티프로 재창작한 가상 공간입니다.<br>남긴 작품은 이 브라우저에만 저장됩니다.</p></div></section>
@@ -47,6 +49,8 @@
   <button id="action" class="hidden"></button>
 
   <div id="emotes">
+    <button class="emo" id="sitBtn" title="앉기 (C)">🪑<span>앉기</span></button>
+    <button class="emo" id="chatBtn" title="말하기 (T)">💬<span>말하기</span></button>
     <button class="emo" data-e="bow">🙇<span>인사</span></button>
     <button class="emo" data-e="lie" id="lieBtn">🛌<span>눕기</span></button>
     <button class="emo" data-e="jump">⤴<span>점프</span></button>
@@ -61,6 +65,9 @@
 </div>
 
 <div id="dock" class="hidden"></div>
+
+<form id="chatbar" class="hidden" autocomplete="off"><input id="chatIn" type="text" maxlength="40" placeholder="가까이 있는 사람에게 말하기 (40자, Esc 닫기)" enterkeyhint="send"><button type="submit">보내기</button></form>
+<div id="chatlog" class="hidden"><button id="chatFold" type="button">대화</button><ul id="chatLines"></ul></div>
 
 <div id="panel" class="hidden">
   <div class="sheet">

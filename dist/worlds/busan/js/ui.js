@@ -68,10 +68,12 @@ $('panel').addEventListener('pointerdown', (e) => { if (e.target === $('panel') 
 /* ---------- 말풍선 (3D 위치를 화면에 붙인다) ---------- */
 const bubbles = [];
 const v3 = new THREE.Vector3();
-export function bubble(text, getPos, seconds = 3, cls = '', maxDist = 0) {
+/** opt: { hear: () => 듣는 사람 자리, range: 그 거리 안에서만 보이고 멀수록 옅어진다 (R13 대화), small: 이름 뒤 작은 글 (예: '예시') } */
+export function bubble(text, getPos, seconds = 3, cls = '', maxDist = 0, opt = {}) {
   const node = el('div', { class: 'bubble ' + cls, text });
+  if (opt.small) node.appendChild(el('small', { text: opt.small }));
   $('bubbles').appendChild(node);
-  const b = { node, getPos, maxDist, until: seconds > 0 ? performance.now() + seconds * 1000 : Infinity };
+  const b = { node, getPos, maxDist, tag: cls.split(' ').includes('tag'), hear: opt.hear || null, range: opt.range || 0, until: seconds > 0 ? performance.now() + seconds * 1000 : Infinity };
   bubbles.push(b);
   return { remove() { b.until = 0; }, set(t) { node.textContent = t; } };
 }
@@ -83,9 +85,23 @@ export function updateBubbles(camera) {
     const p = b.getPos();
     const far = b.maxDist > 0 && p.distanceTo(camera.position) > b.maxDist;      // 멀리 있는 이름표는 숨긴다 (화면이 지저분하지 않게)
     v3.copy(p).project(camera);
-    const vis = !far && v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1;
+    let fade = 1;
+    if (b.hear) { const q = b.hear(), d = Math.hypot(p.x - q.x, p.z - q.z), R = typeof b.range === 'function' ? b.range(p, q) : b.range; fade = d > R ? 0 : Math.min(1, (R - d) / (R * 0.3)); }      // range 는 함수일 수 있다 (R14 아지트: 안의 말은 바깥에 6m 까지만)      // R14: 끝 30% 에서만 옅어진다 (가까이서는 바탕이 비치지 않게)      // 가까울수록 또렷하게, 범위 밖은 보이지 않는다
+    let vis = !far && fade > 0 && v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1;
+    if (vis && w <= 640 && b.tag && (v3.x * 0.5 + 0.5) * w < 84) vis = false;      // R14: 휴대폰에서 왼쪽 단추 줄과 겹치는 이름표는 숨긴다
+    if (b.hear) b.node.style.opacity = fade.toFixed(2);
     b.node.style.display = vis ? '' : 'none';
-    if (vis) { b.node.style.left = ((v3.x * 0.5 + 0.5) * w) + 'px'; b.node.style.top = ((-v3.y * 0.5 + 0.5) * h) + 'px'; }
+    if (vis) { b.sx = (v3.x * 0.5 + 0.5) * w; b.sy = (-v3.y * 0.5 + 0.5) * h; b.node.style.left = b.sx + 'px'; b.node.style.top = b.sy + 'px'; }
+    b.vis = vis;
+  }
+  /* R14: 이름표끼리 화면에서 겹치면 뒤의 것을 위로 비켜 세운다 (말풍선은 z-index 로 이름표 위에) */
+  const tags = bubbles.filter((q) => q.vis && q.tag).sort((a, c) => c.sy - a.sy), placed = [];
+  for (const q of tags) {
+    const hw = (q.node.offsetWidth || 80) / 2 + 4;
+    let y = q.sy;
+    for (let k = 0; k < 6; k++) { const hit = placed.find((o) => Math.abs(o.x - q.sx) < o.hw + hw && Math.abs(o.y - y) < 22); if (!hit) break; y = hit.y - 23; }
+    if (y !== q.sy) q.node.style.top = y + 'px';
+    placed.push({ x: q.sx, y, hw });
   }
 }
 
@@ -161,14 +177,12 @@ export function showGate({ onEnter, onLook, onBig, start }) {
         ], P.role, (v) => { P.role = v; }, 'big'),
       );
     } else if (step === 1 && P.role === 'music') {
-      card.append(el('p', { class: 'gate-lead', text: '악기마다 낼 수 있는 음은 빠짐없이 열려 있습니다. 누르는 대로 소리가 납니다.' }));
-      for (const grp of ['건반', '현악', '관악', '타악']) {
-        card.append(row(grp, choice(INSTRUMENTS.filter((i) => i.group === grp), P.inst, (v) => { P.inst = v; }, 'chips')));
-      }
+      card.append(el('p', { class: 'gate-lead', text: '어떤 악기든 자판 A부터 K까지가 도레미파솔라시도입니다. 화면의 칸을 눌러도 됩니다.' }));
+      card.append(choice(INSTRUMENTS, instOf(P.inst).id, (v) => { P.inst = v; }, 'chips'));
     } else if (step === 1) {
       card.append(
-        el('p', { class: 'gate-lead', text: '주로 쓰는 재료를 고릅니다. 화실에서는 모든 재료를 다 쓸 수 있습니다.' }),
-        choice(MEDIA, P.medium, (v) => { P.medium = v; }, 'cards'),
+        el('p', { class: 'gate-lead', text: '주로 쓰는 재료를 고릅니다. 화실에서는 연필·붓·크레파스·지우개를 다 쓸 수 있습니다.' }),
+        choice(MEDIA, mediumOf(P.medium).id, (v) => { P.medium = v; }, 'cards'),
       );
     } else if (step === 2) {
       // 주인공은 시민과 같은 3D 캐릭터 일곱 가운데 하나 (예전 도형 아바타의 체형·머리·옷 색 고르기는 뺐다)

@@ -9,6 +9,8 @@ import { buildWorld } from './world.js';
 import { buildTower } from './tower.js';
 import { buildProps } from './props.js';
 import { buildTraffic } from './traffic.js';
+import { taxiSign } from '../../taxi.js';
+import { hangoutKit, membersFrom, toWorld, MAT } from '../../hangout.js';
 import { buildBirds } from './birds.js';
 import { buildLights } from './lights.js';
 import { buildXmas } from './xmas.js';
@@ -74,10 +76,108 @@ function build(api) {
   world.obstacles.push({ x: 0, z: 0, r: R.towerBlock });
   props.stations.push({ id: 'tower', pos: tower.plaquePos, r: 3, label: '탑 표석 읽기 · 소원 빌기' });
   const traffic = buildTraffic(scene, props.tramStopA);
+  /* R12: 택시 승강장. 서면역 출구 쪽(325도) 로터리 바깥 인도의 차도 가장자리. 택시는 바깥 차로를 로터리 방향(반시계)으로 돌아와 선다 */
+  const TX_A = deg(325), TX_R = R.lanes[2] + 0.4;
+  { const sp = polar(73.6, TX_A + deg(2.2)); scene.add(taxiSign(sp.x, 0, sp.z, Math.atan2(-sp.x, -sp.z), { glow: 0.6 })); }      // 판이 차도(로터리 안쪽)를 본다
+  const taxiPath = Array.from({ length: 21 }, (_, i) => { const a = TX_A + deg(24) - deg(48) * i / 20; return [Math.cos(a) * TX_R, Math.sin(a) * TX_R]; });
   const birds = buildBirds(scene, []);
 
   let instCars = null, instBirds = null, photos = null, night2 = null, skyline = null, batchStats = null;
+  /* R13: 앉을 곳 — 광장 벤치, 탑 화단 둘레 돌 턱(0.42m, 새로), 광장 단 끝(차도보다 0.28m 높다, 발은 아래로).
+   * 부산탑 아래 기단은 화단 안쪽이라 걸어 들어가지 않는다 (화단 턱이 그 자리를 맡는다) */
+  const CURB_R = 11.05;
+  { const ring = new THREE.Mesh(new THREE.RingGeometry(CURB_R - 0.27, CURB_R + 0.27, 96).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x8e8a84, roughness: 0.75 }));
+    ring.position.y = R.y + 0.42; ring.receiveShadow = true; scene.add(ring);
+    const side = new THREE.Mesh(new THREE.CylinderGeometry(CURB_R + 0.27, CURB_R + 0.27, 0.42, 96, 1, true), new THREE.MeshStandardMaterial({ color: 0x6f6b66, roughness: 0.85 }));
+    side.position.y = R.y + 0.21; side.receiveShadow = true; scene.add(side); }
+  const ledges = [
+    { kind: 'seat', circle: { x: 0, z: 0, r: CURB_R + 0.2 }, h: 0.42 },
+    { kind: 'step', circle: { x: 0, z: 0, r: R.plaza }, h: R.y - 0.02 },
+  ];
+  /* ---------- R14 아지트: 예술방 ----------
+   * 광장 가장자리(245도, 탑에서 41.5m)의 단층 정자형 공간. 폭 8m · 깊이 5m · 높이 3.2m, 앞면(탑 쪽)은 활짝 열려 부산탑이 보인다.
+   * 나무 기둥, 유리 천창이 난 지붕(두께 0.22m, 처마 0.4m), 두께 0.3m 의 뒤·옆벽(바깥은 나무 살). 안쪽 벽에 액자 여섯:
+   * 뒤벽 넷은 사이트의 예시 예술가 그림, 오른쪽 벽 둘은 이용자가 화실에서 '예술방에 걸기'로 남긴 그림 자리.
+   * 낮은 탁자와 방석 넷, 왼쪽 벽 긴 소파, 오른쪽 작업 탁자. 불빛은 펜던트·전구 줄 (빛나는 재질) */
+  const AR_A = deg(245), AR = { x: Math.cos(AR_A) * 41.5, z: Math.sin(AR_A) * 41.5 };
+  const AR_ROT = Math.atan2(-AR.x, -AR.z);      // 지역 +z = 탑 쪽 (열린 앞면)
+  const artroom = new THREE.Group(); artroom.position.set(AR.x, R.y, AR.z); artroom.rotation.y = AR_ROT; scene.add(artroom);
+  const AK = hangoutKit(artroom, { y: 0 });
+  const W = 8, D = 5, HT = 3.2, T = 0.3;
+  AK.box(W, 0.07, D, MAT.woodLight, 0, 0, 0, { cast: false });      // 나무 바닥 (잔디 위로 조금 올라온다)
+  AK.box(W + T, HT, T, MAT.plaster, 0, 0, -D / 2);      // 뒤벽
+  for (const sx of [-1, 1]) AK.box(T, HT, 3.0, MAT.plaster, sx * W / 2, 0, -D / 2 + 1.5);      // 옆벽 (뒤에서 3m 까지, 그 앞은 열림)
+  AK.box(W + T, 0.14, 0.06, MAT.woodDark, 0, 0, -D / 2 + T / 2 + 0.03); for (const sx of [-1, 1]) AK.box(0.06, 0.14, 3.0, MAT.woodDark, sx * (W / 2 - T / 2 - 0.03), 0, -D / 2 + 1.5);      // 걸레받이
+  for (let x = -W / 2; x <= W / 2 + 1e-6; x += 0.42) AK.box(0.07, HT - 0.1, 0.05, MAT.wood, x, 0.05, -D / 2 - T / 2 - 0.03);      // 뒤벽 바깥 나무 살 (빈 면이 보이지 않게)
+  for (const sx of [-1, 1]) for (let z = -D / 2; z <= -D / 2 + 3.0 + 1e-6; z += 0.42) AK.box(0.05, HT - 0.1, 0.07, MAT.wood, sx * (W / 2 + T / 2 + 0.03), 0.05, z);
+  for (const [x, z] of [[-W / 2 + 0.1, D / 2 - 0.15], [W / 2 - 0.1, D / 2 - 0.15], [-W / 2 + 0.1, -D / 2 + 3.0], [W / 2 - 0.1, -D / 2 + 3.0]]) AK.box(0.24, HT, 0.24, MAT.woodDark, x, 0, z);      // 나무 기둥
+  // 지붕: 천창(3 × 1.8m) 둘레 네 판 + 천창 유리 + 처마 띠
+  const RW = W + 0.8, RD = D + 0.8, SKW = 3, SKD = 1.8, RT = 0.22;
+  AK.box(RW, RT, (RD - SKD) / 2, MAT.woodDark, 0, HT, -RD / 2 + (RD - SKD) / 4 + 0.2); AK.box(RW, RT, (RD - SKD) / 2, MAT.woodDark, 0, HT, RD / 2 - (RD - SKD) / 4 + 0.2);
+  for (const sx of [-1, 1]) AK.box((RW - SKW) / 2, RT, SKD, MAT.woodDark, sx * (SKW / 2 + (RW - SKW) / 4), HT, 0.2);
+  AK.box(SKW, 0.04, SKD, MAT.glass, 0, HT + 0.12, 0.2, { cast: false });
+  for (const x of [-SKW / 2, 0, SKW / 2]) AK.box(0.06, 0.08, SKD, MAT.wood, x, HT + 0.1, 0.2);
+  AK.box(RW, 0.3, 0.06, MAT.wood, 0, HT - 0.08, RD / 2 + 0.2);      // 앞 처마 띠
+  // 불빛
+  for (const x of [-2.2, 0, 2.2]) AK.pendant(x, HT, -0.3, 0.75);
+  AK.lights([[-W / 2 + 0.1, HT - 0.12, D / 2 - 0.15], [0, HT - 0.12, D / 2 - 0.15], [W / 2 - 0.1, HT - 0.12, D / 2 - 0.15]], { sag: 0.22 });
+  AK.lamp(-W / 2 + 0.6, -D / 2 + 0.6);
+  // 앉을 곳: 낮은 탁자 + 방석 넷 / 왼쪽 벽 긴 소파 / 오른쪽 작업 탁자 + 의자 둘
+  AK.lowTable(-0.6, 0.5, 1.3, 0.75);
+  AK.cushion(-0.6, -0.35, 0); AK.cushion(-0.6, 1.35, Math.PI); AK.cushion(-1.75, 0.5, Math.PI / 2); AK.cushion(0.55, 0.5, -Math.PI / 2);
+  AK.sofa(-W / 2 + 0.6, -0.4, Math.PI / 2, 2.4, { m: MAT.fabric });
+  AK.box(1.6, 0.05, 0.8, MAT.woodLight, 2.5, 0.72, -0.35); for (const [dx, dz] of [[-0.7, -0.32], [0.7, -0.32], [-0.7, 0.32], [0.7, 0.32]]) AK.box(0.05, 0.72, 0.05, MAT.woodDark, 2.5 + dx, 0, -0.35 + dz, { cast: false });      // 작업 탁자 (앉으면 탑과 방 안을 본다)
+  AK.tables.push({ x: 2.5, z: -0.35, h: 0.77 }, { x: 2.1, z: -0.35, h: 0.77 }, { x: 2.9, z: -0.35, h: 0.77 });
+  AK.chair(2.1, -1.0, 0); AK.chair(2.9, -1.0, 0);
+  // 액자: 뒤벽 넷 = 예시 예술가 (사이트_에셋 그림), 오른쪽 벽 둘 = 이용자 그림 자리
+  const texL = new THREE.TextureLoader();
+  const ART = [['noeul', '노을', '음악'], ['chaea', '채아', '그림'], ['ian', '이안', '공예'], ['hangyeol', '한결', '음악']];
+  ART.forEach(([id, nm, field], i) => {
+    const t = texL.load('assets/artroom/artist_' + id + '.webp'); t.colorSpace = THREE.SRGBColorSpace;
+    const x = -2.85 + i * 1.9;
+    AK.frame(x, 1.8, -D / 2 + T / 2 + 0.04, 0, 1.45, 0.81, t);
+    AK.label('예시 · ' + nm + ' · ' + field, x, 1.18, -D / 2 + T / 2 + 0.04, 0, { w: 1.1, h: 0.2, size: 52 });
+  });
+  const mine = [0, 1].map((k) => AK.frame(W / 2 - T / 2 - 0.04, 1.75, -1.85 + k * 1.5, -Math.PI / 2, 1.0, 1.0, null));
+  const blankTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#f3eee4'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#c9bca4'; g.lineWidth = 4; g.setLineDash([10, 8]); g.strokeRect(18, 18, 220, 220); g.fillStyle = '#7a6e5c'; g.font = '500 24px "Noto Sans KR", sans-serif'; g.textAlign = 'center'; g.fillText('여기에 당신의', 128, 118); g.fillText('그림이 걸립니다', 128, 152); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const refreshArtroom = () => {      // 이용자가 '예술방에 걸기'로 남긴 그림 (최근 둘, 이 브라우저에만 저장)
+    const hung = (api.save.items || []).filter((it) => it.state === 'artroom').slice(-2);
+    mine.forEach((f, k) => {
+      const it = hung[k], m = f.pic.material;
+      if (!it) { m.map = blankTex; m.emissiveMap = blankTex; m.emissive = new THREE.Color(0xffffff); m.emissiveIntensity = 0.12; m.needsUpdate = true; return; }
+      const img = new Image(); img.onload = () => { const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; m.map = t; m.emissiveMap = t; m.emissive = new THREE.Color(0xffffff); m.emissiveIntensity = 0.25; m.needsUpdate = true; }; img.src = it.data;
+    });
+  };
+  refreshArtroom();
+  AK.label('예술방', -W / 2 + 0.1, 2.3, D / 2 - 0.02, 0, { w: 0.7, h: 0.2 });      // 앞 왼쪽 기둥의 작은 판
+  toWorld(AK, artroom);
+  const toW = (lx, lz) => ({ x: AR.x + lx * Math.cos(AR_ROT) + lz * Math.sin(AR_ROT), z: AR.z - lx * Math.sin(AR_ROT) + lz * Math.cos(AR_ROT) });
+  for (let lx = -W / 2; lx <= W / 2; lx += 0.8) { const q = toW(lx, -D / 2); world.obstacles.push({ x: q.x, z: q.z, r: 0.45 }); }
+  for (const sx of [-1, 1]) for (let lz = -D / 2; lz <= -D / 2 + 3; lz += 0.8) { const q = toW(sx * W / 2, lz); world.obstacles.push({ x: q.x, z: q.z, r: 0.45 }); }
+  const ARTROOM = { id: 'artroom', name: '예술방', root: artroom, zone: { x: AR.x, z: AR.z, w: W + 0.6, d: D + 0.6, rot: AR_ROT }, seats: AK.seats, tables: AK.tables };
+  const arSpot = toW(0.9, 1.5);
+
+  const towardTower = (x, z) => Math.atan2(-x, -z);
+  const arcAt = (deg0) => Math.PI / 2 - deg(deg0);      // 광장 각도(도) → 그 자리에서 바깥을 보는 방향
   const M = {
+    hangouts: [ARTROOM],
+    refreshArtroom,
+    spots: { artroom: { name: '서면 예술방', x: arSpot.x, y: R.y, z: arSpot.z, face: AR_ROT + 0.3, cam: { yaw: AR_ROT + Math.PI + 0.7, pitch: 0.02, dist: 3.6 } } },
+    ledges,
+    noSit: (x, z) => { const r = Math.hypot(x, z); if (r >= R.plaza && r < R.roadOut) return true; const st = streetOf(x, z); return !!st && r > 82 && Math.abs(st.lt) <= 12.6; },      // 전차 길·찻길
+    sitFace: (x, z) => (Math.hypot(x, z) < R.plaza ? towardTower(x, z) : null),      // 광장에서는 탑을 본다
+    groundKind: () => 'stone',
+    visitors: [
+      { place: { type: 'list', members: membersFrom(AK, [0, 1, 2, 3]) }, names: ['종이배', '달무리', '귤껍질', '자전거'],      // R14: 예술방으로 옮긴 무리 (방석 넷)
+        lines: [[0, '여기서 보니까 탑이 액자 같아'], [1, '뒤에 걸린 노을 그림, 서면 광장이네'], [2, '나도 그림 하나 그려서 저기 걸어 볼까'], [3, '오른쪽 빈 액자에 걸 수 있대'], [0, '천창으로 별 보인다'], [1, '다음엔 각자 작품 들고 와서 보여 주자']],
+        welcome: '어서 와요, 방석 하나 비어 있어요' },
+      { place: { type: 'arc', x: 0, z: 0, r: CURB_R + 0.2, a0: arcAt(196), da: -0.075, mode: 'sit', seatH: 0.42, out: 0.1, y: R.y }, names: ['연필깎이', '초록불', '은박'],
+        lines: [[0, '방금 그 기타 버스킹 들었어? 끝 소절 좋더라'], [1, '응, 탑 불빛이랑 잘 어울렸어'], [2, '게시판에 그 사람 영상 올라왔던데, 링크 봤어요?'], [0, '아직! 이따 같이 보자'], [1, '자유 벽에 누가 그림 걸어 놨더라'], [2, '밤에 보니까 색이 더 진해 보여']],
+        welcome: '어서 와요, 여기 탑 잘 보여요' },
+      { place: { type: 'arc', x: 0, z: 0, r: R.plaza, a0: arcAt(168), da: -0.018, mode: 'sitstep', seatH: R.y - 0.02, out: 0.3, y: 0.02 }, names: ['해무', '낮달'],
+        lines: [[0, '차 소리 들으면서 앉아 있는 것도 나쁘지 않네'], [1, '서면은 밤이 제일 예쁜 것 같아'], [0, '내일 공연 영상 게시판에 추천해 둘게'], [1, '전차 지나간다, 저거 타 봤어?']],
+        welcome: '어서 와요, 여기 앉아요' },
+    ],
     world, tower, props, traffic, birds,
     env: world,                                  // env.cur: { bloom, exp, night } 를 엔진이 읽는다
     obstacles: world.obstacles, stations: props.stations, stages: props.stages, benches: world.benches,
@@ -91,7 +191,10 @@ function build(api) {
     /** 버스킹 무대로 쓸 공연 자리 (나머지는 지금처럼 풍경 속 연주자). 60도 자리 = 광장 가운데에서 잘 보이는 곳 */
     busk: [0],
     /** 이동 지점 (맵마다 하나): 반대편 서면역 출구(325도) 앞 */
-    portal: { pos: polar(36.6, deg(325)), face: Math.atan2(-polar(1, deg(325)).x, -polar(1, deg(325)).z) },
+    portal: { pos: polar(72.8, deg(325)), face: Math.atan2(-polar(1, deg(325)).x, -polar(1, deg(325)).z),      // R12: 승강장은 로터리 바깥 인도로. 도착 자리는 예전 그대로 (광장 안 서면역 출구 앞)
+      arrive: { ...polar(33.4, deg(325)), face: Math.atan2(-polar(1, deg(325)).x, -polar(1, deg(325)).z) },
+      taxi: { path: taxiPath, stop: TX_R * deg(24) } },
+    taxiCars: () => traffic.vehicles.filter((v) => !v.ridden).map((v) => v.g),
   };
 
   /** 엔진이 효과(fx)와 시민(crowd)을 만든 뒤 부른다. 예전 main.js 의 순서를 그대로 지킨다 */

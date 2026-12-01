@@ -17,12 +17,7 @@
 .bubble.coin:after{display:none}
 
 /* 맵 이동: 떠날 때 덮개, 도착할 때 대기 화면 */
-#travel-cover{position:fixed;inset:0;z-index:200;background:#111410;opacity:0;transition:opacity .4s;display:flex;align-items:center;justify-content:center}
-#travel-cover.on{opacity:1}
-.tc-box,#loading.travel .entry-copy{text-align:center;color:#f4f2eb;font-family:"Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif}
-.tc-kicker{font-size:12px;letter-spacing:.18em;opacity:.6;margin:0 0 10px}
-.tc-name{font-size:26px;font-weight:700;margin:0 0 8px}
-.tc-sub{font-size:14px;opacity:.75;margin:0}
+#loading.travel .entry-copy{text-align:center;color:#f4f2eb;font-family:"Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif}
 #loading.travel{justify-content:center;background:#111410}
 #loading.travel .entry-marks,#loading.travel .entry-brand,#loading.travel .entry-era,#loading.travel .entry-caption,#loading.travel .entry-line,
 #loading.travel #entry-start,#loading.travel .entry-back,#loading.travel .entry-note{display:none}
@@ -32,3 +27,30 @@
 .travel-to{display:flex!important;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 16px!important}
 .travel-to b{font-size:16px}
 .travel-to small{opacity:.7;font-weight:500}
+
+/* ===== R12: 택시 안 화면 (js/taxicover.js) — 맵 사이를 오가는 동안. 새 페이지 로딩 화면도 같은 그림으로 이어진다 ===== */
+.tx-cover{position:fixed;inset:0;z-index:300;background:#0c0d10;opacity:0;transition:opacity .35s;overflow:hidden;font-family:"Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif}
+.tx-cover.on{opacity:1}
+.tx-cover.out{opacity:0;transition:opacity .6s}
+.tx-sky{position:absolute;inset:0;width:100%;height:100%;filter:blur(1.5px)}
+.tx-frame,.tx-frame svg{position:absolute;inset:0;width:100%;height:100%}
+.tx-frame svg{fill:#0c0d10}
+.tx-dash{position:absolute;left:0;right:0;top:58%;height:3px;background:linear-gradient(90deg,transparent 4%,rgba(120,190,255,.55) 18%,rgba(255,196,110,.7) 50%,rgba(120,190,255,.55) 82%,transparent 96%);box-shadow:0 0 14px rgba(255,190,110,.35)}
+.tx-seat{position:absolute;bottom:-6%;width:27%;height:30%;background:linear-gradient(#1c1d22,#121317);border-radius:46% 46% 10% 10%/38% 38% 10% 10%;box-shadow:inset 0 3px 0 rgba(255,255,255,.06),0 -2px 18px rgba(0,0,0,.5)}
+.tx-seat:before{content:'';position:absolute;left:30%;right:30%;top:-24%;height:30%;background:#17181c;border-radius:40% 40% 18% 18%}
+.tx-seat.l{left:5%}.tx-seat.r{right:5%}
+.tx-card{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);width:min(410px,86vw);background:rgba(22,24,30,.94);border:1px solid #2e313b;border-radius:16px;padding:12px 14px 10px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.tx-card .tx-text{margin:0 0 6px;color:#f4f2eb;font-size:clamp(16px,2vw,21px);font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.tx-map svg{display:block;width:100%;height:auto}
+.tx-map .sea{fill:#22364a}
+.tx-map .coast{fill:none;stroke:#7fa3c4;stroke-width:1.2}
+.tx-map .route{fill:none;stroke:#ffd23f;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:1}
+.tx-map circle{fill:#8a8f9c;stroke:#16181d;stroke-width:1}
+.tx-map circle.from{fill:#f4f2eb}
+.tx-map circle.to{fill:#ffd23f}
+.tx-map text{font-size:9px;fill:#e3e7f2;font-weight:700;paint-order:stroke;stroke:#16181d;stroke-width:2.4px}
+@media (max-width:640px){ .tx-card{bottom:3%;padding:10px} .tx-seat{width:34%;height:22%} }
+/* R14: 택시 목록 — 맵마다 '광장 / 아지트' */
+.travel-to{background:rgba(255,255,255,.6);border:1px solid rgba(0,0,0,.08);border-radius:14px}
+.travel-pick{display:flex;gap:6px;margin-top:6px;width:100%}
+.travel-pick .btn{flex:1;min-height:40px;padding:6px 10px!important}

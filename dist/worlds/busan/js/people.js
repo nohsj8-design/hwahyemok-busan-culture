@@ -203,6 +203,59 @@ export function makeKeyboard() {
   return g;
 }
 
+/* 연주할 때 앞에 세우는 악기 (R12). 원점은 바닥, 연주자는 -z 쪽에 선다. 단위 m */
+const propM = (color, rough = 0.6, metal = 0) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
+/** 가야금: 바닥에 놓인 긴 몸통(앉아서 탄다, R13), 여덟 줄과 안족 */
+export function makeGayageum() {
+  const g = new THREE.Group(), woodA = propM(0xb98a4a, 0.55), dark = propM(0x3d2714), silk = propM(0xf1ead8, 0.8);
+  const top = new THREE.Group(); top.position.set(-0.15, 0.13, 0.04); top.rotation.set(0.06, 0, 0.04); g.add(top);      // 오른쪽 끝(머리)이 무릎 앞, 왼쪽으로 길게
+  part(top, new THREE.BoxGeometry(1.5, 0.07, 0.3), woodA, 0, 0, 0);
+  part(top, new THREE.BoxGeometry(0.1, 0.1, 0.32), dark, 0.74, 0.02, 0);
+  for (let k = 0; k < 8; k++) {
+    const z = -0.11 + k * 0.031;
+    part(top, new THREE.BoxGeometry(1.44, 0.004, 0.004), silk, 0, 0.042, z);
+    part(top, new THREE.ConeGeometry(0.014, 0.04, 4), silk, -0.1 + k * 0.06, 0.06, z);      // 안족: 비스듬한 줄을 따라 놓인다
+  }
+  for (const x of [-0.75, 0.55]) part(g, new THREE.BoxGeometry(0.06, 0.08, 0.26), dark, x, 0.04, 0.04);      // 낮은 발 둘
+  return g;
+}
+/** 작은 마림바: 나무 음판 여덟(왼쪽이 길다)과 아래 울림통 */
+export function makeMarimba() {
+  const g = new THREE.Group(), bar = propM(0xa8643a, 0.5), frame = propM(0x2b2d33, 0.45, 0.4), tube = propM(0x8f939a, 0.35, 0.6);
+  for (let i = 0; i < 8; i++) {
+    const x = -0.42 + i * 0.12, d = 0.34 - i * 0.018;
+    part(g, new THREE.BoxGeometry(0.1, 0.025, d), bar, x, 0.92, 0);
+    part(g, new THREE.CylinderGeometry(0.026, 0.026, 0.42 - i * 0.03, 10), tube, x, 0.88 - (0.42 - i * 0.03) / 2, 0);
+  }
+  for (const z of [-0.12, 0.12]) part(g, new THREE.BoxGeometry(1.0, 0.03, 0.03), frame, 0, 0.9, z);
+  for (const x of [-0.5, 0.5]) for (const z of [-0.12, 0.12]) part(g, new THREE.BoxGeometry(0.03, 0.9, 0.03), frame, x, 0.45, z);
+  return g;
+}
+/** 장구: 바닥에 가로로 놓인 모래시계 몸통(앉아서 친다, R13), 왼쪽 북편과 오른쪽 채편 */
+export function makeJanggu() {
+  const g = new THREE.Group(), body = propM(0xb0402c, 0.5), skin = propM(0xf3ead2, 0.8), dark = propM(0x3d2714);
+  const half = [new THREE.Vector2(0.21, 0), new THREE.Vector2(0.17, 0.12), new THREE.Vector2(0.06, 0.24), new THREE.Vector2(0.045, 0.3)];
+  for (const s of [-1, 1]) {
+    const lathe = new THREE.LatheGeometry(half, 18); lathe.rotateZ(s * Math.PI / 2); lathe.translate(s * 0.3, 0, 0);      // 가죽면(넓은 쪽)이 바깥, 좁은 허리가 가운데
+    part(g, lathe, body, 0, 0.25, 0);
+    part(g, new THREE.CylinderGeometry(0.235, 0.235, 0.025, 20), skin, s * 0.3, 0.25, 0).rotation.z = Math.PI / 2;
+  }
+  return g;
+}
+/** 바이올린: 원점은 턱 받침, 길이 방향이 +z (앞으로 뻗는다) */
+export function makeViolin() {
+  const g = new THREE.Group(), woodV = propM(0x9a4a22, 0.4), dark = propM(0x1c1512, 0.6), steel = propM(0xd8d4c8, 0.35, 0.6);
+  const s = new THREE.Shape();
+  s.moveTo(0, 0); s.bezierCurveTo(0.11, 0, 0.12, 0.12, 0.075, 0.165); s.bezierCurveTo(0.1, 0.2, 0.1, 0.34, 0, 0.34); s.bezierCurveTo(-0.1, 0.34, -0.1, 0.2, -0.075, 0.165); s.bezierCurveTo(-0.12, 0.12, -0.11, 0, 0, 0);
+  const bodyGeo = new THREE.ExtrudeGeometry(s, { depth: 0.045, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.006, bevelSegments: 2, curveSegments: 14 });
+  bodyGeo.rotateX(Math.PI / 2); bodyGeo.translate(0, 0.0, 0);
+  const body = part(g, bodyGeo, woodV, 0, 0, 0); body.position.set(0, 0.0, 0);
+  part(g, new THREE.BoxGeometry(0.03, 0.012, 0.3), dark, 0, 0.012, 0.42);
+  part(g, new THREE.BoxGeometry(0.03, 0.03, 0.06), woodV, 0, 0.005, 0.6);
+  for (let k = 0; k < 4; k++) part(g, new THREE.BoxGeometry(0.0012, 0.0012, 0.56), steel, (k - 1.5) * 0.007, 0.022, 0.3);
+  return g;
+}
+
 /* ---------- 꼭짓점마다 뼈의 영향 정하기 ---------- */
 function skin(geo, A) {
   const pos = geo.attributes.position.array, n = pos.length / 3, H = A.H, J = A.J;
@@ -420,6 +473,21 @@ function makeBlob(r) {
   return m;
 }
 
+/* 앉는 자세 표 (R13). th: 허벅지(앞으로 들면 -), kn: 무릎 굽힘, ft: 발목, out: 다리 벌림, lean: 상체 숙임, head: 고개,
+ * arm: [들기, 벌리기, 안쪽 돌리기, 팔꿈치, 아래팔 돌리기] (없으면 팔은 그대로), back: 엉덩이를 뒤로 옮기는 양(키 비율) */
+export const SIT_POSE = {
+  sit: { th: -1.5, kn: 1.5, ft: 0.05, out: 0.07, lean: 0.04, head: 0.02, arm: [-0.42, 0.16, 0, 0.95, 0.35], back: 0.12 },      // 벤치: 무릎 90도, 손은 무릎 위
+  sittable: { th: -1.5, kn: 1.5, ft: 0.05, out: 0.08, lean: 0.22, head: 0.04, arm: [-0.42, 0.1, 0.45, 1.5, 0.15], back: 0.1 },      // R14 탁자에 앉기: 팔뚝을 탁자 위에
+  sitroof: { th: -1.5, kn: 0.22, kn2: 0.32, ft: -0.25, out: 0.13, lean: -0.18, head: 0.1, arm: [0.55, 0.32, 0, 0.12, 0.15], back: 0.05 },
+  sitstep: { th: -1.25, kn: 1.85, ft: 0.15, out: 0.1, lean: 0.32, head: -0.12, arm: [-0.7, 0.16, 0.25, 1.75, 0.3], back: 0.1 },      // 계단: 발은 아랫칸, 팔꿈치를 무릎에
+  sitedge: { th: -1.5, kn: 1.35, ft: 0.25, out: 0.08, lean: 0.06, head: 0.12, arm: [0.12, 0.38, 0, 0.25, 0.2], back: 0.06 },     // 끝: 다리를 늘어뜨리고 두 손은 옆을 짚는다
+  sitcross: { th: -1.45, kn: 2.3, ft: 0.4, out: 0.85, lean: 0.12, head: 0.05, arm: [-0.45, 0.2, 0.25, 1.0, 0.4], back: 0.02, up: 0.06 },      // 양반다리
+  sithug: { th: -2.45, kn: 2.55, ft: 0.35, out: 0.14, lean: 0.3, head: 0.15, arm: [-0.55, 0.05, 0.85, 1.45, 0.6], back: 0.06, up: 0.04 },    // 무릎 감싸기
+  sitlean: { th: -1.52, th2: -2.05, kn: 0.04, kn2: 2.05, ft: 0.35, out: 0.12, lean: -0.24, head: 0.05, arm: [0.62, 0.3, 0, 0.1, 0.15], back: 0.1, up: 0.06 },      // 뒤로 손 짚고 기대기: 뻗은 다리는 발뒤꿈치까지 바닥에, 다른 무릎은 세운다 (R14)
+};
+const SIT_KINDS = new Set(Object.keys(SIT_POSE));
+export const FLOOR_SITS = ['sitcross', 'sithug', 'sitlean'];
+
 /* ---------- 한 사람 ---------- */
 const _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _e = new THREE.Euler();
 const viewer = new THREE.Vector3(0, 1e6, 0), viewDir = new THREE.Vector3();
@@ -534,7 +602,11 @@ export function makePerson(look = {}) {
         const hit = Math.max(0, 1 - st.hitT * 5);      // 방금 소리를 낸 순간 (주인공이 직접 연주할 때)
         if (look.gear === 'keys') { aPL = aPR = -0.42 + b2 * 0.03; aOL = aOR = 0.14; aFL = 1.2 + b * 0.06 - hit * 0.1; aFR = 1.2 - b * 0.06 - hit * 0.1; aRL = aRR = 0.12; headX = 0.16 + b * 0.03; lean = 0.07; }
         else if (look.gear === 'wind') { aPL = -0.75; aPR = -0.55; aOL = aOR = 0.18; aYL = aYR = 0.42; aFL = 1.55; aFR = 1.35; aRL = aRR = 0.3; headX = 0.05 + b * 0.03; }      // 두 손을 입 앞으로
-        else if (look.gear === 'stick') { aPL = aPR = -0.5; aOL = aOR = 0.16; aFL = 1.2 - hit * 0.45; aFR = 1.2 - hit * 0.45 * (b > 0 ? 1 : 0.4); aRL = aRR = 0.1; headX = 0.12; }
+        else if (look.gear === 'gayageum') { aPL = aPR = -0.55 + b2 * 0.03; aOL = 0.32; aOR = 0.2; aYL = aYR = 0.3; aFL = 0.75 - hit * 0.1; aFR = 0.8 + b * 0.08 - hit * 0.1; aRL = aRR = 0.4; headX = 0.3; lean = 0.18; }      // 바닥에 앉아 무릎 앞 줄 위에 두 손
+        else if (look.gear === 'flute') { aPL = -0.7; aOL = 0.1; aYL = 1.1; aFL = 1.9; aRL = 0.3; aPR = -0.9; aOR = 0.95; aYR = 0.65; aFR = 1.2; aRR = 0.4; headX = 0.02 + b * 0.02; headY = -0.18; }      // 대금: 두 손을 입 오른쪽으로
+        else if (look.gear === 'violin') { aPL = -1.3; aOL = 0.5; aYL = 0.15; aFL = 1.1; aRL = -0.4; aPR = -0.75 + b * 0.12; aOR = 0.55 + b * 0.25; aYR = 0.4; aFR = 1.15 + b * 0.35 + hit * 0.1; aRR = 0.6; headX = 0.18; headY = 0.25; }      // 바이올린: 왼손은 목, 오른손은 활
+        else if (look.gear === 'janggu') { aPL = aPR = -0.55; aOL = aOR = 0.3; aFL = 1.0 - hit * 0.45; aFR = 1.0 - hit * 0.45 * (b > 0 ? 1 : 0.4); aRL = aRR = 0.1; headX = 0.18; lean = 0.12; }      // 바닥에 앉아 앞에 놓인 장구를 친다
+        else if (look.gear === 'stick' || look.gear === 'marimba') { aPL = aPR = -0.5; aOL = aOR = 0.16; aFL = 1.2 - hit * 0.45; aFR = 1.2 - hit * 0.45 * (b > 0 ? 1 : 0.4); aRL = aRR = 0.1; headX = 0.12; }
         else { aPL = -0.36; aOL = 0.55; aYL = -0.25; aFL = 1.3; aRL = 0.5; aPR = -0.55; aOR = 0.5; aYR = 0.1; aFR = 1.35 + b2 * 0.12 + hit * 0.15; aRR = 1.0; headX = 0.12 + b * 0.04; }
         chestTwist = b * 0.05; hipRoll = b * 0.03;
       } else if (st.mode === 'paint' && still > 0.5) {
@@ -552,18 +624,26 @@ export function makePerson(look = {}) {
         aOL = mix(aOL, 1.15, q); aOR = mix(aOR, 1.15, q); aPL = mix(aPL, 0, q); aPR = mix(aPR, 0, q); aFL = mix(aFL, 0.12, q); aFR = mix(aFR, 0.12, q);
         lean = mix(lean, 0, q); headX = mix(headX, 0, q); hipRoll = mix(hipRoll, 0, q); legOut = mix(legOut, 0.11, q);
       }
-      /* 앉기 (2026-11-16): 'sit' 벤치에 걸터앉기(무릎 굽힘), 'sitroof' 차 지붕 위에 앉기(다리를 앞으로 뻗고 두 손으로 뒤를 짚는다) */
-      const roofSit = st.mode === 'sitroof';
-      st.sitK = mix(st.sitK || 0, (st.mode === 'sit' || roofSit) && !moving ? 1 : 0, Math.min(1, dt * 6));
+      /* 앉기 (R13 넓힘). 모드: 'sit' 벤치·의자 · 'sitstep' 계단·턱(발은 아랫칸) · 'sitedge' 끝에 걸터앉기(다리를 늘어뜨린다)
+       *   · 바닥 셋 'sitcross' 양반다리 · 'sithug' 무릎 감싸기 · 'sitlean' 뒤로 손 짚고 기대기 · 'sitroof' 차 지붕 (2026-11-16)
+       * 가야금·장구는 바닥에 양반다리로 앉아 연주한다. 앉는 높이는 api.seatH (선 자리 기준, m) */
+      const playSit = st.mode === 'play' && (look.gear === 'gayageum' || look.gear === 'janggu');
+      const sitKind = playSit ? 'sitcross' : SIT_KINDS.has(st.mode) ? st.mode : null;
+      st.sitK = mix(st.sitK || 0, sitKind && !moving ? 1 : 0, Math.min(1, dt * 6));
+      if (sitKind) st.sitKind = sitKind;
+      const sk = st.sitKind || 'sit', roofSit = sk === 'sitroof';
       if (st.sitK > 0.01) {
-        const q = st.sitK;
-        thL = mix(thL, -1.5, q); thR = mix(thR, -1.5, q);
-        knL = mix(knL, roofSit ? 0.22 : 1.5, q); knR = mix(knR, roofSit ? 0.32 : 1.5, q);
-        ftL = mix(ftL, roofSit ? -0.25 : 0.05, q); ftR = mix(ftR, roofSit ? -0.2 : 0.05, q);
-        legOut = mix(legOut, roofSit ? 0.13 : 0.07, q);
-        lean = mix(lean, roofSit ? -0.18 : 0.04, q); headX = mix(headX, roofSit ? 0.1 : 0.02, q); hipRoll = mix(hipRoll, 0, q); hipTwist = mix(hipTwist, 0, q); chestTwist = mix(chestTwist, 0, q);
-        if (roofSit) { aPL = mix(aPL, 0.55, q); aPR = mix(aPR, 0.55, q); aOL = mix(aOL, 0.32, q); aOR = mix(aOR, 0.32, q); aFL = mix(aFL, 0.12, q); aFR = mix(aFR, 0.12, q); }      // 두 손으로 뒤를 짚는다
-        else { aPL = mix(aPL, -0.42, q); aPR = mix(aPR, -0.42, q); aOL = mix(aOL, 0.16, q); aOR = mix(aOR, 0.16, q); aFL = mix(aFL, 0.95, q); aFR = mix(aFR, 0.95, q); aRL = mix(aRL, 0.35, q); aRR = mix(aRR, 0.35, q); }      // 두 손을 무릎에
+        const q = st.sitK, P0 = SIT_POSE[sk], swing = sk === 'sitedge' ? Math.sin(st.t * 1.3) * 0.14 : 0;
+        thL = mix(thL, P0.th, q); thR = mix(thR, P0.th2 ?? P0.th, q);
+        knL = mix(knL, P0.kn + swing, q); knR = mix(knR, (P0.kn2 ?? P0.kn) - swing, q);
+        ftL = mix(ftL, P0.ft, q); ftR = mix(ftR, P0.ft, q);
+        legOut = mix(legOut, P0.out, q);
+        lean = mix(lean, P0.lean, q); headX = mix(headX, P0.head, q); hipRoll = mix(hipRoll, 0, q); hipTwist = mix(hipTwist, 0, q); chestTwist = mix(chestTwist, 0, q);
+        if (P0.arm && st.mode !== 'play') {
+          const A0 = P0.arm;
+          aPL = mix(aPL, A0[0], q); aPR = mix(aPR, A0[0], q); aOL = mix(aOL, A0[1], q); aOR = mix(aOR, A0[1], q);
+          aYL = mix(aYL, A0[2], q); aYR = mix(aYR, A0[2], q); aFL = mix(aFL, A0[3], q); aFR = mix(aFR, A0[3], q); aRL = mix(aRL, A0[4], q); aRR = mix(aRR, A0[4], q);
+        }
         hipY = mix(hipY, 0, q);
       }
       if (st.emote) {
@@ -595,9 +675,9 @@ export function makePerson(look = {}) {
       const tall = T.A.H * T.scale * k0;
       rig.rotation.x = -st.lieK * Math.PI / 2;
       // 앉으면 엉덩이가 앉을 자리(벤치 0.45m, 지붕 0m — 둘 다 이 사람이 선 자리 기준)에 닿도록 몸 전체를 내린다. 엉덩이 바닥은 엉덩이 관절보다 키의 약 4% 아래
-      const hipM = T.A.J[HIPS].y * T.scale * k0, seatH = roofSit ? 0 : (api.seatH != null ? api.seatH : 0.45);
-      const sitDrop = (st.sitK || 0) * Math.max(0, hipM - seatH - 0.04 * tall);
-      rig.position.set(0, st.jumpY + st.lieK * 0.08 * tall - sitDrop, st.lieK * 0.5 * tall - (st.sitK || 0) * (roofSit ? 0.05 : 0.12) * tall);
+      const hipM = T.A.J[HIPS].y * T.scale * k0, seatH = roofSit || playSit ? 0 : (api.seatH != null ? api.seatH : 0.45);
+      const sitDrop = (st.sitK || 0) * Math.max(0, hipM - seatH - (0.04 + (SIT_POSE[sk].up || 0)) * tall);      // up: 바닥에 앉을 때 접은 다리가 땅에 묻히지 않게 엉덩이를 조금 올린다
+      rig.position.set(0, st.jumpY + st.lieK * 0.08 * tall - sitDrop, st.lieK * 0.5 * tall - (st.sitK || 0) * SIT_POSE[sk].back * tall);
     },
   };
   return api;

@@ -25,6 +25,11 @@ import { setViewer } from './people.js';
 import { READY_ON, waitReady } from './ready.js';
 import { QUALITY, rememberLight } from './quality.js';
 import { buildPortals, travel, ARRIVE } from './portal.js';
+import { buildTaxiRide } from './taxi.js';
+import { buildSit } from './sit.js';
+import { buildChat } from './chat.js';
+import { buildVisitors } from './visitors.js';
+import { inZone } from './hangout.js';
 import { buildBusking } from './busking.js';
 import { MAPS, pickMap, mapName } from './maps/index.js';
 import * as ui from './ui.js';
@@ -56,6 +61,7 @@ if (ENTRY && !ARRIVING) {
   const note = document.querySelector('#loading .entry-note'); if (note && ENTRY.note) note.replaceChildren(...lines(ENTRY.note));
   const marks = document.querySelectorAll('#loading .entry-marks img'); if (marks[1]) { if (ENTRY.emblem) marks[1].src = ENTRY.emblem; else marks[1].remove(); }
 }
+{ const note = document.querySelector('#loading .entry-note'); if (note) note.append(document.createElement('br'), '광장의 방문자 몇 명은 둘러보기를 돕는 예시 인물입니다.'); }      // R13: 예시 방문자 안내 (정직하게)
 if (ARRIVING) {      // 이동해 오는 길: 대기 화면을 '이동 중' 모습으로 (시작 단추 없이 준비되면 바로 들어간다)
   const ld = $('loading');
   if (ld) { ld.classList.add('travel'); const h = $('entry-title'); if (h) h.textContent = mapName(MAP_ID); const s = ld.querySelector('.ld-sub'); if (s) s.textContent = `${mapName(MAP_ID)}(으)로 이동하는 중…`; }
@@ -186,6 +192,11 @@ if (FROM && M.portal) {
   spawn0.set(p.pos.x + Math.sin(f) * ARRIVE, FLOOR_Y, p.pos.z + Math.cos(f) * ARRIVE); arriveFace = f;
   if (p.arrive) { spawn0.set(p.arrive.x, FLOOR_Y, p.arrive.z); if (p.arrive.face != null) arriveFace = p.arrive.face; }      // 맵이 도착 자리를 따로 정하면 (광안리: 택시에서 내려 물가로) 그곳에서 시작
 }
+/* R14: 사이트에서 그 자리로 바로 (?spot=). 맵이 M.spots 에 자리를 준다. 모르는 이름이면 기본 자리 (오류 없이) */
+const SPOT_ID = QS.get('spot');
+const SPOT = SPOT_ID && M.spots && Object.prototype.hasOwnProperty.call(M.spots, SPOT_ID) ? M.spots[SPOT_ID] : null;
+const SPOT_DIRECT = !!(SPOT && save.entered && !ARRIVING);      // 캐릭터가 이미 있으면 입장 화면의 시작 단추 한 번으로 그 자리에
+if (SPOT) spawn0.set(SPOT.x, SPOT.y ?? FLOOR_Y, SPOT.z);
 const outFace = () => (M.outFace ? M.outFace(player.pos) : (arriveFace ?? M.spawnFace ?? 0));
 const player = { pos: spawn0.clone(), face: 0, target: null, moving: false, stuck: 0, stepT: 0 };
 player.face = outFace();
@@ -223,10 +234,12 @@ const art = buildArt(scene, { walls: M.walls, columns: M.columns }, M.world || {
   onArt: () => { sfx.stamp(); ui.toast('종이를 내려놓았습니다. 건물 전광판에도 걸립니다', true); refreshBag(); },
   onPick: (it) => { sfx.open(); ui.toast(`종이를 주웠습니다 · ${it.title || '무제'} (${it.by})`); refreshBag(); },
   onHang: () => { sfx.stamp(); ui.toast('벽에 걸었습니다', true); refreshBag(); },
+  onArtroom: () => { sfx.stamp(); ui.toast('서면 예술방에 걸었습니다. 오른쪽 벽 액자에 걸립니다', true); refreshBag(); if (M.refreshArtroom) M.refreshArtroom(); },      // R14
 });
 Object.assign(api, { music, art });
 function refreshBag() { $('bagBadge').textContent = art.bagCount(); $('bagBadge').style.display = art.bagCount() ? '' : 'none'; }
 function applyProfile() {
+  P.inst = instOf(P.inst).id; P.medium = mediumOf(P.medium).id;      // 목록에서 빠진 예전 악기·재료는 통기타·붓으로
   avatar.apply(heroLook(P));
   crowd.hideLike(P.char || '06', P.outfit || 0);      // 주인공과 똑같은 시민은 숨긴다
   music.setInstrument(P.inst);
@@ -357,7 +370,7 @@ const KEYMAP = { ArrowUp: 'f', KeyW: 'f', ArrowDown: 'b', KeyS: 'b', ArrowLeft: 
 window.addEventListener('keydown', (e) => {
   if (e.target instanceof HTMLInputElement) return;
   if (e.key === 'Escape') { if (ui.panelOpen()) ui.closePanel(); else if (music.open) music.close(); return; }
-  if (!S.started || ui.panelOpen()) return;
+  if (!S.started || S.taxi || ui.panelOpen()) return;
   if (music.keyDown(e)) { e.preventDefault(); return; }
   const k = KEYMAP[e.code];
   if (k) { keys[k] = true; e.preventDefault(); return; }
@@ -366,6 +379,8 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyM' && P.role === 'music') make();
   if (e.code === 'KeyP' && P.role === 'art') make();
   if (e.code === 'KeyB') art.openBag();
+  if (e.code === 'KeyC') toggleSit();
+  if (e.code === 'KeyT') { chat.show(); e.preventDefault(); }
   if (e.code === 'Digit1') emote('bow');
   if (e.code === 'Digit2') emote('lie');
   if (e.code === 'Digit3' || e.code === 'Space') { emote('jump'); e.preventDefault(); }
@@ -393,6 +408,7 @@ function runUpdate(dt) {
   $('runBtn').classList.toggle('on', !!S.runBtn);
 }
 function playerUpdate(dt) {
+  if (taxiRide && taxiRide.playerOverride(dt)) return;      // 택시에 타러 가는 중
   if (M.playerOverride && M.playerOverride(dt)) return;      // 탈것 (서면: 전차, 차 지붕)
   avatar.group.visible = true;
   if (S.sitting) {      // 벤치에 앉아 있다: 걸으려고 하면(방향키·땅 누르기) 일어난다
@@ -519,35 +535,57 @@ const actions = {
 };
 fx.onPop = () => sfx.pop();
 
-/* ---------- 벤치에 앉기 ---------- */
+/* ---------- 앉기 (R13: 어디서나. C 키·"앉기" 단추. 벤치는 E 로도) ---------- */
 const BENCH_SEAT = 0.45;      // 벤치 앉는 면 높이(m). js/models.js 가 벤치를 3D 모델(landmarks/05, 길이 2.2m)로 바꿔 세운다
 for (const g of M.benches || []) {
   const front = new THREE.Vector3(0, 0, 0.95).applyAxisAngle(new THREE.Vector3(0, 1, 0), g.rotation.y).add(g.position);
   M.stations.push({ id: 'bench', pos: front.setY(FLOOR_Y), r: 1.5, label: '벤치에 앉기', g });
 }
+const sitter = buildSit({ M, groundY, stages: M.stages });
+let visitors = null;      // 예시 방문자 (아래 '대화와 예시 방문자')
 actions.bench = (st) => sitOn(st.g);
-function sitOn(g) {
+function sitOn(g) {      // 벤치 바로 앞에서 E: 그 벤치에 앉는다
+  const ry = g.rotation.y;
+  sitDown({ kind: 'bench', mode: 'sit', x: g.position.x - Math.sin(ry) * 0.08, z: g.position.z - Math.cos(ry) * 0.08, y: groundY(g.position.x, g.position.z), face: ry, seatH: BENCH_SEAT });
+}
+function sitDown(seat) {
   if (music.open) music.close();
   setLie(false); setDance(false);
   player.target = null; marker.visible = false;
-  S.sitting = g;
-  const back = new THREE.Vector3(0, 0, -0.08).applyAxisAngle(new THREE.Vector3(0, 1, 0), g.rotation.y);      // 앉는 면 가운데 (등받이 쪽으로 조금)
-  player.pos.set(g.position.x + back.x, FLOOR_Y, g.position.z + back.z);
-  player.face = g.rotation.y;      // 벤치 앞(광장 가운데)을 본다
-  avatar.seatH = BENCH_SEAT;
-  ui.toast('벤치에 앉았습니다. 걸으면 일어납니다');
+  S.sitting = { ...seat, from: player.pos.clone() };
+  player.pos.set(seat.x, seat.y, seat.z);
+  player.face = seat.face;
+  avatar.seatH = seat.seatH;
+  $('sitBtn').classList.add('on');
+  if (visitors) visitors.onSit(player.pos);
+}
+function toggleSit() {
+  if (!S.started || S.taxi || S.car || S.riding || S.photo) return;
+  if (S.sitting) { standUp(); return; }
+  const seat = sitter.find(player.pos, player.face);
+  if (seat.no) { ui.toast(seat.no); return; }
+  sitDown(seat);
 }
 function standUp() {
-  const g = S.sitting;
-  if (!g) return;
+  const s = S.sitting;
+  if (!s) return;
   S.sitting = null; avatar.seatH = null;
-  const f = new THREE.Vector3(0, 0, 1.0).applyAxisAngle(new THREE.Vector3(0, 1, 0), g.rotation.y);      // 벤치 앞에 선다
-  player.pos.set(g.position.x + f.x, FLOOR_Y, g.position.z + f.z);
+  $('sitBtn').classList.remove('on');
+  const back = s.kind === 'floor' ? player.pos : s.from;      // 바닥이면 그 자리에서, 벤치·턱·끝이면 앉기 전 자리로
+  player.pos.set(back.x, groundY(back.x, back.z), back.z);
 }
 api.standUp = standUp;
+$('sitBtn').onclick = () => { sfx.tick(); toggleSit(); };
+
+/* ---------- 대화와 예시 방문자 (R13: 이 브라우저 안에서만) ---------- */
+const zoneOf = (p) => { for (const H of M.hangouts || []) if (inZone(H.zone, p.x, p.z, p.y)) return H.id; return null; };
+api.zoneOf = zoneOf;
+const chat = buildChat({ ui, player, zoneOf, myName: () => P.nick || '나', headPos: () => avatar.head.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 0.55, 0)), onSend: (t) => { if (visitors) visitors.reply(t); } });      // 말풍선은 앉아도 머리 위
+visitors = buildVisitors({ scene, M, groundY, ui, chat, player, light: QUALITY.light });
 
 /* ---------- 이동 지점과 버스킹 무대 (모든 맵 공통) ---------- */
 const portals = buildPortals(scene, M.portal ? [M.portal] : [], { groundY });
+const taxiRide = M.portal ? buildTaxiRide({ scene, taxi: M.portal.taxi, groundY, player, avatar, cars: M.taxiCars }) : null;      // R12: 택시가 와서 태워 간다 (맵이 길을 주면)
 api.stageLight = M.stageLight || null;
 const busk = buildBusking(api, M.busk);
 actions.busk = (st) => busk.start(st.index);
@@ -558,23 +596,31 @@ function openTravel() {
   sfx.open();
   const list = destinations();
   ui.openPanel('어디로 갈까요?', [
-    ui.el('p', { class: 'muted', text: '고르면 대기 화면을 거쳐 그곳 이동 지점 앞에 도착합니다. 캐릭터와 작품집, 코인은 그대로 이어집니다.' }),
-    ui.el('div', { class: 'travel-list' }, list.map(([id, m]) => ui.el('button', { class: 'btn wide travel-to', onclick: () => goTo(id) }, [ui.el('b', { text: m.name }), m.line ? ui.el('small', { text: m.line }) : null]))),
+    ui.el('p', { class: 'muted', text: '고르면 택시가 와서 태워 갑니다. 요금은 없습니다. 캐릭터와 작품집, 코인은 그대로 이어집니다.' }),
+    ui.el('div', { class: 'travel-list' }, list.map(([id, m]) => ui.el('div', { class: 'travel-to' }, [      // R14: 맵 이름 아래 '광장 / 아지트' 둘 중 고른다
+      ui.el('b', { text: m.name }), m.line ? ui.el('small', { text: m.line }) : null,
+      ui.el('div', { class: 'travel-pick' }, [ui.el('button', { class: 'btn', text: '광장', onclick: () => goTo(id) }), m.hangout ? ui.el('button', { class: 'btn', text: m.hangout.name, onclick: () => goTo(id, m.hangout.id) }) : null]),
+    ]))),
   ]);
 }
-function goTo(id) {
+function goTo(id, spot = null) {
   ui.closePanel();
   busk.end(false);
   persist();
-  S.started = false;
   ui.setAction(null);
-  travel(id, MAP_ID, `${mapName(id)}(으)로 이동`);
+  if (music.open) music.close();
+  setDance(false); setLie(false);
+  player.target = null; marker.visible = false;
+  if (taxiRide) { S.taxi = true; taxiRide.start(() => { S.started = false; travel(id, MAP_ID, spot); }); return; }      // 택시가 와서 서고, 타면 출발 (누르면 바로 넘어간다)
+  S.started = false;
+  travel(id, MAP_ID, spot);
 }
 api.goTo = goTo;
 
 function stationUpdate() {
   if (M.stationFirst && M.stationFirst()) return;      // 탈것에 타 있을 때 (서면)
-  if (S.sitting) { ui.setAction('일어나기', () => standUp()); return; }
+  if (S.taxi) { ui.setAction(null); return; }
+  if (S.sitting) { ui.setAction(null); return; }      // 일어나기는 '앉기' 단추·C 키·걷기로
   if (!S.started || S.photo || music.open) { ui.setAction(null); return; }
   if (M.stationMid && M.stationMid()) return;          // 전차·지나가는 차 (서면)
   // 발밑의 종이가 먼저
@@ -612,7 +658,7 @@ function showUpdate(dt) {
       ui.bubble(CHEERS[Math.floor(Math.random() * CHEERS.length)], () => new THREE.Vector3(w.x, FLOOR_Y + 2.6, w.z), 2.2);
     }
   }
-  avatar.setMode(S.car ? 'sitroof' : S.sitting ? 'sit' : S.lying ? 'lie' : music.open ? 'play' : S.dancing ? 'dance' : ui.panelOpen() && ui.panelTitle() === '화실' ? 'paint' : null);
+  avatar.setMode(S.car ? 'sitroof' : S.sitting ? S.sitting.mode : S.lying ? 'lie' : music.open ? 'play' : S.dancing ? 'dance' : ui.panelOpen() && ui.panelTitle() === '화실' ? 'paint' : null);
 }
 
 /* ---------- 사진 ---------- */
@@ -694,6 +740,14 @@ function enter(arrived) {
   cam.yaw = player.face + Math.PI; cam.pitch = CAM0.pitch; cam.dist = CAM0.dist;      // 주인공 뒤에서 같은 쪽을 본다
   if (arrived) camArrive();
   api.restoreNameTag();
+  if (SPOT) {      // 그 아지트 자리에 서서, 안과 바깥 풍경이 함께 보이는 구도
+    if (SPOT.enter) SPOT.enter();
+    player.pos.set(SPOT.x, SPOT.y ?? groundY(SPOT.x, SPOT.z), SPOT.z); player.face = SPOT.face; player.target = null;
+    avatar.group.position.copy(player.pos); avatar.group.rotation.y = player.face;
+    const c = SPOT.cam || {}; cam.yaw = c.yaw ?? player.face + Math.PI; cam.pitch = c.pitch ?? CAM0.pitch; cam.dist = c.dist ?? CAM0.dist;
+    setTimeout(() => ui.toast(`${SPOT.name}에 들어왔습니다`), 600);
+    return;
+  }
   if (arrived) { setTimeout(() => ui.toast(`${mapName(MAP_ID)}에 도착했습니다`), 500); return; }
   const what = P.role === 'music' ? `${instOf(P.inst).name}을(를) 들고` : `${mediumOf(P.medium).name} 도구를 챙겨`;
   setTimeout(() => ui.toast(`${what} ${M.enterToast || '도착했습니다'}`), 700);
@@ -713,7 +767,7 @@ function openGate(start) {
     onEnter: () => enter(false),
   });
 }
-if (!ARRIVING) openGate();
+if (!ARRIVING && !SPOT_DIRECT) openGate();
 
 /* ---------- 루프 ---------- */
 function tick(dt) {
@@ -728,7 +782,9 @@ function tick(dt) {
   runUpdate(dt);
   if (M.update) M.update(dt);
   busk.update(dt);
-  portals.update(dt, S.started ? player.pos : null, cam.pos);
+  if (visitors) visitors.update(dt);
+  portals.update(dt, S.started ? player.pos : null);
+  if (taxiRide) taxiRide.update(dt);
   fx.update(dt);
   setViewer(camera.position, camera.getWorldDirection(vDir));
   if (M.lateUpdate) M.lateUpdate(camera.position);
@@ -821,6 +877,7 @@ requestAnimationFrame(frame);
 /* 준비가 끝나면(js/ready.js: 다 그려지고 고르게 돌 때까지) 사이트 입장 화면의 시작 단추를 켠다. 누르면 입장 화면을 걷고 캐릭터 고르기로.
  * 단추가 없는 예전 입장 화면이면 바로 연다. 다른 맵에서 이동해 왔으면 단추 없이 바로 들어간다 */
 const openLoading = () => {
+  document.dispatchEvent(new Event('taxi-ready'));      // 택시 안 화면(이동해 왔을 때)은 지도 선을 다 그린 뒤 이 위에서 사라진다
   const entry = $('loading'), start = $('entry-start');
   const hide = () => { entry.classList.add('out'); setTimeout(() => { entry.remove(); document.querySelector('#gate button, #gate input')?.focus(); }, 700); };
   if (ARRIVING) { hide(); $('ui').classList.remove('hidden'); enter(true); return; }
@@ -828,7 +885,7 @@ const openLoading = () => {
   entry.classList.add('is-ready');
   const sub = entry.querySelector('.ld-sub'); if (sub) sub.textContent = (ENTRY && ENTRY.ready) || '광장이 준비되었습니다. 나만의 캐릭터로 들어가세요.';
   start.disabled = false; start.textContent = (ENTRY && ENTRY.start) || '광장으로 들어가기 →';
-  start.onclick = hide;
+  start.onclick = SPOT_DIRECT ? () => { hide(); $('ui').classList.remove('hidden'); enter(false); } : hide;      // R14: 캐릭터가 있고 ?spot= 이면 바로 그 자리로
   start.focus();
 };
 if (READY_ON) {
@@ -839,7 +896,7 @@ if (READY_ON) {
 
 if (DEBUG) {
   import('./devtools.js').then((m) => m.attach({
-    QUALITY, renderer, composer, sharpen, resize, dynRes, get pr() { return prFor(window.innerWidth, window.innerHeight); }, shadowTick, scene, camera, S, player, save, cam, actions, quality, music, art, crowd, avatar, make, emote, fx, M, mapId: MAP_ID, busk, portals, ui,
+    QUALITY, renderer, composer, sharpen, resize, dynRes, get pr() { return prFor(window.innerWidth, window.innerHeight); }, shadowTick, scene, camera, S, player, save, cam, actions, quality, music, art, crowd, avatar, make, emote, fx, M, mapId: MAP_ID, busk, portals, ui, chat, get visitors() { return visitors; }, toggleSit,
     ...(M.debug || {}),
     step(n = 60, dt = 1 / 30) { for (let i = 0; i < n; i++) tick(dt); renderFrame(); return { x: +player.pos.x.toFixed(2), z: +player.pos.z.toFixed(2) }; },
     tp(x, z) { player.pos.set(x, groundY(x, z), z); player.target = null; },

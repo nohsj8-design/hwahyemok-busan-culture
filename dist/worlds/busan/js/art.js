@@ -1,24 +1,24 @@
 import * as THREE from 'three';
 import { save, persist, MAX } from './store.js';
-import { POSTER_KINDS, POSTER_COLORS, POSTER_DEFAULTS, MEDIA } from './data.js';
+import { POSTER_KINDS, POSTER_COLORS, POSTER_DEFAULTS } from './data.js';
 import { PLACE } from './place.js';
 import { DISPLAY_FONT, wrapText, TAU, rng } from './util.js';
 import * as ui from './ui.js';
 
 /*
  * 광장의 미술.
- *  - 화실: 재료(연필, 펜, 붓, 마커, 파스텔, 스프레이, 지우개, 채우기, 도형)를 굵기와 농도까지 자유롭게 쓴다.
+ *  - 화실: 연필·붓·크레파스·지우개 넷, 색 여덟, 굵기 둘(가늘게·굵게). 설명 없이 바로 그릴 수 있게 덜어 냈다.
  *  - 그린 그림은 종이 한 장으로 광장에 남는다. 누구든 주워 작품집에 넣고, 다시 내려놓거나 자유 벽에 걸 수 있다.
  *  - 게시 기둥에는 포스터를 붙인다. 모두 이 기기에만 저장한다.
  */
 const SIZE = 512;
-const PALETTE = ['#15171d', '#ffffff', '#8a8f9c', '#ff4f6d', '#ff8a3c', '#ffd23f', '#8cff7a', '#35c08a', '#2bd4ff', '#2b7fd6', '#6a5cff', '#b78cff', '#ff8fd0', '#8a5a3c', '#f3cfae', '#0b3d2e'];
-const PAPERS = [['흰 종이', '#fbfaf5'], ['미색', '#f3ead2'], ['크라프트', '#c9a777'], ['검은 종이', '#17181d'], ['하늘색', '#cfe6f5']];
+/* 색 여덟 (먹, 흰, 빨강, 주황, 노랑, 초록, 파랑, 분홍). 네 맵의 시간대 어디서나 어울리게 채도를 조금 낮췄다 */
+const PALETTE = [['먹', '#1d1e24'], ['흰', '#fbfaf5'], ['빨강', '#e0465a'], ['주황', '#ee8a3e'], ['노랑', '#f2cc4a'], ['초록', '#4fae6e'], ['파랑', '#3a7fcf'], ['분홍', '#ee8fb8']];
+const PAPER = '#fbfaf5';
+/** 도구 넷. size: [가늘게, 굵게] */
 const TOOLS = [
-  { id: 'pencil', name: '연필', size: 3, alpha: 0.85 }, { id: 'pen', name: '펜', size: 5, alpha: 1 }, { id: 'brush', name: '붓', size: 22, alpha: 0.35 },
-  { id: 'marker', name: '마커', size: 18, alpha: 0.6 }, { id: 'crayon', name: '파스텔', size: 16, alpha: 0.7 }, { id: 'spray', name: '스프레이', size: 40, alpha: 0.5 },
-  { id: 'eraser', name: '지우개', size: 24, alpha: 1 }, { id: 'fill', name: '채우기', size: 1, alpha: 1 },
-  { id: 'line', name: '직선', size: 6, alpha: 1 }, { id: 'rect', name: '네모', size: 6, alpha: 1 }, { id: 'oval', name: '동그라미', size: 6, alpha: 1 },
+  { id: 'pencil', name: '연필', size: [3, 7], alpha: 0.85 }, { id: 'brush', name: '붓', size: [14, 32], alpha: 0.7 },
+  { id: 'crayon', name: '크레파스', size: [9, 20], alpha: 0.95 }, { id: 'eraser', name: '지우개', size: [12, 34], alpha: 1 },
 ];
 
 export function buildArt(scene, props, world, hooks) {
@@ -123,6 +123,7 @@ export function buildArt(scene, props, world, hooks) {
       if (wallIndex != null) btns.push(ui.el('button', { class: 'btn red', text: '여기 걸기', onclick: () => { hang(it, wallIndex); ui.closePanel(); } }));
       else {
         btns.push(ui.el('button', { class: 'btn', text: '내려놓기', onclick: () => { dropAt(it); store(); ui.closePanel(); hooks.toast('종이를 내려놓았습니다'); } }));
+        btns.push(ui.el('button', { class: 'btn', text: '예술방에 걸기', onclick: () => { hangInRoom(it, false); store(); A.openBag(); } }));
         btns.push(ui.el('button', { class: 'btn', text: 'JPG 저장', onclick: () => ui.downloadJpg(it.data, (it.title || 'seomyeon-paper') + '.jpg') }));
         btns.push(ui.el('button', { class: 'btn', text: '버리기', onclick: () => { discard(it); store(); refreshGallery(); A.openBag(); } }));
       }
@@ -139,6 +140,15 @@ export function buildArt(scene, props, world, hooks) {
     store(); refreshWalls();
     hooks.onHang(it);
   }
+  /** 서면 예술방 오른쪽 벽에 건다 (자리는 둘. 셋째를 걸면 가장 오래된 것이 작품집으로 돌아온다) */
+  function hangInRoom(it, fresh) {
+    const hung = save.items.filter((x) => x.state === 'artroom');
+    if (hung.length >= 2) hung[0].state = 'bag';
+    it.state = 'artroom'; it.map = 'seomyeon';
+    if (fresh) save.items.push(it); else save.items = save.items.filter((x) => x !== it).concat(it);
+    withImage(it, () => {});
+    if (hooks.onArtroom) hooks.onArtroom(it);
+  }
   A.wallPapers = (wi) => save.items.filter((x) => x.state === 'wall' && x.wall === wi && here(x));
   A.takeDown = (wi) => { A.wallPapers(wi).forEach((x) => { x.state = 'bag'; }); store(); refreshWalls(); };
 
@@ -149,26 +159,24 @@ export function buildArt(scene, props, world, hooks) {
     cv.width = cv.height = SIZE; cv.className = 'draw-cv';
     const g = cv.getContext('2d', { willReadFrequently: true });
     g.lineCap = 'round'; g.lineJoin = 'round';
-    let paper = PAPERS[0][1];
+    const paper = PAPER;
     g.fillStyle = paper; g.fillRect(0, 0, SIZE, SIZE);
-    let tool = TOOLS.find((t) => t.id === save.profile.medium) || TOOLS[2];
-    let color = '#15171d', size = tool.size, alpha = tool.alpha, used = false;
-    const undo = [], redo = [];
+    let tool = TOOLS.find((t) => t.id === save.profile.medium) || TOOLS[1];
+    let color = PALETTE[0][1], thick = 0, used = false;
+    const sizeOf = () => tool.size[thick];
+    const undo = [];
     const snap = () => g.getImageData(0, 0, SIZE, SIZE);
-    const push = () => { if (undo.length > 14) undo.shift(); undo.push(snap()); redo.length = 0; };
+    const push = () => { if (undo.length > 14) undo.shift(); undo.push(snap()); };
     const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
-    const rnd = (r) => { const a = Math.random() * TAU, d = Math.sqrt(Math.random()) * r; return [Math.cos(a) * d, Math.sin(a) * d]; };
     const pos = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * SIZE / r.width, y: (e.clientY - r.top) * SIZE / r.height, t: performance.now() }; };
 
-    let down = false, last = null, start = null, base = null, pts = [], sprayT = null, width = size;
-    function dab(p, q) {          // 재료마다 다른 한 획
+    let down = false, last = null, width = 0;
+    function dab(p, q) {          // 도구마다 다른 한 획
+      const size = sizeOf(), alpha = tool.alpha;
       const dist = Math.hypot(q.x - p.x, q.y - p.y), speed = dist / Math.max(1, q.t - p.t);
       if (tool.id === 'pencil') {
         g.strokeStyle = rgba(color, alpha * (0.55 + Math.random() * 0.45)); g.lineWidth = Math.max(0.6, size * (0.7 + Math.random() * 0.5));
         g.beginPath(); g.moveTo(p.x + (Math.random() - 0.5), p.y + (Math.random() - 0.5)); g.lineTo(q.x, q.y); g.stroke();
-      } else if (tool.id === 'pen') {
-        g.strokeStyle = rgba(color, alpha); g.lineWidth = size;
-        g.beginPath(); g.moveTo(p.x, p.y); g.quadraticCurveTo(p.x, p.y, (p.x + q.x) / 2, (p.y + q.y) / 2); g.lineTo(q.x, q.y); g.stroke();
       } else if (tool.id === 'brush') {      // 천천히 그으면 굵고 진하게, 빨리 그으면 가늘게
         width += (size * Math.max(0.35, 1.25 - speed * 0.9) - width) * 0.35;
         const n = Math.max(1, Math.ceil(dist / Math.max(1, width * 0.18)));
@@ -179,109 +187,52 @@ export function buildArt(scene, props, world, hooks) {
           g.fillStyle = gr; g.beginPath(); g.arc(x, y, width / 2, 0, TAU); g.fill();
         }
       } else if (tool.id === 'crayon') {
-        const n = Math.max(3, Math.ceil(dist * size * 0.12));
-        g.fillStyle = rgba(color, alpha * 0.55);
-        for (let i = 0; i < n; i++) { const k = Math.random(), [ox, oy] = rnd(size / 2); g.fillRect(p.x + (q.x - p.x) * k + ox, p.y + (q.y - p.y) * k + oy, 1.6, 1.6); }
-      } else if (tool.id === 'eraser') {
+        // R13: 진하고 거친 결이 이어지는 획. 획 폭 안에 가는 결 여러 줄을 나란히 긋고, 군데군데 종이 결처럼 비게 한다
+        const nx = -(q.y - p.y) / (dist || 1), ny = (q.x - p.x) / (dist || 1), lanes = Math.max(4, Math.round(size * 0.7));
+        g.lineWidth = 1.7; g.lineCap = 'round';
+        for (let i = 0; i < lanes; i++) {
+          if (Math.random() < 0.14) continue;
+          const o = (i / (lanes - 1) - 0.5) * size + (Math.random() - 0.5) * 1.4, edge = Math.abs(i / (lanes - 1) - 0.5) * 2;
+          g.strokeStyle = rgba(color, alpha * (0.95 - edge * 0.35) * (0.7 + Math.random() * 0.3));
+          g.beginPath(); g.moveTo(p.x + nx * o, p.y + ny * o); g.lineTo(q.x + nx * o + (Math.random() - 0.5), q.y + ny * o + (Math.random() - 0.5)); g.stroke();
+        }
+      } else {
         g.strokeStyle = paper; g.lineWidth = size;
         g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke();
       }
-    }
-    function sprayAt(p) {
-      g.fillStyle = rgba(color, alpha * 0.5);
-      for (let i = 0; i < Math.ceil(size * 0.9); i++) { const [ox, oy] = rnd(size / 2); g.fillRect(p.x + ox, p.y + oy, 1.3, 1.3); }
-    }
-    function redrawStroke() {     // 마커와 도형: 획 전체를 한 번에 그려 겹친 자리가 진해지지 않게 한다
-      g.putImageData(base, 0, 0);
-      g.strokeStyle = rgba(color, alpha); g.fillStyle = rgba(color, alpha); g.lineWidth = size;
-      g.beginPath();
-      if (tool.id === 'marker') { g.lineCap = 'square'; pts.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y))); g.stroke(); g.lineCap = 'round'; }
-      else if (tool.id === 'line') { g.moveTo(start.x, start.y); g.lineTo(last.x, last.y); g.stroke(); }
-      else if (tool.id === 'rect') { g.strokeRect(Math.min(start.x, last.x), Math.min(start.y, last.y), Math.abs(last.x - start.x), Math.abs(last.y - start.y)); }
-      else if (tool.id === 'oval') { g.ellipse((start.x + last.x) / 2, (start.y + last.y) / 2, Math.abs(last.x - start.x) / 2, Math.abs(last.y - start.y) / 2, 0, 0, TAU); g.stroke(); }
-    }
-    function flood(p) {
-      const img = snap(), d = img.data, W = SIZE, x0 = Math.floor(p.x), y0 = Math.floor(p.y);
-      if (x0 < 0 || y0 < 0 || x0 >= W || y0 >= W) return;
-      const i0 = (y0 * W + x0) * 4, tr = d[i0], tg = d[i0 + 1], tb = d[i0 + 2];
-      const n = parseInt(color.slice(1), 16), fr = n >> 16 & 255, fg = n >> 8 & 255, fb = n & 255;
-      if (Math.abs(tr - fr) + Math.abs(tg - fg) + Math.abs(tb - fb) < 12) return;
-      const seen = new Uint8Array(W * W), stack = [y0 * W + x0];
-      while (stack.length) {
-        const k = stack.pop();
-        if (seen[k]) continue;
-        const i = k * 4;
-        if (Math.abs(d[i] - tr) + Math.abs(d[i + 1] - tg) + Math.abs(d[i + 2] - tb) > 70) continue;
-        seen[k] = 1;
-        d[i] = d[i] + (fr - d[i]) * alpha; d[i + 1] = d[i + 1] + (fg - d[i + 1]) * alpha; d[i + 2] = d[i + 2] + (fb - d[i + 2]) * alpha; d[i + 3] = 255;
-        const x = k % W;
-        if (x > 0) stack.push(k - 1); if (x < W - 1) stack.push(k + 1); if (k >= W) stack.push(k - W); if (k < W * (W - 1)) stack.push(k + W);
-      }
-      g.putImageData(img, 0, 0);
     }
     cv.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       try { cv.setPointerCapture(e.pointerId); } catch (err) { /* 일부 환경에서는 잡을 수 없다 */ }
       push(); used = true;
       const p = pos(e);
-      if (tool.id === 'fill') { flood(p); return; }
-      down = true; last = start = p; pts = [p]; width = size * 0.6; base = undo[undo.length - 1];
-      if (tool.id === 'spray') { sprayAt(p); sprayT = setInterval(() => sprayAt(last), 30); }
-      else if (['marker', 'line', 'rect', 'oval'].includes(tool.id)) redrawStroke();
-      else dab(p, { x: p.x + 0.1, y: p.y + 0.1, t: p.t + 8 });
+      down = true; last = p; width = sizeOf() * 0.6;
+      dab(p, { x: p.x + 0.1, y: p.y + 0.1, t: p.t + 8 });
     });
     cv.addEventListener('pointermove', (e) => {
       if (!down) return;
       const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
-      for (const ce of (evs.length ? evs : [e])) {
-        const p = pos(ce);
-        if (['marker', 'line', 'rect', 'oval'].includes(tool.id)) { pts.push(p); last = p; } else if (tool.id === 'spray') last = p; else { dab(last, p); last = p; }
-      }
-      if (['marker', 'line', 'rect', 'oval'].includes(tool.id)) redrawStroke();
+      for (const ce of (evs.length ? evs : [e])) { const p = pos(ce); dab(last, p); last = p; }
     });
-    const end = () => { down = false; clearInterval(sprayT); };
+    const end = () => { down = false; };
     cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
 
-    /* 도구 고르기 */
-    const toolRow = ui.el('div', { class: 'tool-grid' });
-    const toolBtns = TOOLS.map((t) => {
-      const b = ui.el('button', { class: 'btn' + (t === tool ? ' on' : ''), text: t.name });
-      b.onclick = () => { tool = t; size = t.size; alpha = t.alpha; sizeIn.value = size; alphaIn.value = Math.round(alpha * 100); sync(); toolBtns.forEach((x) => x.classList.remove('on')); b.classList.add('on'); };
-      return b;
-    });
-    toolRow.append(...toolBtns);
-    const sizeIn = ui.el('input', { type: 'range', min: '1', max: '90', value: String(size) });
-    const alphaIn = ui.el('input', { type: 'range', min: '5', max: '100', value: String(Math.round(alpha * 100)) });
-    const sizeLab = ui.el('span'), alphaLab = ui.el('span'), dot = ui.el('i', { class: 'dot' });
-    const sync = () => { sizeLab.textContent = `굵기 ${size}`; alphaLab.textContent = `농도 ${Math.round(alpha * 100)}%`; const s = Math.min(44, Math.max(3, size)); dot.style.width = dot.style.height = s + 'px'; dot.style.background = color; dot.style.opacity = alpha; };
-    sizeIn.addEventListener('input', () => { size = +sizeIn.value; sync(); });
-    alphaIn.addEventListener('input', () => { alpha = +alphaIn.value / 100; sync(); });
-    const sliders = ui.el('div', { class: 'sliders' }, [ui.el('label', {}, [sizeLab, sizeIn]), ui.el('label', {}, [alphaLab, alphaIn]), dot]);
-
-    const sw = ui.el('div', { class: 'row tools' });
-    const marks = PALETTE.map((c) => {
-      const b = ui.el('button', { class: 'sw' + (c === color ? ' on' : ''), 'aria-label': '색 ' + c });
+    /* 도구 넷 · 색 여덟 · 굵기 둘 */
+    const pickOne = (list, b) => { list.forEach((x) => x.classList.remove('on')); b.classList.add('on'); };
+    const toolBtns = TOOLS.map((t) => { const b = ui.el('button', { class: 'btn' + (t === tool ? ' on' : ''), text: t.name }); b.onclick = () => { tool = t; pickOne(toolBtns, b); }; return b; });
+    const toolRow = ui.el('div', { class: 'tool-grid four' }, toolBtns);
+    const marks = PALETTE.map(([name, c]) => {
+      const b = ui.el('button', { class: 'sw' + (c === color ? ' on' : ''), title: name, 'aria-label': name });
       b.style.background = c;
-      b.onclick = () => { color = c; picker.value = c; marks.forEach((m) => m.classList.remove('on')); b.classList.add('on'); sync(); };
+      b.onclick = () => { color = c; pickOne(marks, b); if (tool.id === 'eraser') { tool = TOOLS[1]; pickOne(toolBtns, toolBtns[1]); } };      // 지우개를 든 채 색을 고르면 붓으로 돌아간다
       return b;
     });
-    const picker = ui.el('input', { type: 'color', value: color, class: 'picker', 'aria-label': '원하는 색 고르기' });
-    picker.addEventListener('input', () => { color = picker.value; marks.forEach((m) => m.classList.remove('on')); sync(); });
-    sw.append(...marks, picker);
-
-    const paperRow = ui.el('div', { class: 'row tools' }, [ui.el('span', { class: 'muted', text: '종이' })]);
-    PAPERS.forEach(([name, col]) => {
-      const b = ui.el('button', { class: 'sw sq', title: name, 'aria-label': name });
-      b.style.background = col;
-      b.onclick = () => { if (used && !confirmClear()) return; paper = col; g.fillStyle = col; g.fillRect(0, 0, SIZE, SIZE); used = false; undo.length = 0; };
-      paperRow.appendChild(b);
-    });
-    const confirmClear = () => window.confirm('종이를 바꾸면 지금 그림이 지워집니다. 바꿀까요?');
+    const sw = ui.el('div', { class: 'row tools chips8' }, marks);
+    const thickBtns = ['가늘게', '굵게'].map((name, i) => { const b = ui.el('button', { class: 'btn' + (i === thick ? ' on' : ''), text: name }); b.onclick = () => { thick = i; pickOne(thickBtns, b); }; return b; });
+    const thickRow = ui.el('div', { class: 'row tools' }, thickBtns);
     const acts = ui.el('div', { class: 'row tools' }, [
-      ui.el('button', { class: 'btn', text: '되돌리기', onclick: () => { const d = undo.pop(); if (d) { redo.push(snap()); g.putImageData(d, 0, 0); } } }),
-      ui.el('button', { class: 'btn', text: '다시', onclick: () => { const d = redo.pop(); if (d) { undo.push(snap()); g.putImageData(d, 0, 0); } } }),
-      ui.el('button', { class: 'btn', text: '모두 지우기', onclick: () => { push(); g.fillStyle = paper; g.fillRect(0, 0, SIZE, SIZE); } }),
-      ui.el('button', { class: 'btn blue', text: 'JPG로 저장', onclick: () => ui.downloadJpg(cv.toDataURL('image/png'), (title.value.trim() || 'seomyeon-drawing') + '.jpg') }),
+      ui.el('button', { class: 'btn', text: '되돌리기', onclick: () => { const d = undo.pop(); if (d) g.putImageData(d, 0, 0); } }),
+      ui.el('button', { class: 'btn', text: '다 지우기', onclick: () => { push(); g.fillStyle = paper; g.fillRect(0, 0, SIZE, SIZE); } }),
     ]);
     const title = ui.el('input', { type: 'text', maxlength: '12', placeholder: '작품 제목 (선택, 12자)' });
     title.addEventListener('keydown', (e) => e.stopPropagation());
@@ -299,9 +250,19 @@ export function buildArt(scene, props, world, hooks) {
         hooks.onArt(it);
       },
     });
-    ui.openPanel('화실', [ui.el('div', { class: 'studio' }, [ui.el('div', { class: 'studio-cv' }, [cv]), ui.el('div', { class: 'studio-tools' }, [toolRow, sliders, sw, paperRow, acts, title, status, done])])], end);
+    const toRoom = ui.el('button', {      // R14: 서면 예술방 오른쪽 벽 액자에 건다 (최근 둘, 이 브라우저에만 저장)
+      class: 'btn wide', text: '서면 예술방에 걸기',
+      onclick: () => {
+        if (!used) { status.textContent = '먼저 무언가 그려 주세요.'; return; }
+        const webp = cv.toDataURL('image/webp', 0.82);
+        const it = { id: 'p' + Date.now(), data: webp.startsWith('data:image/webp') ? webp : cv.toDataURL('image/jpeg', 0.82), title: title.value.trim().slice(0, 12), by: who(), mine: true, state: 'artroom', map: 'seomyeon' };
+        hangInRoom(it, true);
+        if (!persist()) { discard(it); status.textContent = '저장 공간이 가득 찼습니다. 작품집에서 몇 장 버리고 다시 해 주세요.'; return; }
+        ui.closePanel();
+      },
+    });
+    ui.openPanel('화실', [ui.el('div', { class: 'studio' }, [ui.el('div', { class: 'studio-cv' }, [cv]), ui.el('div', { class: 'studio-tools' }, [toolRow, sw, thickRow, acts, title, status, done, toRoom])])], end);
     document.getElementById('panel').classList.add('wide');
-    sync();
   };
 
   /* ---------- 포스터 ---------- */
@@ -367,6 +328,5 @@ export function buildArt(scene, props, world, hooks) {
   refreshWalls();
   refreshPosters();
   refreshGallery();
-  void MEDIA;
   return A;
 }

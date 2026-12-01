@@ -25,6 +25,8 @@ const ICON = {
   jump: S('<path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 20h14"/>'),
   dance: S('<path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2.1 2.1M15.9 15.9L18 18M18 6l-2.1 2.1M8.1 15.9L6 18"/>'),
   run: S('<path d="M5 7l5 5-5 5"/><path d="M12 7l5 5-5 5"/>'),
+  sit: S('<path d="M7 4v9h9"/><path d="M7 13v7M16 13v7"/><path d="M5 13h13"/>'),      // R13 앉기: 의자
+  chat: S('<path d="M4.5 6.5h15v9h-9l-4 3.5v-3.5h-2z"/>'),      // R13 말하기: 말풍선
   bookmark: S('<path d="M7 3.5h10v17.2L12 16.5 7 20.7z"/>'),
   note: S('<path d="M9 17.5V6l10-2v11.5"/><circle cx="6.8" cy="17.6" r="2.2"/><circle cx="16.8" cy="15.6" r="2.2"/>'),
   brush: S('<path d="M14.5 4.5l5 5-8 8-5-5z"/><path d="M6.5 12.5c-2 0-3 1.5-3 3.5 0 1.5-.5 2.5-1 3 3 .5 6-.5 6.5-3.5"/>'),
@@ -65,9 +67,9 @@ export function applyUiV2() {
   watch($('bgmIcon'), (t) => (t.includes('🔕') ? ICON.musicOff : ICON.music));
   const me = q('#tMe span'); if (me) me.textContent = '캐릭터';      // 짧게 (원래 '캐릭터 재설정', 설명은 title 에 남아 있다)
   // 몸짓: 이모지 글자 대신 아이콘 칸
-  const emoIcon = { bow: ICON.wave, lie: ICON.bed, jump: ICON.jump, dance: ICON.dance };
+  const emoIcon = { bow: ICON.wave, lie: ICON.bed, jump: ICON.jump, dance: ICON.dance, sit: ICON.sit, chat: ICON.chat };
   document.querySelectorAll('#emotes .emo').forEach((b) => {
-    const key = b.dataset.e || (b.id === 'runBtn' ? 'run' : '');
+    const key = b.dataset.e || ({ runBtn: 'run', sitBtn: 'sit', chatBtn: 'chat' })[b.id] || '';
     const svg = emoIcon[key] || ICON.run;
     for (const n of [...b.childNodes]) if (n.nodeType === 3 && n.textContent.trim()) n.remove();
     if (!b.querySelector('i.u2')) b.insertAdjacentHTML('afterbegin', `<i class="u2">${svg}</i>`);

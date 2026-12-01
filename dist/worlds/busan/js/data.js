@@ -10,44 +10,34 @@ export const DAY_PHASES = [
   { id: 'sunset', name: '노을', sec: DAY_LEN * 0.15 },
 ];
 
-/* ---------- 악기 ---------- */
-/** lo~hi: 낼 수 있는 음의 범위(MIDI 번호, 60 = 가온 도). 그 안의 반음은 하나도 빠짐없이 낼 수 있다.
- *  hold: 누르고 있는 동안 소리가 이어지는 악기. ui: keys(건반형) · chords(건반 + 코드) · pads(타악) */
+/* ---------- 악기 ----------
+ * 여덟 가지. 모두 같은 자판 A S D F G H J K = 도 레 미 파 솔 라 시 도 를 쓰고, 연주판 그림만 다르다.
+ * base: 그 악기가 가장 듣기 좋은 한 옥타브의 첫 '도'(MIDI 번호, 60 = 가온 도). 옥타브·조 바꾸기는 없다.
+ * hold: 누르고 있는 동안 소리가 이어지는 악기. pads: 계이름 대신 소리 이름이 붙는 타악기 (A~K 여덟 칸).
+ * gear: 아바타가 드는 모습 (js/hero.js) */
 export const INSTRUMENTS = [
-  { id: 'piano', name: '피아노', icon: '🎹', group: '건반', lo: 36, hi: 96, base: 60, ui: 'keys', gear: 'keys', color: 0x58e6ff },
-  { id: 'epiano', name: '일렉 피아노', icon: '🎹', group: '건반', lo: 36, hi: 84, base: 60, ui: 'keys', gear: 'keys', color: 0x8fd0ff },
-  { id: 'organ', name: '오르간', icon: '🎹', group: '건반', lo: 36, hi: 84, base: 60, ui: 'keys', gear: 'keys', hold: true, color: 0xb78cff },
-  { id: 'synth', name: '신시사이저', icon: '🎛️', group: '건반', lo: 36, hi: 96, base: 60, ui: 'keys', gear: 'keys', hold: true, color: 0xff5fa8 },
-  { id: 'pad', name: '신스 패드', icon: '🌫️', group: '건반', lo: 36, hi: 84, base: 48, ui: 'keys', gear: 'keys', hold: true, color: 0x9a8cff },
-  { id: 'aguitar', name: '통기타', icon: '🎸', group: '현악', lo: 40, hi: 76, base: 52, ui: 'chords', gear: 'guitar', color: 0xffc46a },
-  { id: 'eguitar', name: '일렉 기타', icon: '🎸', group: '현악', lo: 40, hi: 88, base: 52, ui: 'chords', gear: 'guitar', color: 0xff7a4a },
-  { id: 'bass', name: '베이스', icon: '🎸', group: '현악', lo: 28, hi: 55, base: 36, ui: 'keys', gear: 'guitar', color: 0xd98a4a },
-  { id: 'violin', name: '바이올린', icon: '🎻', group: '현악', lo: 55, hi: 100, base: 60, ui: 'keys', gear: 'guitar', hold: true, mono: true, color: 0xe0a070 },
-  { id: 'cello', name: '첼로', icon: '🎻', group: '현악', lo: 36, hi: 76, base: 48, ui: 'keys', gear: 'guitar', hold: true, mono: true, color: 0xb9743e },
-  { id: 'gayageum', name: '가야금', icon: '🎼', group: '현악', lo: 43, hi: 79, base: 55, ui: 'keys', gear: 'guitar', color: 0xf2d58a },
-  { id: 'flute', name: '플루트', icon: '🎶', group: '관악', lo: 60, hi: 96, base: 72, ui: 'keys', gear: 'wind', hold: true, mono: true, color: 0xcfeeff },
-  { id: 'daegeum', name: '대금', icon: '🎋', group: '관악', lo: 58, hi: 89, base: 60, ui: 'keys', gear: 'wind', hold: true, mono: true, color: 0xcfe8a0 },
-  { id: 'trumpet', name: '트럼펫', icon: '🎺', group: '관악', lo: 54, hi: 82, base: 60, ui: 'keys', gear: 'wind', hold: true, mono: true, color: 0xffd23f },
-  { id: 'sax', name: '색소폰', icon: '🎷', group: '관악', lo: 49, hi: 81, base: 60, ui: 'keys', gear: 'wind', hold: true, mono: true, color: 0xe9b44c },
-  { id: 'marimba', name: '마림바', icon: '🔔', group: '타악', lo: 45, hi: 96, base: 60, ui: 'keys', gear: 'stick', color: 0xd9a06a },
-  { id: 'musicbox', name: '오르골', icon: '🎁', group: '타악', lo: 60, hi: 96, base: 72, ui: 'keys', gear: 'keys', color: 0xffc9e0 },
-  { id: 'drums', name: '드럼 세트', icon: '🥁', group: '타악', ui: 'pads', gear: 'stick', color: 0xff5f5f,
-    pads: ['킥', '스네어', '림', '박수', '하이햇', '열린 햇', '탐 높게', '탐 중간', '탐 낮게', '크래시', '라이드', '카우벨'] },
-  { id: 'janggu', name: '장구', icon: '🥁', group: '타악', ui: 'pads', gear: 'stick', color: 0xff8a5a,
-    pads: ['덩', '쿵', '덕', '기덕', '더러러러'] },
+  { id: 'aguitar', name: '통기타', icon: '🎸', base: 48, gear: 'guitar', color: 0xd9a25a },
+  { id: 'piano', name: '피아노', icon: '🎹', base: 60, gear: 'keys', color: 0x5a8fd0 },
+  { id: 'gayageum', name: '가야금', icon: '🎼', base: 60, gear: 'gayageum', color: 0xc9a24a },
+  { id: 'daegeum', name: '대금', icon: '🎋', base: 72, gear: 'flute', hold: true, color: 0x7fa65a },
+  { id: 'violin', name: '바이올린', icon: '🎻', base: 72, gear: 'violin', hold: true, color: 0xb9663e },
+  { id: 'marimba', name: '마림바', icon: '🎶', base: 72, gear: 'marimba', color: 0xc07a48 },
+  { id: 'janggu', name: '장구', icon: '🥁', gear: 'janggu', color: 0xd0503c,
+    pads: ['덩', '쿵', '덕', '기덕', '더러러러', '작은 쿵', '작은 덕', '작은 덩'] },
+  { id: 'drums', name: '드럼 세트', icon: '🥁', gear: 'stick', color: 0x4a6fb0,
+    pads: ['킥', '스네어', '하이햇', '열린 햇', '탐 높게', '탐 낮게', '크래시', '박수'] },
 ];
+INSTRUMENTS.forEach((i) => { if (i.base != null) { i.lo = i.base; i.hi = i.base + 12; } });
+/** 목록에 없는 악기(예전 저장값)는 통기타로 연다 */
 export const instOf = (id) => INSTRUMENTS.find((i) => i.id === id) || INSTRUMENTS[0];
 
-/* ---------- 그림 재료 ---------- */
+/* ---------- 그림 재료 (미술인이 주로 쓰는 것. 화실에서는 지우개까지 넷을 다 쓴다) ---------- */
 export const MEDIA = [
-  { id: 'pencil', name: '연필 드로잉', icon: '✏️', desc: '가늘고 사각거리는 선', gear: 'brush' },
-  { id: 'pen', name: '펜 · 잉크', icon: '🖋️', desc: '또렷하고 매끈한 선', gear: 'brush' },
-  { id: 'brush', name: '붓 · 수채', icon: '🖌️', desc: '번지고 겹쳐지는 물감', gear: 'brush' },
-  { id: 'marker', name: '마커', icon: '🖍️', desc: '납작하고 진한 색면', gear: 'brush' },
-  { id: 'crayon', name: '파스텔 · 크레용', icon: '🖍️', desc: '거칠게 묻어나는 질감', gear: 'brush' },
-  { id: 'spray', name: '스프레이', icon: '💨', desc: '흩뿌려 쌓는 색', gear: 'spray' },
+  { id: 'pencil', name: '연필', icon: '✏️', desc: '가늘고 사각거리는 선', gear: 'brush' },
+  { id: 'brush', name: '붓', icon: '🖌️', desc: '번지고 겹쳐지는 물감', gear: 'brush' },
+  { id: 'crayon', name: '크레파스', icon: '🖍️', desc: '거칠게 묻어나는 색', gear: 'brush' },
 ];
-export const mediumOf = (id) => MEDIA.find((m) => m.id === id) || MEDIA[2];
+export const mediumOf = (id) => MEDIA.find((m) => m.id === id) || MEDIA[1];
 
 /* ---------- 모습 ---------- */
 export const SKINS = [0xfbe3cf, 0xf3cfae, 0xe0b088, 0xc68e63, 0x99643f, 0x66422b];

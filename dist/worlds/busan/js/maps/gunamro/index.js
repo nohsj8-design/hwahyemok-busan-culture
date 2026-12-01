@@ -10,6 +10,8 @@ import { SHOPS } from './shops.js';
 import { applyNight } from '../../util.js';
 import { place, setRenderer, updateBuildings } from '../../buildings.js';
 import { buildLaneTraffic } from '../../vehicles.js';
+import { taxiSign } from '../../taxi.js';
+import { hangoutKit, membersFrom, MAT } from '../../hangout.js';
 import { buildShopBlocks, buildSigns, signsForBlocks, windowTexture, boxBuilding } from '../../streetfront.js';
 
 /*
@@ -206,11 +208,13 @@ function build(api) {
   const fr = rng(808);
   for (let i = 0; i < 70; i++) {
     const side = i % 2 ? 1 : -1, x = side * (40 + fr() * 260), z = PROM.z1 + 20 + fr() * 420, w = 14 + fr() * 26, h = 14 + fr() * (Math.abs(x) < 90 ? 22 : 46);
-    const g = new THREE.BoxGeometry(w, h, 10 + fr() * 20); g.translate(x, h / 2, z);
+    const dd = 10 + fr() * 20, g = new THREE.BoxGeometry(w, h, dd);
+    { const u = g.attributes.uv, n = g.attributes.normal; for (let k = 0; k < u.count; k++) { if (Math.abs(n.getY(k)) > 0.5) { u.setXY(k, 0.02, 0.98); continue; } const L = Math.abs(n.getX(k)) > 0.5 ? dd : w; u.setXY(k, u.getX(k) * L / 12, u.getY(k) * h / 12); } }      // R11: 창 무늬가 실제 크기(가로 12m × 4층)로 되풀이
+    g.translate(x, h / 2, z);
     const c = new Float32Array(g.attributes.position.count * 3); col.setHSL(0.08 + fr() * 0.05, 0.08, 0.72 + fr() * 0.12); for (let k = 0; k < c.length / 3; k++) col.toArray(c, k * 3);
     g.setAttribute('color', new THREE.BufferAttribute(c, 3)); far.push(g);
   }
-  scene.add(new THREE.Mesh(mergeGeometries(far), new THREE.MeshLambertMaterial({ vertexColors: true })));
+  scene.add(new THREE.Mesh(mergeGeometries(far), new THREE.MeshLambertMaterial({ vertexColors: true, map: windowTexture('office', { wall: '#f4efe6', glass: '#6f7f8e', band: '#dcd4c6', seed: 12 }) })));      // R11: 무늬 없는 흰 상자가 해변 끝에서 가까이 보였다 → 창 줄 벽
 
   /* ---------- 바닥: 가운데 무늬 포장 광장 + 양옆 인도 + 미리 구운 오후 그늘 ---------- */
   const shade = bakeShade(rowR);
@@ -352,25 +356,69 @@ function build(api) {
   }
 
   /* ---------- 택시 정류장 (이동 지점) ---------- */
-  const taxi = new THREE.Group();
-  box(taxi, 0.12, 2.8, 0.12, ironM, TAXI.x + 1.2, 1.4, TAXI.z, { cast: true });
-  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const cg = c.getContext('2d');
-  cg.fillStyle = '#f2c230'; cg.fillRect(0, 0, 256, 128); cg.fillStyle = '#1b1b1f'; cg.font = '64px "Jua", sans-serif'; cg.textAlign = 'center'; cg.textBaseline = 'middle'; cg.fillText('TAXI', 128, 70);
-  const tt = new THREE.CanvasTexture(c); tt.colorSpace = THREE.SRGBColorSpace;
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.6), new THREE.MeshStandardMaterial({ map: tt, side: THREE.DoubleSide, roughness: 0.6 }));
-  sign.position.set(TAXI.x + 1.2, 2.6, TAXI.z); sign.rotation.y = Math.PI / 2; taxi.add(sign);
-  scene.add(taxi);
+  scene.add(taxiSign(TAXI.x + 1.2, 0, TAXI.z, Math.PI / 2, { glow: 0.1, pole: 0x3a3d42 }));      // R12: 택시 그림 + '택시 TAXI' (모든 맵 같은 표지판)
   obstacles.push({ x: TAXI.x + 1.2, z: TAXI.z, r: 0.4 });
 
+  /* R13: 분수 턱 — 음악분수(폭 8m) 왼쪽 가장자리에 낮은 돌 턱 하나 (앉아서 분수를 본다) */
+  { const g = new THREE.Group(), stone = std(0xb9b2a6, { roughness: 0.8 }); box(g, 0.5, 0.4, FOUNT.z1 - FOUNT.z0 - 4, stone, -FOUNT.x - 0.35, 0.2, (FOUNT.z0 + FOUNT.z1) / 2, { cast: true }); add(g);
+    for (let z = FOUNT.z0 + 3; z <= FOUNT.z1 - 3; z += 1.6) obstacles.push({ x: -FOUNT.x - 0.35, z, r: 0.42 }); }
+  /* ---------- R14 아지트: 노천 탁자 모임 자리 ----------
+   * 버스킹 무대 1(x -3.2, z 64) 맞은편, 왼쪽 인도 가게 앞 테라스 (x -15 ~ -10.8, z 55.5 ~ 66.5).
+   * 줄무늬 차양(가게 앞면에서 3.6m), 화분 칸막이, 전구 줄. 카페 탁자 셋 + 가게 벽 쪽 긴 의자. 앉아서 버스킹을 본다 */
+  const TER = { x0: -15, x1: -10.8, z0: 55.5, z1: 66.5 };
+  const terrace = new THREE.Group(); scene.add(terrace);
+  const TK = hangoutKit(terrace, { y: 0 });
+  TK.box(TER.x1 - TER.x0 - 0.1, 0.06, TER.z1 - TER.z0, MAT.woodLight, (TER.x0 + TER.x1) / 2 + 0.05, 0, (TER.z0 + TER.z1) / 2);      // 나무 바닥 단 (6cm)
+  TK.awning(TER.x0 + 0.02, 3.35, (TER.z0 + TER.z1) / 2, Math.PI / 2, TER.z1 - TER.z0 + 0.6, 3.6, ['#2f6b55', '#efe7d6']);      // 초록·크림 줄무늬
+  for (const z of [TER.z0 - 0.2, TER.z1 + 0.2]) { TK.box(0.08, 2.75, 0.08, MAT.steel, TER.x1 + 0.1, 0, z); }      // 차양 앞 기둥 둘
+  TK.box(0.06, 0.06, TER.z1 - TER.z0 + 0.5, MAT.steel, TER.x1 + 0.1, 2.72, (TER.z0 + TER.z1) / 2);      // 앞 보
+  TK.lights([[TER.x1 + 0.1, 2.62, TER.z0 - 0.2], [TER.x1 + 0.1, 2.62, (TER.z0 + TER.z1) / 2], [TER.x1 + 0.1, 2.62, TER.z1 + 0.2]], { sag: 0.25 });
+  TK.lights([[TER.x0 + 0.2, 2.95, TER.z0 + 0.6], [TER.x1 - 0.3, 2.62, TER.z0 + 3.5], [TER.x0 + 0.2, 2.95, TER.z0 + 6.5], [TER.x1 - 0.3, 2.62, TER.z1 - 1.2]], { sag: 0.18 });
+  TK.planter(TER.x1, TER.z0 + 2.0, 3.6, Math.PI / 2); TK.planter(TER.x1, TER.z1 - 2.0, 3.6, Math.PI / 2);      // 차로 쪽 칸막이 (가운데는 드나드는 자리)
+  TK.planter((TER.x0 + TER.x1) / 2 + 0.6, TER.z0 + 0.1, 2.6, 0); TK.planter((TER.x0 + TER.x1) / 2 + 0.6, TER.z1 - 0.1, 2.6, 0);
+  for (const z of [TER.z0 + 2.0, TER.z1 - 2.0]) for (let k = -1.5; k <= 1.5; k += 1) obstacles.push({ x: TER.x1, z: z + k, r: 0.35 });
+  // 가게 벽 쪽 긴 의자 (바다·무대 쪽을 본다) + 탁자 셋
+  TK.sofa(TER.x0 + 0.5, 61, Math.PI / 2, 3.2, { m: MAT.fabric2 });
+  for (const [tz, two] of [[58.2, true], [61, false], [63.8, true]]) {
+    const tx = TER.x0 + 1.55;
+    TK.table(tx, tz);
+    TK.chair(tx + 0.62, tz, -Math.PI / 2);      // 긴 의자를 마주 보는 의자 (옆 의자는 무대를 옆으로 본다)
+    if (two) TK.chair(tx, tz + (tz < 61 ? -0.62 : 0.62), tz < 61 ? 0 : Math.PI);
+  }
+  TK.label('노천 탁자', TER.x1 + 0.12, 2.35, (TER.z0 + TER.z1) / 2, Math.PI / 2, { w: 0.9, h: 0.22 });      // 앞 보에 단 작은 판
+  const TERRACE = { id: 'terrace', name: '노천 탁자', root: terrace, zone: { x: (TER.x0 + TER.x1) / 2, z: (TER.z0 + TER.z1) / 2, w: TER.x1 - TER.x0 + 0.4, d: TER.z1 - TER.z0 + 0.4 }, seats: TK.seats, tables: TK.tables };
   const batch = mergeStatic(scene, statics, 'gunamro');
+  /* R13: 앉을 곳 — 거리 벤치, 분수 턱(0.4m), 산책로 끝 턱(0.3m, 발은 모래), 끝의 모래사장(바닥) */
+  const ledges = [
+    { kind: "seat", a: [-FOUNT.x - 0.35, FOUNT.z0 + 2.2], b: [-FOUNT.x - 0.35, FOUNT.z1 - 2.2], face: Math.PI / 2, h: 0.4 },
+    { kind: 'step', a: [BEACH.x0 + 1, PROM.z0 + 0.2], b: [BEACH.x1 - 1, PROM.z0 + 0.2], face: Math.PI, h: 0.3 },
+  ];
   const M = {
+    hangouts: [TERRACE],
+    spots: { terrace: { name: '구남로 노천 탁자', x: TER.x1 - 0.7, z: 60.2, face: Math.PI / 2 + 0.25, cam: { yaw: -Math.PI / 2 + 0.95, pitch: -0.04, dist: 3.8 } } },
+    ledges,
+    noSit: (x, z) => (z > BROAD.z1 + 1 && Math.abs(x) > PLAZA + 0.3 && Math.abs(x) < LANE.out) || (z >= BROAD.z0 && z <= BROAD.z1 + 1 && Math.abs(x) > LANE.in) || sandY(z) < WATER + 0.1,      // 차로·해변 도로·물 속
+    sitFace: (x, z) => (z < PROM.z1 ? Math.PI : null),      // 산책로·모래사장에서는 바다를 본다
+    groundKind: (x, z) => (z < PROM.z0 ? 'sand' : 'stone'),
+    visitors: [
+      { place: { type: 'list', members: membersFrom(TK, [4, 5, 0]) }, names: ['솔방울', '연두', '비눗방울'],      // R14: 노천 탁자로 옮긴 무리
+        lines: [[0, '여기 앉으면 무대가 딱 보여'], [1, '차양 아래라 오후에도 덜 덥다'], [2, '다음 곡 시작한다, 조용히 들어 보자'], [0, '저 사람 게시판에도 영상 올렸대'], [1, '끝나면 박수 크게 쳐 주자'], [2, '전구 켜지면 여기 분위기 더 좋아']],
+        welcome: '어서 와요, 여기 앉아서 같이 들어요' },
+      { place: { type: 'circle', x: -18, z: -140, r: 1.05, modes: ['sitlean', 'sitcross', 'sithug', 'sitcross'], a0: 0.2 }, names: ['수평선', '조약돌', '갈매기', '여름밤'],
+        lines: [[0, '여기까지 오니까 바다 냄새 난다'], [1, '거리 끝에 바다가 열리는 게 좋아'], [2, '다음엔 서면 가 보자, 밤에 탑에 불 켜진대'], [3, '택시 타면 금방이야'], [0, '게시판에 오늘 본 공연 추천 남겨야지']],
+        welcome: '어서 와요, 같이 바다 봐요' },
+      { place: { type: 'row', x: 22, z: PROM.z0 - 0.15, face: Math.PI, gap: 0.8, mode: 'sitstep', seatH: 0.3, y: 0 }, names: ['파란지붕', '네잎'],
+        lines: [[0, '턱에 앉아서 파도 보는 중'], [1, '게시판에 오늘 본 공연 추천 남길까?'], [0, '좋아, 나도 하나 남길게'], [1, '해 지기 전에 광안리도 가 보고 싶다']],
+        welcome: '어서 와요, 여기 앉아요' },
+    ],
+    taxiCars: () => traffic.vehicles.map((v) => v.g),      // R12: 택시가 설 때 겹치는 차만 잠깐 숨긴다
     env, obstacles, stations: [], stages: STAGES, benches, walls: [], columns: [],
     spawn: new THREE.Vector3(1, 0, -46),
     walkable, groundY,
     busk: [0, 1, 2],
     markerDisc: false,
     stageLight: { color: 0xfff0dc, k: 0.12, r: 3.4 },
-    portal: { pos: { x: TAXI.x, z: TAXI.z }, face: Math.PI, arrive: { x: 2.5, z: -48, face: Math.PI }, arriveDist: 7, arrivePitch: 0.07 },      // 택시에서 내려 거리 가운데로: 양옆 가게 사이로 바다가 열린다
+    portal: { pos: { x: TAXI.x, z: TAXI.z }, face: Math.PI, arrive: { x: 2.5, z: -48, face: Math.PI }, arriveDist: 7, arrivePitch: 0.07, taxi: { path: [[LANE.mid, -10], [LANE.mid, -90]], stop: 34.5, y: 0.01 } },      // R12: 바다 쪽으로 내려가는 차로에서 들어와 정류장 앞에 선다      // 택시에서 내려 거리 가운데로: 양옆 가게 사이로 바다가 열린다
     photoText: { title: '바다로 가는 길', place: '해운대 구남로', file: 'gunamro-street' },
     enterToast: '구남로입니다. 이 길 끝이 해운대 바다입니다',
     outFace: () => 0,

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { makePerson, makeKeyboard, SIZE, BONE } from './people.js';
+import { makePerson, makeKeyboard, makeGayageum, makeMarimba, makeJanggu, makeViolin, SIZE, BONE } from './people.js';
 import { INSTRUMENTS, MEDIA } from './data.js';
 
 /**
@@ -18,6 +18,8 @@ export function heroLook(p) {
 const Y = new THREE.Vector3(0, 1, 0);
 const wood = new THREE.MeshStandardMaterial({ color: 0xc98a4a, roughness: 0.6 });
 const metal = new THREE.MeshStandardMaterial({ color: 0xe6dfc8, roughness: 0.45, metalness: 0.15 });      // 밤에도 보이게 밝은 색, 금속 느낌은 약하게
+const bamboo = new THREE.MeshStandardMaterial({ color: 0xb9a35a, roughness: 0.55 }), bambooDark = new THREE.MeshStandardMaterial({ color: 0x6f5a28, roughness: 0.6 });
+const hair = new THREE.MeshStandardMaterial({ color: 0xf1ead8, roughness: 0.8 });
 const part = (parent, geo, material, y = 0) => { const m = new THREE.Mesh(geo, material); m.position.y = y; m.castShadow = true; parent.add(m); return m; };
 
 /** 손에 쥐는 것: 팔이 뻗은 방향으로 손바닥에서 이어진다. k: 0 왼손, 1 오른손 */
@@ -40,18 +42,39 @@ export function makeHero(look) {
   group.add(standIn);
   let person = null, cur = {}, mode = null, playOnly = [];
 
-  const kb = makeKeyboard();                 // 건반 연주자는 연주할 때만 앞에 건반을 세운다
-  kb.scale.setScalar(SIZE);
-  kb.position.z = 0.46 * SIZE;
-  kb.visible = false;
-  group.add(kb);
+  /* 앞에 세우는 악기: 연주할 때만 보인다 (건반 · 가야금 · 마림바 · 장구) */
+  const front = { keys: makeKeyboard(), gayageum: makeGayageum(), marimba: makeMarimba(), janggu: makeJanggu() };
+  for (const k in front) { const o = front[k]; o.scale.setScalar(SIZE); o.position.z = (k === 'gayageum' || k === 'janggu' ? 0.4 : 0.46) * SIZE; o.visible = false; group.add(o); }      // 가야금·장구는 앉은 무릎 앞 바닥에
 
   function gearUp(p, gear) {
     playOnly = [];
-    if (gear === 'stick') for (const k of [0, 1]) held(p, k, (g) => part(g, new THREE.CylinderGeometry(0.011, 0.014, 0.4, 6), wood, 0.17));
+    if (gear === 'stick' || gear === 'marimba' || gear === 'janggu') for (const k of [0, 1]) held(p, k, (g) => part(g, new THREE.CylinderGeometry(0.011, 0.014, 0.4, 6), wood, 0.17));
     if (gear === 'brush') held(p, 1, (g) => { part(g, new THREE.CylinderGeometry(0.012, 0.012, 0.3, 6), wood, 0.12); part(g, new THREE.SphereGeometry(0.028, 8, 6), new THREE.MeshStandardMaterial({ color: 0x2bd4ff, roughness: 0.5 }), 0.28); });
     if (gear === 'spray') held(p, 1, (g) => { part(g, new THREE.CylinderGeometry(0.033, 0.033, 0.19, 12), new THREE.MeshStandardMaterial({ color: 0xff5fa8, roughness: 0.4, metalness: 0.3 }), 0.07); part(g, new THREE.CylinderGeometry(0.014, 0.014, 0.03, 8), metal, 0.18); });
-    if (gear === 'wind') {                    // 관악기: 연주할 때만 입 앞에서 앞 아래로 뻗는다
+    if (gear === 'flute') {                   // 대금: 연주할 때만 입술에 가로로 대고 오른쪽으로 길게 뻗는다
+      const A = p.type.A, J = A.J[BONE.HEAD], hd = A.head, g = new THREE.Group();
+      g.position.set(hd.x - J.x, hd.noseY - 0.045 * A.H - J.y, hd.noseZ - J.z + 0.012 * A.H);
+      g.rotation.set(0, -0.22, Math.PI / 2 + 0.12);      // 몸 오른쪽(-x)으로, 끝이 살짝 아래·앞으로
+      g.scale.setScalar(p.unit);
+      const tube = part(g, new THREE.CylinderGeometry(0.017, 0.019, 0.78, 12), bamboo, 0.3);
+      for (const y of [0.1, 0.36, 0.6]) part(g, new THREE.TorusGeometry(0.019, 0.004, 5, 12), bambooDark, y).rotation.x = Math.PI / 2;
+      void tube;
+      g.visible = false;
+      p.bones[BONE.HEAD].add(g);
+      playOnly.push(g);
+    }
+    if (gear === 'violin') {                  // 바이올린: 왼쪽 어깨와 턱 사이에 끼우고, 오른손에 활
+      const A = p.type.A, J = A.J[BONE.HEAD], hd = A.head, g = new THREE.Group();
+      g.position.set(hd.x - J.x + hd.halfW * 0.9, hd.noseY - 0.11 * A.H - J.y, hd.noseZ - J.z - 0.03 * A.H);
+      g.rotation.set(-0.55, 0.75, 0);
+      g.scale.setScalar(p.unit);
+      g.add(makeViolin());
+      g.visible = false;
+      p.bones[BONE.HEAD].add(g);
+      playOnly.push(g);
+      held(p, 1, (h) => { const bow = new THREE.Group(); part(bow, new THREE.CylinderGeometry(0.005, 0.006, 0.62, 5), wood, 0.28); part(bow, new THREE.BoxGeometry(0.004, 0.6, 0.012), hair, 0.29).position.z = 0.018; bow.rotation.x = 1.25; h.add(bow); });
+    }
+    if (gear === 'wind') {                    // 예전 관악기 (지금 목록에는 없다)
       const A = p.type.A, J = A.J[BONE.HEAD], hd = A.head, g = new THREE.Group();
       g.position.set(hd.x - J.x, hd.noseY - 0.035 * A.H - J.y, hd.noseZ - J.z);
       g.rotation.x = 2.2;
@@ -93,7 +116,7 @@ export function makeHero(look) {
       state.jumpY = person.state.jumpY || 0;
       state.emote = person.state.emote;
       const playing = mode === 'play' && !moving;
-      kb.visible = playing && cur.gear === 'keys';
+      for (const k in front) front[k].visible = playing && cur.gear === k;
       for (const g of playOnly) g.visible = playing;
     },
   };
