@@ -111,3 +111,4 @@ body>footer a{text-underline-offset:3px}
 .sponsor-banner-records{background:#23362e;color:#fff9e9;border-color:#23362e}.sponsor-banner-records strong{font-family:Arial,sans-serif;font-size:25px;letter-spacing:.03em}
 .sponsor-banner-craft{background:#f4f0e9;color:#6a493f}.sponsor-banner-craft strong{font-family:BusanDandiMyeongjo,serif}
 .columns>.center{align-self:start}
+.sponsor-banner>small{display:block;margin-top:12px;font-size:10px;line-height:1.6;opacity:.8}

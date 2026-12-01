@@ -287,6 +287,6 @@ function uploadDemo(){
 
 function localSponsors(host){
  const section=document.createElement('section');section.className='local-sponsors sponsor-banners';
- section.innerHTML=`<div class="sponsors-heading"><h2>함께 만드는 부산</h2><span>가상 후원 배너</span></div><div class="sponsor-banner sponsor-banner-cafe"><span>영도 · 커피</span><strong>물결다방</strong><p>당신의 다음 무대에, 커피 한 잔.</p></div><div class="sponsor-banner sponsor-banner-records"><span>전포 · 레코드</span><strong>SIDE B RECORDS</strong><p>새로운 음악을, 더 가까이.</p></div><div class="sponsor-banner sponsor-banner-craft"><span>망미 · 도자기</span><strong>소소한 흙</strong><p>만드는 사람을 응원합니다.</p></div>`;
+ section.innerHTML=`<div class="sponsors-heading"><h2>함께 만드는 부산</h2><span>가상 후원 배너</span></div><div class="sponsor-banner sponsor-banner-cafe"><span>영도 · 커피</span><strong>물결다방</strong><p>당신의 다음 무대에, 커피 한 잔.</p><small>가상 주소 · 부산 영도구 물결길 12</small></div><div class="sponsor-banner sponsor-banner-records"><span>전포 · 레코드</span><strong>SIDE B RECORDS</strong><p>새로운 음악을, 더 가까이.</p><small>가상 주소 · 부산 부산진구 전포음악길 24</small></div><div class="sponsor-banner sponsor-banner-craft"><span>망미 · 도자기</span><strong>소소한 흙</strong><p>만드는 사람을 응원합니다.</p><small>가상 주소 · 부산 수영구 망미공방길 8</small></div>`;
  host.append(section);
 }
