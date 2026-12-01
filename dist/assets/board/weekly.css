@@ -18,7 +18,7 @@
 .wk-row .wk-rank{font-size:15px;width:24px;text-align:center;margin:0}.wk-row .wk-art{width:80px;flex:none}.wk-row .wk-info{flex:1}.wk-row .wk-info>a{font-size:16px;margin:0}
 .wk-row .wk-action{margin:0;padding:0;border:0}.wk-row .wk-action b{font-size:14px;color:#666}.wk-row button{height:32px;background:white;color:var(--wk-orange)}
 .wk-columns aside p,.wk-empty{font-size:14px;color:#666}.wk-columns aside>a{font-size:13px;font-weight:700;text-decoration:underline}
-@media(max-width:760px){
+@media(max-width:767px){
 .page-weekly{margin:0 0 24px}.wk-heading{padding:16px 0 0;border:0;align-items:baseline}.wk-heading h2{font-size:28px}.wk-heading>b{font-size:14px;color:#666}.wk-heading p{display:none}
 .wk-filters{padding:12px 0 16px;scrollbar-width:none}.wk-filters a{border-radius:99px}
 .wk-top{grid-template-columns:repeat(2,minmax(0,1fr));padding:0;border:0;gap:10px}

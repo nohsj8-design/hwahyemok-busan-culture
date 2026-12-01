@@ -15,7 +15,7 @@ header nav{font-size:14px}
 .inside h1,.hero h1,.wk-heading h2,.inside h2{font-weight:700;line-height:1.2}
 .metro-head>b{font-size:15px;letter-spacing:.045em}
 .wk-filters a,.chips a,.map-tabs a{font-size:13px;line-height:1.5}
-@media(max-width:760px){
+@media(max-width:767px){
 .mobile-tabs{font-size:14px;gap:18px}
 .mobile-tabs a{min-height:44px}
 .columns .section-title{font-size:15px}
