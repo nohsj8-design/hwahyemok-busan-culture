@@ -61,3 +61,15 @@
 .culture-news-source{display:flex;justify-content:flex-end;font-size:12px;color:var(--accent-ink);min-height:44px;align-items:center;border-top:1px solid var(--line)}
 @media(max-width:767px){.culture-news{padding:18px 16px;margin-top:18px}.culture-news-heading h2{font-size:17px}.culture-news-empty{padding:24px 0;align-items:flex-start}.culture-news-empty p{font-size:12px}}
 .culture-news-results{padding:12px 0}.culture-news-item{display:flex;flex-direction:column;gap:6px;padding:15px 0;border-bottom:1px solid var(--line)}.culture-news-item strong{font-size:14px}.culture-news-item small{font-size:12px;color:var(--muted)}.culture-news-item span{font-size:12px;color:var(--accent-ink)}.culture-news-results>small{display:block;color:var(--muted);font-size:11px;margin-top:14px}
+.culture-news{padding:24px!important;background:linear-gradient(135deg,#fff,#fffaf7)!important;border-color:#eee4dc}
+.culture-news-heading{border-bottom:0;padding-bottom:14px}.culture-news-heading h2{font-size:19px;letter-spacing:-.035em}
+.culture-news-genres{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid #eee7e0}
+.culture-news-genres span{font-size:11px;color:#746b62;letter-spacing:.02em}.culture-news-genres span+span::before{content:"·";color:#b9ada2;margin-right:8px}
+.culture-news-vacant{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:210px;gap:16px;padding:28px 16px;background:radial-gradient(ellipse at center,#fff0e7,transparent 67%)}
+.culture-news-vacant>strong{font-size:14px;font-weight:500;color:#756c63}
+.culture-news-vacant>small{font-size:10px;color:#8a8076;margin:0}
+.culture-calendar{position:relative;width:64px;height:65px;border:1px solid #d9c6b9;border-radius:12px;background:white;box-shadow:4px 5px 0 #f0e1d6;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:24px 13px 12px;transform:rotate(-6deg)}
+.culture-calendar>span{position:absolute;top:0;left:0;right:0;height:16px;border-radius:11px 11px 0 0;background:#f04432}
+.culture-calendar::before,.culture-calendar::after{content:"";position:absolute;top:-5px;width:4px;height:10px;border-radius:3px;background:#a69484;z-index:1}.culture-calendar::before{left:16px}.culture-calendar::after{right:16px}
+.culture-calendar>i{width:6px;height:6px;border-radius:2px;background:#dfd4ca}.culture-calendar>i:nth-last-child(2){background:#f04432}
+@media(max-width:767px){.culture-news{padding:20px!important}.culture-news-vacant{min-height:205px;padding-inline:0}.culture-news-heading h2{font-size:18px}}
