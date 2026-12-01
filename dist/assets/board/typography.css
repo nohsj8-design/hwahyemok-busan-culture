@@ -3,3 +3,25 @@
 @font-face { font-family: 'BusanDandiMyeongjo'; src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l-2/l/부산단디명조B.woff2') format('woff2'); font-weight: 700; font-display: swap; }
 body, button, input, textarea, select, .wk-rank, .weekly-rank { font-family: 'BusanDandiMyeongjo', 'Batang', serif; }
 footer .font-credit a { text-decoration: underline; text-underline-offset: .18em; }
+
+/* Match navigation and section hierarchy to the supplied 700-weight face. */
+header nav a,.mobile-tabs a,.dock a,.wk-filters a,.chips a,.map-tabs a{font-weight:700}
+header nav{font-size:14px}
+.section-title>b,.section-title>b a,.weekly-heading h2,.metro-head>b,.inside .group h2,.publish h2,.wk-columns h3{font-weight:700}
+.columns .section-title{font-size:14px}
+.section-title small{font-weight:500;line-height:1.5}
+.columns .section-title small{font-size:11px}
+.inside .group h2,.publish h2{font-size:18px;line-height:1.5}
+.inside h1,.hero h1,.wk-heading h2,.inside h2{font-weight:700;line-height:1.2}
+.metro-head>b{font-size:15px;letter-spacing:.045em}
+.wk-filters a,.chips a,.map-tabs a{font-size:13px;line-height:1.5}
+@media(max-width:760px){
+.mobile-tabs{font-size:14px;gap:18px}
+.mobile-tabs a{min-height:44px}
+.columns .section-title{font-size:15px}
+.weekly-heading h2{font-size:17px;line-height:1.4}
+.inside .group h2,.publish h2{font-size:17px}
+.inside h1,.wk-heading h2{font-size:28px;line-height:1.25}
+.dock a{font-size:11px}
+.dock a[href*="plaza"]{font-size:9px;letter-spacing:-.025em}
+}
