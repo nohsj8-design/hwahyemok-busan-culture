@@ -80,6 +80,7 @@ function home(){
   
   </div>`;
   homeBoard();
+  import("/assets/board/culture-news.js");
 }
 function details(heading,html){main.innerHTML=`<section class="detail"><h1>${escape(heading)}</h1>${html}</section>`}
 function player(p){
