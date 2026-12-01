@@ -25,3 +25,10 @@
 .weekly-text-copy{flex:1;min-width:0}.weekly-text-copy strong{font-size:15px;font-weight:600}.weekly-text-copy small{display:block;color:var(--muted);font-size:12px;margin-top:6px}
 .weekly-text-row .wk-action{margin:0;padding:0;border:0;gap:14px}.weekly-text-row .wk-action b{font-size:14px}
 @media(max-width:767px){.weekly-text-row{gap:10px;min-height:90px}.weekly-text-row .wk-action{flex-direction:column;gap:6px}.weekly-text-copy strong{font-size:14px}.weekly-text-row button{min-height:36px}}
+.story-line{display:grid!important;grid-template-columns:28px minmax(0,1fr) 20px!important;gap:12px!important;align-items:center!important}
+.story-line>.ordinal{align-self:center!important;width:28px;text-align:center;margin:0}
+.story-line>.platform-mark,.row>.platform-mark,.weekly-text-row>.platform-mark,.preview-post>.platform-mark{flex:none;margin:0;width:18px;height:18px;justify-self:end}
+.story-line>span:nth-child(2){min-width:0}
+.story-line .paper,.story-line .tiny{display:none!important}
+.row{display:flex!important}.row>span:nth-of-type(3){flex:1;min-width:0}
+.concert:has(>section):not(:has(figure)){grid-template-columns:1fr}
