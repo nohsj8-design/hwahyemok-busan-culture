@@ -38,3 +38,6 @@ header nav a:not([href*="plaza"]):hover{background:#f1efea}
 .metro-caption .metro-enter{position:absolute;left:50%;top:calc(50% + 70px);transform:translateX(-50%);pointer-events:auto;white-space:nowrap}
 .metro-slide::after{background:linear-gradient(0deg,#07142650,#07142625)}
 @media(max-width:767px){.metro-caption h2{font-size:44px;width:calc(100% - 90px)}.metro-caption .metro-enter{top:calc(50% + 48px)}.metro-banner .metro-arrow{width:38px;height:38px}.metro-arrow .action-icon{width:20px;height:20px}}
+.metro-caption .metro-enter{background:linear-gradient(135deg,#fff29b,#ffe44c)!important;color:#4f3b09!important;border:1px solid #d6b52f;box-shadow:0 3px 0 #bd9d23,0 5px 16px #ffe44c25}
+.metro-caption .metro-enter:hover{background:#ffe86b!important;box-shadow:0 3px 0 #bd9d23,0 5px 20px #ffe44c40}
+.metro-caption .metro-enter:focus-visible{outline:3px solid #fff;outline-offset:4px}
