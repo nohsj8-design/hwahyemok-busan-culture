@@ -32,3 +32,4 @@
 .story-line .paper,.story-line .tiny{display:none!important}
 .row{display:flex!important}.row>span:nth-of-type(3){flex:1;min-width:0}
 .concert:has(>section):not(:has(figure)){grid-template-columns:1fr}
+.replies>div{gap:0;align-items:flex-start}.replies>div>p{margin:0;padding:4px 0;line-height:1.7}
