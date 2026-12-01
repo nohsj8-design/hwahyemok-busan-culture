@@ -254,7 +254,7 @@ function homeBoard(){
  }).join('');
  }
  left.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{left.querySelectorAll('[data-sort]').forEach(x=>x.classList.toggle('on',x===b));render(b.dataset.sort)});
- render('recent');return true;
+ render('recent');localSponsors(left.querySelector('.board-preview'));return true;
 }
 
 function uploadDemo(){
@@ -283,4 +283,17 @@ function uploadDemo(){
   const original=document.createElement('a');original.href=link.href;original.target='_blank';original.rel='noopener noreferrer';original.textContent='원문에서 보기 ↗';media.append(original);
  };
  form.addEventListener('input',update);form.onsubmit=e=>{e.preventDefault();const host=new URL(form.elements.url.value).hostname.toLowerCase();const allowed=platform==='youtube'?['youtube.com','www.youtube.com','m.youtube.com','youtu.be']:['instagram.com','www.instagram.com'];if(!allowed.includes(host)){main.querySelector('.upload-demo-error').textContent='선택한 플랫폼의 링크를 입력해주세요.';return}main.querySelector('.upload-demo-error').textContent='';toast('등록 시연 완료 · 실제 게시되지 않습니다.')};update();
+}
+
+function localSponsors(host){
+ const shops=[
+ {name:'물결다방',area:'영도',type:'로스터리 카페',image:'cafe',line:'한 잔의 커피가 새로운 무대를 응원합니다.',support:'공연 아티스트 음료 지원',detail:'바다가 가까운 영도의 작은 카페라는 설정입니다. 공연을 준비하는 아티스트에게 커피와 휴식 시간을 후원합니다.'},
+ {name:'사이드비 레코드',area:'전포',type:'레코드숍',image:'records',line:'좋아하는 음악이 동네의 무대가 될 때.',support:'아티스트 플레이리스트·음악 큐레이션',detail:'새로운 음악을 소개하는 전포의 독립 레코드숍이라는 설정입니다. 선정 아티스트의 음악을 매장에서 소개하고 공연 소식을 나눕니다.'},
+ {name:'소소한 흙',area:'망미',type:'도자기 공방',image:'craft',line:'손으로 만든 마음을, 창작하는 사람에게.',support:'공연 기념 도자기 소품 지원',detail:'손으로 빚은 생활 도자기를 소개하는 망미의 공방이라는 설정입니다. 공연을 기념하는 작은 소품으로 창작자의 무대를 응원합니다.'}
+ ];
+ const section=document.createElement('section');section.className='local-sponsors';
+ section.innerHTML=`<div class="sponsors-heading"><h2>함께 만드는 부산</h2><span>가상 후원 상점</span></div><div class="sponsor-stack">${shops.map((shop,i)=>`<button type="button" class="sponsor-card" data-shop="${i}"><div class="sponsor-photo"><img src="/assets/board/sponsors/${shop.image}.jpg" alt="${shop.name} 가상 상점 이미지" loading="lazy"><span>${shop.area} · ${shop.type}</span></div><div class="sponsor-copy"><h3>${shop.name}<span aria-hidden="true">↗</span></h3><p>${shop.line}</p><small>${shop.support}</small></div></button>`).join('')}</div>`;
+ host.append(section);
+ let dialog=document.querySelector('.shop-dialog');if(!dialog){dialog=document.createElement('dialog');dialog.className='shop-dialog';document.body.append(dialog)}
+ section.querySelectorAll('[data-shop]').forEach(button=>button.onclick=()=>{const shop=shops[Number(button.dataset.shop)];dialog.innerHTML=`<button type="button" class="shop-close" aria-label="닫기">×</button><img src="/assets/board/sponsors/${shop.image}.jpg" alt=""><div><small>가상 후원 상점 · ${shop.area}</small><h2>${shop.name}</h2><p>${shop.detail}</p><strong>${shop.support}</strong></div>`;dialog.querySelector('.shop-close').onclick=()=>dialog.close();dialog.showModal()});
 }
