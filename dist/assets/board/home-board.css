@@ -33,3 +33,14 @@
 .row{display:flex!important}.row>span:nth-of-type(3){flex:1;min-width:0}
 .concert:has(>section):not(:has(figure)){grid-template-columns:1fr}
 .replies>div{gap:0;align-items:flex-start}.replies>div>p{margin:0;padding:4px 0;line-height:1.7}
+.show.concert-invite{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:155px;padding:24px 28px;background:#fff4ec;box-shadow:0 0 0 1px #eee6df}
+.concert-invite::before{content:"";position:absolute;inset:0;z-index:-2;background:url('/assets/board/concert-busan-evening.png') center 57%/cover;opacity:.32}
+.concert-invite::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#fff8f1e8,#fff8f17a 70%,#fff8f154)}
+.concert-invite-copy{display:flex;flex-direction:column;gap:8px}
+.show.concert-invite small{font-size:12px;color:#a63a1c;font-weight:700}
+.concert-invite-copy strong{font:700 27px/1.35 BusanDandiMyeongjo,serif;color:#24211f}
+.concert-invite-copy>span{font:500 12px/1.6 'Pretendard Variable',sans-serif;color:#514a43}
+.concert-invite-link{flex:none;font:700 12px/1.5 'Pretendard Variable',sans-serif;color:#43372c}
+.concert section>.concert-artist{display:block}
+@media(max-width:767px){.show.concert-invite{padding:20px;min-height:175px;align-items:flex-start;flex-direction:column;gap:10px}.concert-invite-copy strong{font-size:24px}.concert-invite-link{align-self:flex-end}.concert-invite::before{opacity:.28}}
+.concert>section>h2,.concert>section>small{display:block}.concert>section>h2{margin:12px 0}

@@ -76,7 +76,7 @@ function home(){
   main.innerHTML=`<section class="hero"><h1>누구나 예술가가 되는<br>부산 <em>화혜목</em></h1></section>
   <nav class="mobile-tabs"><a href="/?view=weekly">추천</a><a href="#feed">새 글</a>${link('board',{},'게시판')}${link('plaza',{},'부산메타버스')}${link('performance',{},'이달의 공연')}</nav>
   <div class="columns"><section class="left" id="weekly">${weeklyMobile(sorted())}${title(link('weekly',{},'이번 주 픽'),link('weekly',{},'전체 보기 →'))}${sorted().slice(0,7).map(row).join('')}<div class="sub">${title('게시판','분야별 게시판')}${fields.map(f=>link('board',{field:f},f+' →')).join('')}</div></section>
-  <section class="center">${plaza()}<div class="queue">${title('전광판 다음 순서','시연 예시')}${sorted().slice(1,3).map(row).join('')}</div><a class="show" href="/?view=performance"><img src="/assets/redesign/logo/logo-mark-128.png" width="54" height="54" alt=""><small>이달의 공연 · 예시</small><br>12월, 예시 아티스트 A가 부산 무대에 서요 ↗</a></section>
+  <section class="center">${plaza()}<div class="queue">${title('전광판 다음 순서','시연 예시')}${sorted().slice(1,3).map(row).join('')}</div><a class="show concert-invite" href="/?view=performance"><div class="concert-invite-copy"><small>이달의 공연 · 공연 예시</small><strong>겨울 바다, 골목 라이브</strong><span>12.20 · 오후 6시 &nbsp; | &nbsp; 부산 서면 &nbsp; | &nbsp; 무료 입장</span></div><span class="concert-invite-link">공연 보기 ↗</span></a></section>
   
   </div>`;
   homeBoard();
@@ -189,7 +189,7 @@ function plazaPage(){
 }
 function performancePage(){
   const artist=posts.find(p=>p.id==='example-0');if(!artist)return page('이달의 공연','공연','<p>공연 안내를 준비하고 있습니다.</p>');
-  page('이달의 공연','공연',`<div class="concert"><section><small>12월의 아티스트 · 예시</small><h2>${escape(artist.author)}<br>골목 계단 라이브</h2><dl><dt>일정</dt><dd>12월 20일 오후 6시 (예시)</dd><dt>장소</dt><dd>부산 서면 예시 공연장</dd><dt>입장</dt><dd>무료 · 선착순 (예시)</dd><dt>대표작</dt><dd>${escape(artist.title)}</dd></dl><p>발표용 공연 시나리오입니다.</p><div class="actions">${link('post',{id:artist.id},'대표작 보기')}${link('profile',{author:artist.author},'아티스트 프로필')}</div></section></div>
+  page('이달의 공연','공연',`<div class="concert"><section><small>12월의 아티스트 · 예시</small><h2>겨울 바다, 골목 라이브</h2><p class="concert-artist">${escape(artist.author)}</p><dl><dt>일정</dt><dd>12월 20일 오후 6시 (예시)</dd><dt>장소</dt><dd>부산 서면 예시 공연장</dd><dt>입장</dt><dd>무료 · 선착순 (예시)</dd><dt>대표작</dt><dd>${escape(artist.title)}</dd></dl><p>발표용 공연 시나리오입니다.</p><div class="actions">${link('post',{id:artist.id},'대표작 보기')}${link('profile',{author:artist.author},'아티스트 프로필')}</div></section></div>
   <div class="bottom-panels"><div class="desktop-feature">${group('대표작',`<a href="${url('post',{id:artist.id})}">${paper(artist)}<strong>${escape(artist.title)}</strong></a>`)}</div><div class="partner-panel">${group('후원 파트너 · 예시','<p class="partner">예시 카페 A · 음료 후원</p><p class="partner">예시 구청 문화과 · 장소 협력</p>')}</div>${sideList('다음 달 후보 · 예시',sorted().filter(p=>p.demo&&p.id!==artist.id).slice(0,3))}</div>`);
 }
 
