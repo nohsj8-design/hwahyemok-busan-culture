@@ -33,7 +33,7 @@ const tone=p=>[14,235,105,43,280,175,318][Math.max(0,posts.indexOf(p))%7];
 function row(p,i){return `<a class="row" href="${escape(url('post',{id:p.id}))}"><span class="rank">${String(i+1).padStart(2,'0')}</span><span class="score">▴ ${p.picks}</span><span><strong>${escape(p.title)}</strong><small>${escape(p.author)} · ${escape(p.category)}${p.demo?' · 예시':''}</small></span>${platformMark(p)}</a>`}
 function title(a,b=''){return `<div class="section-title"><b>${a}</b><small>${b}</small></div>`}
 function plaza(){
-  return `<section class="metro"><div class="metro-head"><b>METAVERSE</b><div><button type="button" data-slide="-1" aria-label="이전 맵">‹</button><button type="button" data-slide="1" aria-label="다음 맵">›</button></div></div>
+  return `<section class="metro"><div class="metro-head"><b>BUSAN METAVERSE</b><div><button type="button" data-slide="-1" aria-label="이전 맵">‹</button><button type="button" data-slide="1" aria-label="다음 맵">›</button></div></div>
   <div class="metro-track" aria-label="부산 맵 선택">${maps.map(([id,name,src])=>`<a href="/worlds/busan/index.html?map=${id}" aria-label="${name} 맵 입장"><img src="${src}" alt=""><strong>${name} ↗</strong></a>`).join('')}</div></section>`;
 }
 function setupMaps(){
@@ -75,7 +75,7 @@ function recentRow(p) {
 
 function home(){
   main.innerHTML=`<section class="hero"><h1>누구나 예술가가 되는<br>부산 <em>화혜목</em></h1></section>
-  <nav class="mobile-tabs"><a href="/?view=weekly">추천</a><a href="#feed">새 글</a>${link('board',{},'게시판')}${link('plaza',{},'METAVERSE')}${link('performance',{},'이달의 공연')}</nav>
+  <nav class="mobile-tabs"><a href="/?view=weekly">추천</a><a href="#feed">새 글</a>${link('board',{},'게시판')}${link('plaza',{},'BUSAN METAVERSE')}${link('performance',{},'이달의 공연')}</nav>
   <div class="columns"><section class="left" id="weekly">${weeklyMobile(sorted())}${title(link('weekly',{},'이번 주 픽'),link('weekly',{},'전체 보기 →'))}${sorted().slice(0,7).map(row).join('')}<div class="sub">${title('게시판','분야별 게시판')}${fields.map(f=>link('board',{field:f},f+' →')).join('')}</div></section>
   <section class="center">${plaza()}<div class="queue">${title('전광판 다음 순서','시연 예시')}${sorted().slice(1,3).map(row).join('')}</div><a class="show" href="/?view=performance"><img src="/assets/redesign/logo/logo-mark-128.png" width="54" height="54" alt=""><small>이달의 공연 · 예시</small><br>12월, 예시 아티스트 A가 부산 무대에 서요 ↗</a></section>
   
@@ -186,7 +186,7 @@ function profilePage() {
   <section class="group"><h2>올린 글 ${works.length}</h2><div class="work-grid">${works.map(p=>`<a href="${escape(url('post',{id:p.id}))}">${paper(p)}<strong>${escape(p.title)}</strong><small>${escape(p.category)} · 픽 ${p.picks}</small></a>`).join('')}</div></section>`);
 }
 function plazaPage(){
-  page('METAVERSE','부산 월드',`<div class="split plaza-layout"><section>${plaza()}</section><aside>${sideList('전광판 상영 순서 · 시연 예시',sorted().slice(0,4))}</aside></div>`);
+  page('BUSAN METAVERSE','부산 월드',`<div class="split plaza-layout"><section>${plaza()}</section><aside>${sideList('전광판 상영 순서 · 시연 예시',sorted().slice(0,4))}</aside></div>`);
 }
 function performancePage(){
   const artist=posts.find(p=>p.id==='example-0');if(!artist)return page('이달의 공연','공연','<p>공연 안내를 준비하고 있습니다.</p>');

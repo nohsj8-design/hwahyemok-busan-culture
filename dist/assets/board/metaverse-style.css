@@ -6,10 +6,13 @@
 .metro-head{min-height:58px}.page-plaza .metro-head>b{visibility:hidden}
 header nav{gap:7px!important}header nav a{border:1px solid #e6e2d8;background:#fff;border-radius:999px;padding:9px 15px!important;box-shadow:0 2px 0 #e9e4da;transition:background .15s,transform .15s}
 header nav a:hover{background:#fff4d3;transform:translateY(-1px)}
-header nav a[aria-current=page]{background:#fff0b0!important;color:#4d390b!important;border-color:#d7b84e;box-shadow:0 2px 0 #d7b84e}
+header nav a[aria-current=page]:not([href*="plaza"]){background:#eeece7!important;color:#26241f!important;border-color:#c9c5bc;box-shadow:0 2px 0 #d5d1c8}
 header nav a[href*="plaza"]{font-family:ElegantSerif,serif!important;background:linear-gradient(135deg,#fff5b3,#ffe44c)!important;color:#59420a!important;border-color:#d5b335;box-shadow:0 2px 0 #c2a12c}
 .mobile-tabs a{border-radius:999px;padding:7px 13px;border:1px solid #e6e2d8!important;background:white;min-height:38px!important}
 .mobile-tabs a[href*="plaza"]{background:#ffec80!important;color:#59420a!important;font-family:ElegantSerif,serif!important}
 @media(min-width:768px) and (max-width:1199px){header nav{gap:4px!important}header nav a{padding:8px 9px!important;font-size:12px}}
 @media(max-width:767px){.metro-head>b{font-size:24px!important}.mobile-tabs{gap:8px!important;padding-bottom:8px!important}}
 @media(prefers-reduced-motion:reduce){header nav a{transition:none}}
+
+header nav a:not([href*="plaza"]):hover{background:#f1efea}
+@media(max-width:767px){.metro-head>b{font-size:20px!important}.dock a[href*="plaza"]{font-size:8px;letter-spacing:-.04em}.mobile-tabs a[href*="plaza"]{white-space:nowrap}}
