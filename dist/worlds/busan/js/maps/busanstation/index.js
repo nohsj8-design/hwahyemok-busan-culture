@@ -182,10 +182,12 @@ function build(api) {
   }
   const roofGlow = canopy(); station.add(roofGlow);
   // 양옆 낮은 날개 (승강장 쪽 건물). 앞면 그림에서 잘라 낸 자리를 낮은 어두운 덩어리로 받는다
-  const wingM = std(0x2c313b, { roughness: 0.7 }), stripM = std(0x1d2230, { emissive: 0xb8a582, emissiveIntensity: 0.22 });
+  /* R11: 날개 = 승강장 쪽 낮은 건물. 역사와 같은 돌 기단(3.9m) 위에 유리 창 띠, 금속 처마 (외벽 그림 한 장, 8m 마다 되풀이) */
+  const wingT = wingTexture(), wingM = new THREE.MeshStandardMaterial({ map: wingT, emissiveMap: wingT, emissive: 0xffe6c4, emissiveIntensity: 0.35, roughness: 0.6 });
   for (const s of [-1, 1]) {
-    box(station, 34, 9, 30, wingM, s * (ST.w / 2 + 17), 4.5, FZ - 19);
-    box(station, 32, 1.1, 0.1, stripM, s * (ST.w / 2 + 17), 6.2, FZ - 3.95);       // 날개 앞의 가로 창 띠
+    const wg = new THREE.BoxGeometry(34, 9, 30), wu = wg.attributes.uv, wn = wg.attributes.normal;
+    for (let k = 0; k < wu.count; k++) { if (Math.abs(wn.getY(k)) > 0.5) { wu.setXY(k, 0.5, 0.985); continue; } const L = Math.abs(wn.getX(k)) > 0.5 ? 30 : 34; wu.setX(k, wu.getX(k) * L / 8); }
+    const wing = new THREE.Mesh(wg, wingM); wing.position.set(s * (ST.w / 2 + 17), 4.5, FZ - 19); wing.receiveShadow = true; station.add(wing);
     box(station, 34, 0.5, 4, std(0x575c66), s * (ST.w / 2 + 17), 9.2, FZ - 3);       // 날개 처마
   }
   add(station);
@@ -290,7 +292,7 @@ function build(api) {
     markerDisc: false,                                   // 연주 표시의 검은 원판 대신 나무 데크를 쓴다
     stageLight: { color: 0xffb27a, k: 0.45, r: 3.4 },     // 무대 위 사람에게 따뜻한 보조광 (js/busking.js)
     /** 이동 지점: 역 출입구 앞. 도착하면 카메라가 앞쪽에서 주인공과 뒤의 역사를 함께 비춘다 */
-    portal: { pos: { x: 0, z: -25 }, face: 0, arriveView: 'front', arriveDist: 18, arrivePitch: -0.38 },
+    portal: { pos: { x: 0, z: -20 }, face: 0.3, arriveView: 'front', arriveDist: 30, arrivePitch: -0.2 },      /* 카메라가 정면 축에서 오른쪽으로 약 9m 비켜 광장 가운데 파도 조형을 피한다 */      // R11: 더 멀리서 조금 덜 올려다본다 — LED 다리가 액자처럼 두르고 그 위로 유리 홀과 벌집 지붕이 함께 보인다
     photoText: { title: '역 앞에서 만나', place: '부산역 광장', file: 'busanstation-plaza' },
     enterToast: '역 앞 광장에 나왔습니다. 무대가 두 곳 있습니다',
     outFace: () => 0,                 // 입장 화면: 카메라(광장 쪽)를 본다. 뒤로 역사가 보인다
@@ -477,6 +479,25 @@ function bakeLight() {
   return t;
 }
 
+/** 날개 건물 외벽: 아래 돌 기단(역사 기단과 같은 회색 돌, 출입 개구부), 가운데 유리 창 띠(멀리언, 따뜻한 실내빛), 위 금속 처마. 한 장 = 가로 8m × 세로 9m */
+function wingTexture() {
+  const W = 256, H = 288, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'), py = (m) => H - m * 32;
+  g.fillStyle = '#8f8c88'; g.fillRect(0, py(3.9), W, 3.9 * 32);      // 돌 기단
+  g.strokeStyle = 'rgba(40,38,36,0.45)'; g.lineWidth = 1.5;
+  for (let y = 0; y < 3.9; y += 0.65) { g.beginPath(); g.moveTo(0, py(y)); g.lineTo(W, py(y)); g.stroke(); }
+  for (let x = 0; x < W; x += 48) for (let r = 0; r < 6; r++) { const xx = x + (r % 2) * 24; g.beginPath(); g.moveTo(xx, py(r * 0.65)); g.lineTo(xx, py(r * 0.65 + 0.65)); g.stroke(); }
+  g.fillStyle = '#2a2622'; g.fillRect(72, py(2.8), 112, 2.8 * 32); g.fillStyle = 'rgba(255,214,160,0.75)'; g.fillRect(80, py(2.6), 96, 2.4 * 32);      // 출입구 (안쪽 불빛)
+  g.fillStyle = '#b9b4ac'; g.fillRect(0, py(4.3), W, 0.4 * 32);      // 기단 위 띠
+  g.fillStyle = '#3a4656'; g.fillRect(0, py(7.6), W, 3.3 * 32);      // 유리 창 띠
+  for (let x = 0; x < W; x += 32) { const lit = (x / 32) % 3 !== 1; g.fillStyle = lit ? 'rgba(255,220,170,0.55)' : 'rgba(150,175,200,0.35)'; g.fillRect(x + 3, py(7.4), 26, 2.9 * 32); g.fillStyle = '#c4c8cc'; g.fillRect(x, py(7.6), 3, 3.3 * 32); }
+  g.fillStyle = '#c4c8cc'; g.fillRect(0, py(5.95), W, 3);
+  g.fillStyle = '#a7abb0'; g.fillRect(0, 0, W, py(7.6));      // 금속 처마
+  g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(0, py(7.7), W, 2);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8;
+  return t;
+}
+
 /** 벌집 무늬 그림: 어두운 바탕 위 육각 칸 테두리 (밝은 선이 빛나는 부분). 한 장 = 육각 칸 4×4 */
 function hexTexture() {
   const W = 256, H = Math.round(256 * Math.sqrt(3) / 1.5 / 2) * 2, c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -612,7 +633,7 @@ function buildAcross(scene) {
   void sets;
   return out;
 }
-const TEX2 = (n) => `assets/busanstation/${n}${QUALITY.light ? '_2k' : ''}.png`;
+const TEX2 = (n) => `assets/busanstation/${n}${QUALITY.light ? '_2k' : ''}.webp`;      // R11: webp (png 의 약 1/16, 화면은 같다)
 
 /** 상해문: 붉은 기둥 넷(가운데 칸이 넓다), 금빛 테두리 현판 '上海門', 겹지붕(가운데가 높고 처마 끝이 들린다) */
 function shanghaiGate() {

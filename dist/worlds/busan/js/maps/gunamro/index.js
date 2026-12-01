@@ -206,11 +206,13 @@ function build(api) {
   const fr = rng(808);
   for (let i = 0; i < 70; i++) {
     const side = i % 2 ? 1 : -1, x = side * (40 + fr() * 260), z = PROM.z1 + 20 + fr() * 420, w = 14 + fr() * 26, h = 14 + fr() * (Math.abs(x) < 90 ? 22 : 46);
-    const g = new THREE.BoxGeometry(w, h, 10 + fr() * 20); g.translate(x, h / 2, z);
+    const dd = 10 + fr() * 20, g = new THREE.BoxGeometry(w, h, dd);
+    { const u = g.attributes.uv, n = g.attributes.normal; for (let k = 0; k < u.count; k++) { if (Math.abs(n.getY(k)) > 0.5) { u.setXY(k, 0.02, 0.98); continue; } const L = Math.abs(n.getX(k)) > 0.5 ? dd : w; u.setXY(k, u.getX(k) * L / 12, u.getY(k) * h / 12); } }      // R11: 창 무늬가 실제 크기(가로 12m × 4층)로 되풀이
+    g.translate(x, h / 2, z);
     const c = new Float32Array(g.attributes.position.count * 3); col.setHSL(0.08 + fr() * 0.05, 0.08, 0.72 + fr() * 0.12); for (let k = 0; k < c.length / 3; k++) col.toArray(c, k * 3);
     g.setAttribute('color', new THREE.BufferAttribute(c, 3)); far.push(g);
   }
-  scene.add(new THREE.Mesh(mergeGeometries(far), new THREE.MeshLambertMaterial({ vertexColors: true })));
+  scene.add(new THREE.Mesh(mergeGeometries(far), new THREE.MeshLambertMaterial({ vertexColors: true, map: windowTexture('office', { wall: '#f4efe6', glass: '#6f7f8e', band: '#dcd4c6', seed: 12 }) })));      // R11: 무늬 없는 흰 상자가 해변 끝에서 가까이 보였다 → 창 줄 벽
 
   /* ---------- 바닥: 가운데 무늬 포장 광장 + 양옆 인도 + 미리 구운 오후 그늘 ---------- */
   const shade = bakeShade(rowR);

@@ -17,7 +17,7 @@ function columnMat() {
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: `uniform vec3 uColor; uniform float uTime; uniform float uK; varying vec2 vUv;
       void main(){
-        float fade = pow(1.0 - vUv.y, 2.2);                                    // 아래에서 위로 사라진다
+        float fade = pow(max(1.0 - vUv.y, 0.0), 2.2);                          // 아래에서 위로 사라진다 (R11: 가장자리에서 1 을 살짝 넘으면 음수의 거듭제곱 = NaN → 고화질 빛 번짐에서 큰 검은 네모가 됐다)
         float band = 0.82 + 0.18 * sin(vUv.y * 10.0 - uTime * 1.6);              // 아주 느리게 올라가는 결
         gl_FragColor = vec4(uColor * fade * band * 0.2 * uK, 1.0);
       }`,

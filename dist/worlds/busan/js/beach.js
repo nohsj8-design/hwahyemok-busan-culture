@@ -59,7 +59,7 @@ export function buildSea({ level = -0.6, sunDir, sky, fog, size = 9000, waveFar 
         vec2 g = waves(vW.xz, uTime, fade) * 0.55 + waves(vW.xz * 0.21 + 3.0, uTime * 0.5, clamp(1.0 - dist / 2600.0, 0.0, 1.0)) * 0.35;
         vec3 n = normalize(vec3(-g.x, 1.0, -g.y));
         float cosT = max(dot(n, V), 0.0);
-        float fres = 0.02 + 0.98 * pow(1.0 - cosT, 5.0);
+        float fres = 0.02 + 0.98 * pow(max(1.0 - cosT, 0.0), 5.0);      // R11: 음수의 거듭제곱(NaN) 막기
         vec3 r = reflect(-V, n); r.y = abs(r.y);
         vec3 refl = skyCol(r);
         float sd = max(dot(r, uSun), 0.0);
@@ -185,7 +185,7 @@ export function buildSand({ w = 420, z0 = -88, z1 = 2, yAt, wetZ = -43.5, tint =
           vec3 sc = mix(uHor, uMid, smoothstep(0.0, 0.3, ry));
           float s = max(dot(normalize(rxz + 1e-5), uSunD), 0.0);
           sc += uGlow * pow(s, 8.0) * exp(-ry * 6.0) * 0.35;
-          float fres = 0.08 + 0.6 * pow(1.0 - ry, 5.0);
+          float fres = 0.08 + 0.6 * pow(max(1.0 - ry, 0.0), 5.0);
           totalEmissiveRadiance += sc * fres * (wetK * uRefl + pudK * 0.5);
         }`);
   };

@@ -317,7 +317,7 @@ function build(api) {
   [[0, 262, 48], [1, 322, 50], [2, 374, 47], [3, 406, 49], [4, 432, 46], [1, 280, 104, 1], [0, 345, 108, 1], [2, 404, 102, 1]].forEach(([k, x, zs, flip]) => {
     const c = onCoast(x, zs); namBlocks.push({ u0: NAM[k][0] / 1472, u1: NAM[k][1] / 1472, flip: !!flip, x: c.x, z: c.z, rot: c.rot, d: 14, y: PROM.y });
   });
-  buildShopBlocks({ image: TEX('namcheon', 'png'), mPerPx: NMPP, srcW: NSRC, blocks: namBlocks, seed: 31, frontTint: 0xf2e6e4, selfLit: 0.45 })      /* 역광이라 그림 속 저녁빛을 조금 살린다 */.then((r) => scene.add(r.group)).catch(() => {});
+  buildShopBlocks({ image: TEX('namcheon', 'webp'), mPerPx: NMPP, srcW: NSRC, blocks: namBlocks, seed: 31, frontTint: 0xf2e6e4, selfLit: 0.45 })      /* 역광이라 그림 속 저녁빛을 조금 살린다 */.then((r) => scene.add(r.group)).catch(() => {});
   const fishMat = std(0xffffff, { map: windowTexture('office', { wall: '#d9dde0', glass: '#3f5262', band: '#b8bec4' }), roughness: 0.8 });
   const townMat = std(0xffffff, { map: windowTexture('office', { wall: '#e7dccb', glass: '#4f5a64', band: '#cdbfa8', seed: 6 }), roughness: 0.9 });
   const fish = onCoast(-262, 72);      // R09: 앞줄을 횟집 줄에 내주고 한 줄 뒤에서 높게 솟는다
@@ -340,13 +340,13 @@ function build(api) {
       ux += wpx; cx -= w + 0.8;
     });
   }
-  buildShopBlocks({ image: TEX('minrak', 'png'), mPerPx: mpp / 2, srcW: mTot * 2, blocks: minBlocks, seed: 41, selfLit: 0.3 }).then((r) => {
+  buildShopBlocks({ image: TEX('minrak', 'webp'), mPerPx: mpp / 2, srcW: mTot * 2, blocks: minBlocks, seed: 41, selfLit: 0.3 }).then((r) => {
     scene.add(r.group);
     const s2 = buildSigns(minSigns, { glow: 0.95 }); scene.add(s2.mesh);      // 노을이라 민락 간판은 앞줄보다 밝게 (네온이 켜지는 때)
   }).catch(() => {});
   /* 민락수변공원 위 통유리 복합상가 (받은 그림): 광안대교를 보는 통창과 계단 좌석 */
   { const mk = onCoast(-392, 4.5);
-    buildShopBlocks({ image: TEX('market', 'png'), mPerPx: 0.04 / 2, srcW: 1472 * 2, blocks: [{ u0: 0, u1: 1, x: mk.x, z: mk.z, rot: mk.rot, d: 11, y: PROM.y }], seed: 51, selfLit: 0.35 }).then((r) => scene.add(r.group)).catch(() => {}); }
+    buildShopBlocks({ image: TEX('market', 'webp'), mPerPx: 0.04 / 2, srcW: 1472 * 2, blocks: [{ u0: 0, u1: 1, x: mk.x, z: mk.z, rot: mk.rot, d: 11, y: PROM.y }], seed: 51, selfLit: 0.35 }).then((r) => scene.add(r.group)).catch(() => {}); }
   /* 민락 너머 (수영강 쪽 동네): 걸어갈 수 없는 곳이라 부피 있는 상자만 */
   [[-372, 46, 22, 26], [-398, 40, 18, 18], [-430, 50, 26, 34], [-468, 44, 20, 22], [-505, 52, 30, 40], [-545, 46, 22, 28], [-590, 50, 28, 36]].forEach(([x, zs, w, h], i) => {
     const c = onCoast(x, zs); ends.add(boxBuilding({ w, h, d: 18, x: c.x, z: c.z, rot: c.rot - Math.PI, y: PROM.y, mat: i % 2 ? townMat : fishMat, cellW: 8, floorH: 3.2 }));
@@ -533,7 +533,7 @@ function buildEdge(obstacles) {
 
 /** 오른쪽 먼 바다: 이기대 곶과 용호동 초고층 (받은 그림, 하늘은 뺐다). 광안대교 남천동 끝 너머, 해 지는 쪽 */
 function igidae() {
-  const t = loadTex(TEX('igidae', 'png')); t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; t.offset.x = 1;      // 원기둥 안쪽에서 보면 좌우가 뒤집혀서
+  const t = loadTex(TEX('igidae', 'webp')); t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; t.offset.x = 1;      // 원기둥 안쪽에서 보면 좌우가 뒤집혀서
   const R = 2150, arc = 0.46, H = (R * arc) / (1472 / 442);
   const me = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 24, 1, true, 0, arc), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, side: THREE.BackSide, fog: false, color: 0xe8c4bc }));      // 노을 안개빛으로 조금 물들인다
   me.rotation.y = 2.16 + 0.05 - arc / 2;      // 가운데가 해 바로 왼쪽 — 다리 남천동 끝 너머, 해가 초고층 사이로 진다
