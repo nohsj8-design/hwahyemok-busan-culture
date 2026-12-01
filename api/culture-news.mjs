@@ -2,7 +2,7 @@ const endpoint='https://apis.data.go.kr/6260000/BusanCultureDayService/getBusanC
 const clean=value=>String(value??'').replace(/<[^>]*>/g,'').trim().slice(0,500);
 function findBody(value){
   if(!value||typeof value!=='object')return null;
-  if(value.body)return value;
+  if(value.body||value.item||value.items)return value;
   for(const child of Object.values(value)){const found=findBody(child);if(found)return found}
   return null;
 }
@@ -23,11 +23,13 @@ export default async function handler(req,res){
       url.searchParams.set('numOfRows','100');
       url.searchParams.set('resultType','json');
       const response=await fetch(url,{signal:AbortSignal.timeout(12000)});
-      if(!response.ok)throw Error('upstream');
-      const data=await response.json();
+      if(!response.ok)throw Error('HTTP_'+response.status);
+      const rawText=await response.text();
+      let data;try{data=JSON.parse(rawText)}catch{throw Error('FORMAT')}
+      if(data.OpenAPI_ServiceResponse)throw Error('AUTHORIZATION');
       const root=findBody(data);
-      if(!root||!['00','0','0000','NORMAL_CODE'].includes(String(root.header?.resultCode??'00')))throw Error('upstream');
-      const body=root.body;
+      if(!root||!['00','0','0000','NORMAL_CODE'].includes(String(root.header?.resultCode??root.header?.code??'00')))throw Error('upstream');
+      const body=root.body??root;
       const raw=body.items?.item??body.items??body.item??[];
       const rows=Array.isArray(raw)?raw:raw&&typeof raw==='object'?[raw]:[];
       all.push(...rows);
@@ -46,5 +48,5 @@ export default async function handler(req,res){
     }).sort((a,b)=>a.sortDate.localeCompare(b.sortDate));
     res.setHeader('Cache-Control','public, max-age=0, s-maxage=1800, stale-while-revalidate=3600');
     return send(200,{items:items.slice(0,4),totalUpcoming:items.length,source:'부산광역시 · 문화가 있는 날',checkedAt:new Date().toISOString()});
-  }catch{return send(502,{error:'문화소식을 잠시 불러올 수 없습니다.',code:'UPSTREAM'})}
+  }catch(error){const reason=/^(HTTP_\d{3}|FORMAT|AUTHORIZATION)$/.test(error.message)?error.message:error.name==='TimeoutError'?'TIMEOUT':'RESPONSE';return send(502,{error:'문화소식을 잠시 불러올 수 없습니다.',code:reason})}
 }
