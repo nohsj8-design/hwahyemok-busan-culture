@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { save, persist, MAX } from './store.js';
-import { COLORS, HATS, INSTRUMENTS, MEDIA, SKINS, HAIRS, HAIR_COLORS, BODIES, AGES, CHARACTERS, OUTFITS, instOf, mediumOf } from './data.js';
+import { COLORS, HATS, INSTRUMENTS, MEDIA, SKINS, HAIRS, HAIR_COLORS, BODIES, AGES, CHARACTERS, GENDERS, AGE_BANDS, OUTFITS, instOf, mediumOf } from './data.js';
 import { DISPLAY_FONT } from './util.js';
 import { CREDIT } from './samples.js';
 
@@ -186,9 +186,17 @@ export function showGate({ onEnter, onLook, onBig, start }) {
       );
     } else if (step === 2) {
       // 주인공은 시민과 같은 3D 캐릭터 일곱 가운데 하나 (예전 도형 아바타의 체형·머리·옷 색 고르기는 뺐다)
+      // 성별 → 나이 → 외모 순서로 좁혀 고른다 (2026-12-01)
+      const cur = CHARACTERS.find((c) => c.id === P.char) || CHARACTERS[0];
+      const g = cur.g, a = cur.age;
+      const firstOf = (gg, aa) => CHARACTERS.find((c) => c.g === gg && (!aa || c.age === aa));
+      const ages = AGE_BANDS.filter((b) => CHARACTERS.some((c) => c.g === g && c.age === b.id));
+      const looks = CHARACTERS.filter((c) => c.g === g && c.age === a);
       card.append(
         el('p', { class: 'gate-lead', text: '고르는 대로 광장에 선 모습이 바뀝니다.' }),
-        row('캐릭터', choice(CHARACTERS, P.char, (v) => { P.char = v; }, 'chips')),
+        row('성별', choice(GENDERS, g, (v) => { if (v !== g) P.char = (firstOf(v, a) || firstOf(v)).id; }, 'chips')),
+        row('나이', choice(ages, a, (v) => { if (v !== a) P.char = firstOf(g, v).id; }, 'chips')),
+        row('외모', choice(looks, P.char, (v) => { P.char = v; }, 'chips')),
         row('옷차림', choice(OUTFITS, P.outfit, (v) => { P.outfit = v; }, 'chips')),
       );
     } else {
@@ -201,7 +209,6 @@ export function showGate({ onEnter, onLook, onBig, start }) {
       card.append(
         el('p', { class: 'gate-lead', text: summary() + '로 들어갑니다.' }),
         row('활동명 (선택, 이 기기에만 저장)', nick),
-        el('label', { class: 'gate-check' }, [big, ' 큰 글씨로 보기']),
         el('button', { class: 'cta', text: '광장으로', onclick: go }),
         el('p', { class: 'gate-note', text: COPY.gateNote }),
       );

@@ -31,15 +31,10 @@
     <div id="brand"><b>서면 로터리 광장</b><span id="clock"></span></div>
     <div id="tools"><a class="tool home-link" href="/main.html" target="_top" title="화혜목 MAIN으로"><i>⌂</i><span>MAIN</span></a>
       <button class="tool" id="tPhoto" title="지금 화면 찍기"><i>📷</i><span>사진</span></button>
-      <button class="tool" id="tSound" title="모든 소리"><i id="soundIcon">🔊</i><span>소리</span></button>
-      <button class="tool" id="tBgm" title="배경음 켜고 끄기"><i id="bgmIcon">🎶</i><span>배경음</span></button>
-      <button class="tool" id="tBig" title="큰 글씨"><i>가</i><span>크게</span></button>
       <button class="tool" id="tMe" title="캐릭터 재설정"><i>🔄</i><span>캐릭터 재설정</span></button>
-      <button class="tool" id="tHelp" title="도움말"><i>?</i><span>도움</span></button>
     </div>
   </div>
 
-  <div id="coins" class="hidden" title="버스킹 후원 코인 (가상 재화, 이 기기에만 저장)"><i class="coin-ico" aria-hidden="true"></i><b>0</b><span>코인</span></div>
 
   <div id="lapbar" class="hidden"><span id="lapText">탑돌이</span><div id="lapDots"></div></div>
 
@@ -48,6 +43,7 @@
 
   <button id="action" class="hidden"></button>
 
+  <div id="movehint" aria-hidden="true"><b>W A S D</b> 이동 · <b>Enter</b> 대화</div>
   <div id="emotes">
     <button class="emo" id="sitBtn" title="앉기 (C)">🪑<span>앉기</span></button>
     <button class="emo" id="chatBtn" title="말하기 (T)">💬<span>말하기</span></button>
@@ -66,7 +62,7 @@
 
 <div id="dock" class="hidden"></div>
 
-<form id="chatbar" class="hidden" autocomplete="off"><input id="chatIn" type="text" maxlength="40" placeholder="가까이 있는 사람에게 말하기 (40자, Esc 닫기)" enterkeyhint="send"><button type="submit">보내기</button></form>
+<form id="chatbar" class="hidden" autocomplete="off"><input id="chatIn" type="text" maxlength="40" placeholder="가까이 있는 사람에게 말하기 (Enter 보내기 · Esc 닫기)" enterkeyhint="send"><button type="submit">보내기</button></form>
 <div id="chatlog" class="hidden"><button id="chatFold" type="button">대화</button><ul id="chatLines"></ul></div>
 
 <div id="panel" class="hidden">

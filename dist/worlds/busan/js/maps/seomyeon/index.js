@@ -136,7 +136,7 @@ function build(api) {
     const t = texL.load('assets/artroom/artist_' + id + '.webp'); t.colorSpace = THREE.SRGBColorSpace;
     const x = -2.85 + i * 1.9;
     AK.frame(x, 1.8, -D / 2 + T / 2 + 0.04, 0, 1.45, 0.81, t);
-    AK.label('예시 · ' + nm + ' · ' + field, x, 1.18, -D / 2 + T / 2 + 0.04, 0, { w: 1.1, h: 0.2, size: 52 });
+    AK.label(nm + ' · ' + field, x, 1.18, -D / 2 + T / 2 + 0.04, 0, { w: 1.1, h: 0.2, size: 52 });
   });
   const mine = [0, 1].map((k) => AK.frame(W / 2 - T / 2 - 0.04, 1.75, -1.85 + k * 1.5, -Math.PI / 2, 1.0, 1.0, null));
   const blankTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#f3eee4'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#c9bca4'; g.lineWidth = 4; g.setLineDash([10, 8]); g.strokeRect(18, 18, 220, 220); g.fillStyle = '#7a6e5c'; g.font = '500 24px "Noto Sans KR", sans-serif'; g.textAlign = 'center'; g.fillText('여기에 당신의', 128, 118); g.fillText('그림이 걸립니다', 128, 152); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();

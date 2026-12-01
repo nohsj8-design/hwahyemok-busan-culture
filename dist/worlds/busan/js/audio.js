@@ -21,6 +21,12 @@ export function audioInit(enabled) {
   } catch (e) { ctx = null; }
 }
 /** 음악 모듈이 같은 출력으로 소리를 내도록 내어 준다 (아직 준비 전이면 ctx 가 null) */
+/* 탭을 떠나거나 창을 내리면 모든 소리를 멈추고, 돌아오면 다시 켠다 (2026-12-01).
+   Web Audio 는 탭이 가려져도 계속 울리므로, 직접 멈추지 않으면 사이트를 떠난 뒤에도 소리가 난다 */
+function pauseForHidden() { if (!ctx) return; if (document.hidden) { if (ctx.state === 'running') ctx.suspend(); } else if (ctx.state === 'suspended') ctx.resume(); }
+document.addEventListener('visibilitychange', pauseForHidden);
+window.addEventListener('pagehide', () => { if (ctx && ctx.state === 'running') ctx.suspend(); });
+window.addEventListener('pageshow', pauseForHidden);
 export function audioNodes() { return { ctx, master }; }
 export function audioSet(enabled) {
   on = enabled;

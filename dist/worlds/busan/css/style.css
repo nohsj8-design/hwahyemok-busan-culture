@@ -420,3 +420,16 @@ body:has(#chatbar:not(.hidden)) #emotes,body:has(#chatbar:not(.hidden)) #create{
 #bubbles .bubble.say{z-index:3;background:#fffdf6;box-shadow:0 3px 12px rgba(0,0,0,.35)}
 #bubbles .bubble.say.visitor{background:#fff3df}
 #bubbles .bubble.tag{z-index:1}
+
+/* ===== 2026-12-01 최종 간소화: 왼쪽 아래 메뉴 대신 이동 안내 한 줄, 대화가 중심 ===== */
+#emotes > .emo, #stamina { display: none !important; }
+#emotes { pointer-events: none; }
+#movehint { position: fixed; left: 16px; bottom: 16px; z-index: 5; padding: 8px 14px; border-radius: 999px; background: rgba(12,13,16,.62); color: #f4efe6; font-size: 14px; letter-spacing: .01em; pointer-events: none; }
+#movehint b { font-weight: 700; color: #ffd36b; }
+#chatlog { bottom: 60px !important; }
+@media (pointer: coarse) {
+  #movehint { display: none; }
+  #emotes { pointer-events: auto; }
+  #emotes > #chatBtn { display: flex !important; }
+  #chatlog { bottom: 16px !important; }
+}

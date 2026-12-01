@@ -24,7 +24,7 @@
  */
 
 const PLACEHOLDER = [
-  { tag: '알림판', title: '여기에 부산 소식이 걸립니다', body: '공연 · 전시 · 축제 정보 연결 예정', source: '' },
+  { tag: '알림판', title: '여기에 부산 소식이 걸립니다', body: '공연 · 전시 · 축제 소식', source: '' },
   { tag: '광장', title: '탑 밑에서 보자', body: '연주하고 그리면 광장이 달라집니다', source: '' },
 ];
 

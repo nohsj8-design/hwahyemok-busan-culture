@@ -24,8 +24,6 @@ export const INSTRUMENTS = [
   { id: 'marimba', name: '마림바', icon: '🎶', base: 72, gear: 'marimba', color: 0xc07a48 },
   { id: 'janggu', name: '장구', icon: '🥁', gear: 'janggu', color: 0xd0503c,
     pads: ['덩', '쿵', '덕', '기덕', '더러러러', '작은 쿵', '작은 덕', '작은 덩'] },
-  { id: 'drums', name: '드럼 세트', icon: '🥁', gear: 'stick', color: 0x4a6fb0,
-    pads: ['킥', '스네어', '하이햇', '열린 햇', '탐 높게', '탐 낮게', '크래시', '박수'] },
 ];
 INSTRUMENTS.forEach((i) => { if (i.base != null) { i.lo = i.base; i.hi = i.base + 12; } });
 /** 목록에 없는 악기(예전 저장값)는 통기타로 연다 */
@@ -48,10 +46,13 @@ export const AGES = [{ id: 'child', name: '어린이' }, { id: 'young', name: '�
 export const COLORS = [0xff4f6d, 0x2b7fd6, 0x35c08a, 0xffb02e, 0x232a4d, 0xf5efe0, 0xb78cff, 0x15171d, 0x8a5a3c, 0x6fd6e0];
 export const HATS = ['없음', '야구모자', '비니', '베레모'];
 /* 주인공으로 고를 수 있는 3D 캐릭터 (assets/people/01~07) 와 옷차림 (people.js 의 VARIANTS 순서) */
+/* 입장할 때 성별 → 나이 → 외모 순서로 고른다 (2026-12-01). g: f 여성 · m 남성, age: young 청년 · mid 중장년 · senior 어르신 */
 export const CHARACTERS = [
-  { id: '01', name: '베이지 패딩' }, { id: '02', name: '남색 재킷' }, { id: '03', name: '정장 코트' }, { id: '04', name: '자주 패딩' },
-  { id: '05', name: '올리브 재킷' }, { id: '06', name: '노란 재킷' }, { id: '07', name: '초록 재킷' },
+  { id: '01', name: '베이지 패딩', g: 'f', age: 'young' }, { id: '02', name: '남색 재킷', g: 'm', age: 'young' }, { id: '03', name: '정장 코트', g: 'm', age: 'mid' }, { id: '04', name: '자주 패딩', g: 'f', age: 'senior' },
+  { id: '05', name: '올리브 재킷', g: 'm', age: 'young' }, { id: '06', name: '노란 재킷', g: 'f', age: 'young' }, { id: '07', name: '초록 재킷', g: 'm', age: 'mid' },
 ];
+export const GENDERS = [{ id: 'f', name: '여성' }, { id: 'm', name: '남성' }];
+export const AGE_BANDS = [{ id: 'young', name: '청년' }, { id: 'mid', name: '중장년' }, { id: 'senior', name: '어르신' }];
 export const OUTFITS = [{ id: 0, name: '원래 옷' }, { id: 1, name: '다른 옷 1' }, { id: 2, name: '다른 옷 2' }];
 
 /** 관객의 한마디 (부산말). 발표 전 부산 화자 검토를 권한다 */

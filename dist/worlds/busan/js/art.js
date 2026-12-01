@@ -53,7 +53,7 @@ export function buildArt(scene, props, world, hooks) {
     const r = rng(41), names = ['소리의 결', '색 연습', '탑 스케치', '밤 광장', '둥근 것들', '탑 크로키'];
     for (let k = 0; k < 6; k++) {
       const a = r() * TAU, rr = 15 + r() * 27;
-      save.items.push({ id: 's' + k, data: sampleArt(k), title: names[k], by: '거리의 화가 (예시)', mine: false, state: 'ground', map: 'seomyeon', x: +(Math.cos(a) * rr).toFixed(2), z: +(Math.sin(a) * rr).toFixed(2), rot: +(r() * TAU).toFixed(2) });
+      save.items.push({ id: 's' + k, data: sampleArt(k), title: names[k], by: '거리의 화가', mine: false, state: 'ground', map: 'seomyeon', x: +(Math.cos(a) * rr).toFixed(2), z: +(Math.sin(a) * rr).toFixed(2), rot: +(r() * TAU).toFixed(2) });
     }
     persist();
   }

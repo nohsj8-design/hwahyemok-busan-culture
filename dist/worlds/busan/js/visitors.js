@@ -68,7 +68,7 @@ export function buildVisitors({ scene, M, groundY, ui, chat, player, light }) {
       const head = () => (av.bones ? av.bones[BONE.HEAD].getWorldPosition(vTmp).clone() : new THREE.Vector3(m.x, y + 1.2, m.z));
       const lift = 0.34 + (i % 2) * 0.24;      // R14: 이웃한 이름표는 위아래로 엇갈려 겹치지 않게
       const top = () => head().add(new THREE.Vector3(0, lift, 0));
-      ui.bubble(name, top, 0, 'tag visitor', 20, { small: '예시' });
+      ui.bubble(name, top, 0, 'tag visitor', 20);
       return { ...m, y, av, name, head: () => head().add(new THREE.Vector3(0, lift + 0.36, 0)) };      // 말풍선은 제 이름표 바로 위
     });
     const cx = ms.reduce((s, m) => s + m.x, 0) / ms.length, cz = ms.reduce((s, m) => s + m.z, 0) / ms.length;

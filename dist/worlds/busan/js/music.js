@@ -37,7 +37,7 @@ const KIT3 = [0, 1, 2];          // 배경음의 북 세 줄 = 드럼 칸 킥·�
 
 export function buildMusic(scene, stages, hooks) {
   const M = { level: 0, bedLevel: 0, phase: 0, eq: new Float32Array(12), open: false, lastPlay: -99, recording: false, take: null };
-  if (save.bgm === undefined) save.bgm = true;
+  save.bgm = false;      // 배경 음악은 뺐다 (2026-12-01 기획자)
   let inst = instOf(save.profile.inst);
   let listener = { x: 0, z: 0 };
   let fakeClock = 0, nextTime = 0, stepIdx = 0;
@@ -527,13 +527,8 @@ export function buildMusic(scene, stages, hooks) {
     cells = b.cells;
     bindBoard(b.svg);
     const hint = el('p', 'mk-hint', inst.pads ? `A부터 K까지, ${inst.name} 소리 여덟 가지.` : 'A부터 K까지, 도레미파솔라시도.');
-    const row = el('div', 'dock-row');
-    recBtn = btn('● 녹음', 'btn', () => (M.recording ? stopRec() : startRec()));
-    placeBtn = btn('이 자리에 남기기', 'btn red', placeTake);
-    row.append(recBtn, placeBtn);
-    dock.append(head, pick, b.svg, hint, row);
-    const mine = save.recs.filter((r) => usable(r));
-    if (mine.length) {
+    dock.append(head, pick, b.svg, hint);      // 연주 남기기(녹음)는 뺐다 (2026-12-01 기획자)
+    if (false) {
       const box = el('div', 'dock-mine');
       box.appendChild(el('span', 'muted', `남긴 연주 ${mine.length}/${MAX.recs}`));
       mine.forEach((r, k) => box.appendChild(btn(`${k + 1}. ${instOf(r.inst).name} 거두기`, 'chip', () => removeRec(r.id))));

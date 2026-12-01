@@ -375,12 +375,12 @@ window.addEventListener('keydown', (e) => {
   const k = KEYMAP[e.code];
   if (k) { keys[k] = true; e.preventDefault(); return; }
   if (e.repeat) return;
-  if (e.code === 'KeyE' || e.code === 'Enter') ui.fireAction();
+  if (e.code === 'KeyE') ui.fireAction();
+  if (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'KeyT') { chat.show(); e.preventDefault(); return; }      // Enter = 대화 (2026-12-01: 대화가 가장 중요한 메뉴)
   if (e.code === 'KeyM' && P.role === 'music') make();
   if (e.code === 'KeyP' && P.role === 'art') make();
   if (e.code === 'KeyB') art.openBag();
   if (e.code === 'KeyC') toggleSit();
-  if (e.code === 'KeyT') { chat.show(); e.preventDefault(); }
   if (e.code === 'Digit1') emote('bow');
   if (e.code === 'Digit2') emote('lie');
   if (e.code === 'Digit3' || e.code === 'Space') { emote('jump'); e.preventDefault(); }
@@ -711,21 +711,15 @@ function photoUpdate(dt) {
 }
 
 /* ---------- 위쪽 메뉴 ---------- */
-function setBig(v) { save.big = v; document.body.classList.toggle('big', v); $('tBig').classList.toggle('on', v); persist(); }
-setBig(!!save.big);
-$('tBig').onclick = () => { setBig(!save.big); sfx.tick(); };
-function setSound(v) { save.sound = v; $('soundIcon').textContent = v ? '🔊' : '🔇'; audioSet(v); persist(); }
-$('soundIcon').textContent = save.sound ? '🔊' : '🔇';
-$('tSound').onclick = () => { setSound(!save.sound); sfx.tick(); };
-function syncBgm() { $('tBgm').classList.toggle('on', save.bgm !== false); $('bgmIcon').textContent = save.bgm !== false ? '🎶' : '🔕'; }
-syncBgm();
-$('tBgm').onclick = () => { music.setBgm(save.bgm === false); syncBgm(); sfx.tick(); ui.toast(save.bgm ? '배경음을 켰습니다' : '배경음을 껐습니다. 악기 소리는 그대로 납니다'); };
-$('tHelp').onclick = () => { sfx.open(); ui.openPanel('도움말', ui.helpPanel(P.role)); };
+/* 소리·배경음·큰 글씨·도움 메뉴는 뺐다 (2026-12-01 기획자). 소리는 늘 켜고, 큰 글씨는 쓰지 않는다 */
+function setBig(v) { save.big = false; document.body.classList.remove('big'); persist(); }
+setBig(false);
+save.sound = true; audioSet(true); persist();
 $('tPhoto').onclick = () => { if (!S.photo) shoot('지금 이 장면'); };
 $('tMe').onclick = () => {
   if (S.riding || S.photo || S.car) { ui.toast('타고 있을 때는 바꿀 수 없습니다. 먼저 내려 주세요'); return; }
   sfx.open();
-  ui.confirmBox('캐릭터 재설정', '캐릭터를 변경하시겠습니까? 처음 화면으로 돌아가 역할, 악기 또는 재료, 모습을 다시 고릅니다. 광장에 남긴 연주와 그림은 그대로 남습니다.', '변경하기', () => { busk.end(false); openGate(0); });
+  ui.confirmBox('캐릭터 재설정', '캐릭터를 변경하시겠습니까? 처음 화면으로 돌아가 역할, 악기 또는 재료, 모습을 다시 고릅니다. 광장에 남긴 그림은 그대로 남습니다.', '변경하기', () => { busk.end(false); openGate(0); });
 };
 
 /* ---------- 입장 ---------- */

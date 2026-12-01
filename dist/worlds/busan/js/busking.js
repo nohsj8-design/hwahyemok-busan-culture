@@ -24,10 +24,7 @@ function coinBoxTex() {
 
 export function buildBusking(api, indices) {
   const { scene, ui, sfx, save, persist, crowd, music, stages, floorY } = api;
-  if (save.coins == null) save.coins = 0;
-  const hud = document.getElementById('coins');
-  const syncHud = () => { if (hud) { hud.querySelector('b').textContent = save.coins; hud.classList.remove('hidden'); } };
-  syncHud();
+  // 코인 시스템은 뺐다 (2026-12-01 기획자). 무대와 관객 반응만 남긴다.
 
   const woodM = new THREE.MeshStandardMaterial({ color: 0x4a3222, roughness: 0.75 });
   const feltM = new THREE.MeshStandardMaterial({ color: 0x6b1f2a, roughness: 1 });
@@ -54,7 +51,7 @@ export function buildBusking(api, indices) {
     const pile = add(new THREE.SphereGeometry(0.22, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2), coinM, 0, 0.065, 0);      // 낮은 둥근 코인 더미
     const label = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.15), labelM);
     label.position.set(0, 0.12, 0.215); box.add(label);
-    scene.add(box);
+    // 후원함은 세우지 않는다 (코인 시스템 삭제)
     const st = { id: 'busk', index: i, pos: new THREE.Vector3(s.x, floorY, s.z), r: 3.2, label: '버스킹 무대 · 이 자리에서 연주하기' };
     api.stations.push(st);
     const src = music.sources ? music.sources.find((q) => q.id === 'npc' + i) : null;
@@ -106,7 +103,7 @@ export function buildBusking(api, indices) {
     if (S.sitting) api.standUp();
     api.setLie(false); api.setDance(false);
     player.target = null; marker.visible = false;
-    cur = { b, coins: 0, next: 2.5 };
+    cur = { b };
     if (b.npc) { b.npc.state = 'aside'; b.npc.av.setMode(null); }
     if (b.src) b.src.muted = true;
     player.pos.set(b.s.x, floorY, b.s.z);
@@ -116,17 +113,17 @@ export function buildBusking(api, indices) {
     meTag = ui.bubble(`나 · ${P.nick || '예비 예술가'}`, api.headPos, 0, 'tag me');
     if (api.nameTag) api.nameTag.remove();
     sfx.open();
-    ui.toast('무대에 섰습니다. 연주를 시작하면 사람들이 모이고 후원함에 코인이 쌓입니다');
+    ui.toast('무대에 섰습니다. 연주를 시작하면 사람들이 모입니다');
   }
   function end(note = true) {
     if (!cur) return;
-    const { b, coins } = cur;
+    const { b } = cur;
     cur = null;
     if (b.npc) { b.npc.state = 'back'; b.npc.av.setMode(null); }
     if (b.src) b.src.muted = false;
     if (meTag) { meTag.remove(); meTag = null; }
     api.restoreNameTag();
-    if (note) ui.toast(coins ? `버스킹을 마쳤습니다 · 후원 +${coins} 코인 (모두 ${save.coins})` : '버스킹을 마쳤습니다. 연주가 이어지면 후원함에 코인이 쌓입니다', !!coins);
+    if (note) ui.toast('버스킹을 마쳤습니다');
   }
 
   return {
@@ -143,25 +140,8 @@ export function buildBusking(api, indices) {
         // 연주 창을 닫았거나 무대를 떠나면 끝
         if (!music.open || Math.hypot(player.pos.x - b.s.x, player.pos.z - b.s.z) > 4) end();
       }
-      if (cur) {
-        const aud = crowd.audience().length;
-        if (music.performAt() && aud > 0) {
-          cur.next -= dt;
-          if (cur.next <= 0) {
-            cur.next = 2.6 + Math.random() * 2.2;
-            const gain = 1 + Math.floor(aud / 3) + (music.level > 0.5 ? 1 : 0);      // 관객이 많고 소리가 클수록 조금 더
-            cur.coins += gain; save.coins += gain; persist(); syncHud();
-            const bp = cur.b.box.position;
-            const at = bp.clone(); at.y += 0.55;      // 후원함 바로 위에서 "+n" 이 떠올랐다 사라진다 (css/world.css 의 coin-rise)
-            ui.bubble(`+${gain}`, () => at, 1.3, 'coin');
-            sfx.tick();
-          }
-        }
-      }
       for (const b of list) {
         const n = b.npc; if (!n) continue;
-        const k = 0.45 + 0.55 * Math.min(1, (cur && cur.b === b ? cur.coins : 0) / 30);      // 이번 연주의 코인만큼 상자 속 더미가 넓고 높아진다
-        b.pile.scale.set(k, k * 0.42, k);
         if (n.state === 'aside') {
           if (walkTo(n, b.aside, dt)) { n.face = Math.atan2(b.s.x - n.x, b.s.z - n.z); n.av.setMode('watch'); }
           placeNpc(b);
