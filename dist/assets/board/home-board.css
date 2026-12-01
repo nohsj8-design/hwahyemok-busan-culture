@@ -143,3 +143,8 @@ body>footer a{text-underline-offset:3px}
 .page-weekly .wk-columns>section{margin:0!important;padding:0 20px!important}
 .page-weekly .public-banners{margin-top:18px}
 @media(max-width:767px){.page-weekly .wk-columns{display:flex;flex-direction:column;gap:20px}.page-weekly .wk-columns>section,.page-weekly .wk-columns>aside{width:100%}.page-weekly .wk-columns>section{padding:0 16px!important}.page-weekly .weekly-history{padding:16px}.page-weekly .weekly-history h3{display:flex!important}.page-weekly .wk-columns>aside{margin:0}}
+.demo-media-frame{position:relative;margin:0 0 24px;border:1px solid #deddd9;border-radius:12px;overflow:hidden;background:#f1f1ee;display:flex;align-items:center;justify-content:center}
+.demo-youtube{aspect-ratio:16/9;width:100%}.demo-instagram{aspect-ratio:1;width:min(100%,500px);margin-inline:auto}
+.demo-media-label{position:absolute;top:14px;left:16px;font-size:11px;color:#77756e}
+.demo-play{display:grid;place-items:center;width:54px;height:40px;border-radius:9px;background:#deded9;color:#7a7a72;font-size:17px;padding-left:2px}
+@media(max-width:767px){.demo-media-frame{margin-bottom:20px;border-radius:10px}.demo-media-label{font-size:10px;top:12px;left:12px}}

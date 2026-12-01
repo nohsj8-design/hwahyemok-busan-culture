@@ -3,9 +3,14 @@ youtube:'<svg class="platform-mark" viewBox="0 0 24 18" aria-label="YouTube" rol
 instagram:'<svg class="platform-mark" viewBox="0 0 20 20" aria-label="Instagram" role="img"><rect x="2" y="2" width="16" height="16" rx="5" fill="none" stroke="#ce4c83" stroke-width="2"/><circle cx="10" cy="10" r="4" fill="none" stroke="#ce4c83" stroke-width="2"/><circle cx="15" cy="5" r="1" fill="#ce4c83"/></svg>'};
 
 
-function platformMark(p){
- const platform=p.url?(p.url.includes('instagram')?'instagram':'youtube'):(p.demo?(posts.indexOf(p)%3===1?'instagram':'youtube'):null);
- return platform?marks[platform]:'';
+function platformOf(p){
+ if(p.url){try{return new URL(p.url).hostname.includes('instagram')?'instagram':'youtube'}catch{return null}}
+ return p.demo?p.platform||'youtube':null;
+}
+function platformMark(p){const platform=platformOf(p);return platform?marks[platform]:''}
+function demoMedia(p){
+ const instagram=platformOf(p)==='instagram';
+ return `<div class="demo-media-frame ${instagram?'demo-instagram':'demo-youtube'}" role="img" aria-label="${instagram?'정사각형 게시물':'가로 동영상'} 예시 자리"><span class="demo-media-label">${instagram?'게시물':'동영상'} 미리보기</span>${instagram?'':'<span class="demo-play" aria-hidden="true">▶</span>'}</div>`;
 }
 
 const main=document.querySelector('main');
@@ -111,11 +116,11 @@ function postPage(){
   if(!p){document.title='404 · 화혜목';main.innerHTML=stateBlock('404','글을 찾을 수 없습니다',`<a class="hot" href="/?view=board">게시판로</a><a class="ghost" href="/">홈</a>`);return}
   page(p.title,link('board',{field:p.category},p.category)+' / 글 보기',`
   <div class="post-byline">${paper(p,'avatar')}<div>${link('profile',{author:p.author},p.author)}<small>${escape(p.category)} · 프로필 보기</small></div>${p.demo?'<small class="pill">예시 작품</small>':''}</div>
-  <div class="split"><section class="post-body">${!p.demo&&p.url?'<div class="post-player">'+player(p)+'</div>':''}
+  <div class="split"><section class="post-body">${p.demo?demoMedia(p):p.url?'<div class="post-player">'+player(p)+'</div>':''}
   <p class="post-desc">${p.id==='example-0'?'[예시] 퇴근길에 늘 지나던 계단에서 처음으로 녹음해 봤어요. 바다 쪽 바람 소리도 그대로 뒀어요.':escape(p.description)}</p><small class="hashtags">#화혜목_${escape(p.author)} · ${escape(p.category)}</small><div class="actions"><button class="pick" ${p.picked?'disabled':''}>▴ ${p.picked?'픽 완료':'픽하기'} · ${p.picks}</button>
   ${p.url?`<a href="${escape(p.url)}" target="_blank" rel="noopener noreferrer">원 채널로 가기 ↗</a>`:''}<button class="share">↗ 공유</button></div><p role="status"></p>
   
-  ${p.demo?group('댓글 · 시연 예시',`<div class="replies">${[['예시활동명B','계단 울림이 그대로 악기 같아요.'],['예시 작성자','다음엔 해 질 때 찍어볼게요.'],['예시 방문자','바람 소리 섞인 부분이 제일 좋아요.']].map(([name,msg])=>'<div><p><b>'+name+'</b><br>'+msg+'</p></div>').join('')}</div>`):link('upload',{id:p.id},'관리자 수정')}</section>
+  ${p.demo?group('댓글 · 시연 예시',`<div class="replies">${[['물감묻은소매','계단 울림이 그대로 악기 같아요.'],['통기타메모장','다음엔 해 질 때 찍어볼게요.'],['이어폰산책','바람 소리 섞인 부분이 제일 좋아요.']].map(([name,msg])=>'<div><p><b>'+name+'</b><br>'+msg+'</p></div>').join('')}</div>`):link('upload',{id:p.id},'관리자 수정')}</section>
   <aside>${group('아티스트',`<div class="artist-tile">${paper(p,'avatar')}${link('profile',{author:p.author},p.author+' →')}</div>`)}
   ${sideList('함께 볼 작품',sorted().filter(x=>x.id!==p.id).slice(0,3))}</aside></div>`);
   const btn=main.querySelector('.pick'),status=main.querySelector('[role=status]');
@@ -182,7 +187,7 @@ function profilePage() {
   const works=recent().filter(p=>p.author===author);
   if(!works.length)return page('활동명을 찾을 수 없습니다','프로필',link('profile',{},'활동명 목록'));
   const p=works[0];
-  page(author,'활동명 프로필',`<div class="profile-head">${paper(p,'avatar')}<div><h2>${escape(author)}</h2><b>${escape(p.category)}${p.demo?' · 예시 프로필':''}</b><p>${escape(p.description)}</p></div><div class="stats"><div><b>${works.length}</b>올린 글</div><div><b>${works.reduce((s,p)=>s+p.picks,0)}</b>이번 주 받은 픽</div><div><b>${p.author==='예시활동명A'?1:0}</b>이달의 공연</div></div></div>
+  page(author,'활동명 프로필',`<div class="profile-head">${paper(p,'avatar')}<div><h2>${escape(author)}</h2><b>${escape(p.category)}${p.demo?' · 예시 프로필':''}</b><p>${escape(p.description)}</p></div><div class="stats"><div><b>${works.length}</b>올린 글</div><div><b>${works.reduce((s,p)=>s+p.picks,0)}</b>이번 주 받은 픽</div><div><b>${p.author==='계단위의여섯줄'?1:0}</b>이달의 공연</div></div></div>
   
   <section class="group"><h2>올린 글 ${works.length}</h2><div class="work-grid">${works.map(p=>`<a href="${escape(url('post',{id:p.id}))}">${paper(p)}<strong>${escape(p.title)}</strong><small>${escape(p.category)} · 픽 ${p.picks}</small></a>`).join('')}</div></section>`);
 }

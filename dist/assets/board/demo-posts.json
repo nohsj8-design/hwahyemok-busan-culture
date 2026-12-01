@@ -2,193 +2,209 @@
   {
     "id": "example-0",
     "title": "골목 계단에서 부른 자작곡",
-    "author": "예시활동명A",
+    "author": "계단위의여섯줄",
     "category": "음악",
     "description": "화혜목 시연용 예시 작품입니다.",
     "createdAt": 1700000000000,
     "demo": true,
     "topic": null,
     "cover": null,
-    "picks": 128
+    "picks": 128,
+    "platform": "youtube"
   },
   {
     "id": "example-1",
     "title": "물 위에 그린 라이브 드로잉",
-    "author": "예시활동명B",
+    "author": "물감묻은소매",
     "category": "비주얼",
     "description": "화혜목 시연용 예시 작품입니다.",
     "createdAt": 1699996400000,
     "demo": true,
     "topic": null,
     "cover": null,
-    "picks": 96
+    "picks": 96,
+    "platform": "instagram"
   },
   {
     "id": "example-2",
     "title": "바닷바람 즉흥 무브먼트",
-    "author": "예시활동명C",
+    "author": "박자놓친운동화",
     "category": "퍼포먼스",
     "description": "화혜목 시연용 예시 작품입니다.",
     "createdAt": 1699992800000,
     "demo": true,
     "topic": null,
     "cover": null,
-    "picks": 74
+    "picks": 74,
+    "platform": "youtube"
   },
   {
     "id": "example-3",
     "title": "3시간 동안 깎은 나무 숟가락",
-    "author": "예시활동명D",
+    "author": "나무깎는저녁",
     "category": "크래프트",
     "description": "화혜목 시연용 예시 작품입니다.",
     "createdAt": 1699989200000,
     "demo": true,
     "topic": null,
     "cover": null,
-    "picks": 61
+    "picks": 61,
+    "platform": "youtube"
   },
   {
     "id": "example-4",
     "title": "필름카메라로 찍은 새벽 시장",
-    "author": "예시활동명E",
+    "author": "필름한롤더",
     "category": "영상",
     "description": "화혜목 시연용 예시 작품입니다.",
     "createdAt": 1699985600000,
     "demo": true,
     "topic": null,
     "cover": null,
-    "picks": 55
+    "picks": 55,
+    "platform": "instagram"
   },
   {
     "id": "example-5",
     "title": "점심시간 크로키 30장",
-    "author": "예시활동명F",
+    "author": "점심먹고크로키",
     "category": "비주얼",
     "description": "화혜목 시연용 예시 작품입니다.",
     "createdAt": 1699982000000,
     "demo": true,
     "topic": null,
     "cover": null,
-    "picks": 42
+    "picks": 42,
+    "platform": "youtube"
   },
   {
     "id": "example-6",
     "title": "기타 배운 지 석 달",
-    "author": "예시활동명G",
+    "author": "코드세개째",
     "category": "음악",
     "description": "화혜목 시연용 예시 작품입니다.",
     "createdAt": 1699978400000,
     "demo": true,
     "topic": null,
     "cover": null,
-    "picks": 27
+    "picks": 27,
+    "platform": "youtube"
   },
   {
     "id": "design-second-song",
     "title": "해 질 녘 계단, 두 번째 곡",
-    "author": "예시활동명A",
+    "author": "계단위의여섯줄",
     "category": "음악",
     "description": "화혜목 시연용 예시 작품입니다.",
     "createdAt": 1699900000000,
     "demo": true,
     "topic": "자작곡",
     "cover": 1,
-    "picks": 34
+    "picks": 34,
+    "platform": "instagram"
   },
   {
     "id": "design-lyrics",
     "title": "가사 노트 공개",
-    "author": "예시활동명A",
+    "author": "계단위의여섯줄",
     "category": "음악",
     "description": "화혜목 시연용 예시 작품입니다.",
     "createdAt": 1699896400000,
     "demo": true,
     "topic": "자작곡",
     "cover": 2,
-    "picks": 17
+    "picks": 17,
+    "platform": "youtube"
   },
   {
     "id": "design-tuning",
     "title": "기타 튜닝하는 1분",
-    "author": "예시활동명A",
+    "author": "계단위의여섯줄",
     "category": "음악",
     "description": "화혜목 시연용 예시 작품입니다.",
     "createdAt": 1699892800000,
     "demo": true,
     "topic": "연주",
     "cover": 3,
-    "picks": 9
+    "picks": 9,
+    "platform": "youtube"
   },
   {
     "id": "design-rehearsal",
     "title": "첫 버스킹 리허설",
-    "author": "예시활동명A",
+    "author": "계단위의여섯줄",
     "category": "음악",
     "description": "화혜목 시연용 예시 작품입니다.",
     "createdAt": 1699889200000,
     "demo": true,
     "topic": "합주",
     "cover": 4,
-    "picks": 6
+    "picks": 6,
+    "platform": "instagram"
   },
   {
     "id": "design-behind",
     "title": "계단 녹음 비하인드",
-    "author": "예시활동명A",
+    "author": "계단위의여섯줄",
     "category": "음악",
     "description": "화혜목 시연용 예시 작품입니다.",
     "createdAt": 1699885600000,
     "demo": true,
     "topic": "연주",
     "cover": 5,
-    "picks": 4
+    "picks": 4,
+    "platform": "youtube"
   },
   {
     "id": "design-gayageum",
     "title": "가야금 자작곡 한 소절",
-    "author": "예시활동명B",
+    "author": "물감묻은소매",
     "category": "음악",
     "description": "화혜목 시연용 예시 작품입니다.",
     "createdAt": 1699882000000,
     "demo": true,
     "topic": "연주",
     "cover": 2,
-    "picks": 26
+    "picks": 26,
+    "platform": "youtube"
   },
   {
     "id": "design-haegeum",
     "title": "해금으로 켠 동요",
-    "author": "예시활동명K",
+    "author": "도시락통메트로놈",
     "category": "음악",
     "description": "화혜목 시연용 예시 작품입니다.",
     "createdAt": 1699878400000,
     "demo": true,
     "topic": "커버",
     "cover": 5,
-    "picks": 19
+    "picks": 19,
+    "platform": "instagram"
   },
   {
     "id": "design-harp",
     "title": "비 오는 날 하모니카",
-    "author": "예시활동명G",
+    "author": "코드세개째",
     "category": "음악",
     "description": "화혜목 시연용 예시 작품입니다.",
     "createdAt": 1699874800000,
     "demo": true,
     "topic": "커버",
     "cover": 5,
-    "picks": 12
+    "picks": 12,
+    "platform": "youtube"
   },
   {
     "id": "design-question",
     "title": "녹음할 때 바람 줄이는 법 질문",
-    "author": "예시활동명H",
+    "author": "바람부는해금",
     "category": "음악",
     "description": "화혜목 시연용 예시 작품입니다.",
     "createdAt": 1699871200000,
     "demo": true,
     "topic": "질문",
     "cover": 3,
-    "picks": 6
+    "picks": 6,
+    "platform": "youtube"
   }
 ]
