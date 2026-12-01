@@ -163,6 +163,7 @@ function journey(stage) {
   const labels=['링크 올리기','픽','광장 전광판','운영자 선정','이달의 공연'];
   return `<ol class="journey">${labels.map((name,i)=>`<li class="${i===stage?'current':''}"><span>${i+1}</span>${name}</li>`).join('')}</ol>`;
 }
+function publicBanners(){return '<section class="public-banners" aria-label="부산시 공공 홍보 배너 자리">'+[1,2,3].map(i=>'<div class="public-banner">부산시 공공 홍보 '+i+'</div>').join('')+'</section>'}
 function boardPage() {
   const field=query.get('field')||'', search=query.get('q')||'', order=query.get('sort')||'recent';
   const topic=query.get('topic')||'';
@@ -173,7 +174,7 @@ function boardPage() {
   page(view==='search'?'검색':field||'게시판','분야별 게시판',`<div class="split"><section><nav class="chips">${field==='음악'?musicTabs:filters}</nav>${best?`<a class="board-highlight" href="${escape(url('post',{id:best.id}))}">▴ 이번 주 픽 · ${escape(best.title)} · 픽 ${best.picks}</a>`:''}
   <form class="finder"><input type="hidden" name="view" value="${escape(view)}"><input type="hidden" name="field" value="${escape(field)}"><input type="hidden" name="sort" value="${escape(order)}"><input name="q" aria-label="작품명 또는 활동명" value="${escape(search)}" placeholder="작품명 또는 활동명"><button>검색</button></form>
   <div class="list-head"><b>${list.length}개 글</b><span>${link(view,{field,topic,q:search,sort:'recent'},'새 글순')} · ${link(view,{field,topic,q:search,sort:'pick'},'픽 많은 순')}</span></div>${list.map(listItem).join('')||`<div class="empty search-empty">${ic('search-x')}<b>결과 없음</b>${search?`<span>“${escape(search)}”</span>`:''}<a class="ghost" href="/?view=board">게시판 전체</a></div>`}</section>
-  <aside>${sideList('이번 주 픽',sorted().slice(0,3))}${group('분야별 게시판',filters)}</aside></div>`);
+  <aside>${sideList('이번 주 픽',sorted().slice(0,3))}${group('분야별 게시판',filters)}${publicBanners()}</aside></div>`);
 }
 function profilePage() {
   const author=query.get('author');
@@ -229,7 +230,7 @@ function weeklyPage(){
   <nav class="wk-filters" aria-label="분야">${['전체',...fields].map(f=>`<a href="${route(f,past)}" ${field===f?'aria-current="page"':''}>${f}</a>`).join('')}</nav>
   ${ranking.length?`<div class="wk-top">${ranking.slice(0,3).map((p,i)=>item(p,i,false)).join('')}</div>`:`<div class="empty wk-empty">${ic('clock')}<span>집계 없음</span></div>`}
   <div class="wk-columns"><section>${ranking.length>3?`<h3>4위부터</h3>${ranking.slice(3).map((p,i)=>item(p,i+3,true)).join('')}`:''}</section>
-  <aside><h3>${past?'이번 주 픽':'지난주 픽'} <small>${weekRange(past?0:-1)}</small></h3>${(past?eligible:last).slice(0,3).map((p,i)=>`<p>${i+1}. ${link('post',{id:p.id},p.title)}</p>`).join('')||`<div class="empty">${ic('clock')}<span>${past?'이번 주':'지난주'} 집계 없음</span></div>`}<a href="${route(field,!past)}">${past?'이번 주':'지난주'} 픽 전체 보기 →</a></aside></div><p role="status"></p>`);
+  <aside><h3>${past?'이번 주 픽':'지난주 픽'} <small>${weekRange(past?0:-1)}</small></h3>${(past?eligible:last).slice(0,3).map((p,i)=>`<p>${i+1}. ${link('post',{id:p.id},p.title)}</p>`).join('')||`<div class="empty">${ic('clock')}<span>${past?'이번 주':'지난주'} 집계 없음</span></div>`}<a href="${route(field,!past)}">${past?'이번 주':'지난주'} 픽 전체 보기 →</a>${publicBanners()}</aside></div><p role="status"></p>`);
   main.querySelectorAll('[data-week-pick]').forEach(button=>button.onclick=async()=>{
     button.disabled=true;
     try{
