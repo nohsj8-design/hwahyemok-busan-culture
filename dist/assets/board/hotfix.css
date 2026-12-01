@@ -4,8 +4,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&display=swap');
 
 :root{
-  --accent-fill:#D63A14;   /* 흰 글자가 올라가는 면 4.69:1 */
-  --accent-ink:#C8350F;    /* 작은 주황 글자: 흰 바탕 5.2:1, #FFF1EC 바탕 4.7:1 이상 */
+  --accent-fill:#A83240;   /* 흰 글자가 올라가는 면 4.69:1 */
+  --accent-ink:#A83240;    /* 작은 주황 글자: 흰 바탕 5.2:1, #FAECEE 바탕 4.7:1 이상 */
   --f-num:'Inter Tight','Pretendard Variable',sans-serif;
 }
 
@@ -14,7 +14,7 @@
 .actions .pick,.actions a:first-child,
 .wk-card:first-child>.wk-rank,
 .journey .current span{background:var(--accent-fill)!important;border-color:var(--accent-fill)!important;color:#fff!important}
-.hot:hover,.pick:hover,.actions .pick:hover,.actions a:first-child:hover,.wk-action button:hover{background:#B8300F!important;border-color:#B8300F!important}
+.hot:hover,.pick:hover,.actions .pick:hover,.actions a:first-child:hover,.wk-action button:hover{background:#922A37!important;border-color:#922A37!important}
 .actions .pick[aria-pressed="true"],.wk-action button[aria-pressed="true"]{background:var(--surface)!important;color:var(--accent-ink)!important}
 /* 작은 주황 글자 */
 .row .score,.story-line .votes,.board-highlight,.show small,.concert section>small,.hashtags,.weekly-rank,.journey .current{color:var(--accent-ink)!important}
@@ -137,7 +137,7 @@ mark{background:var(--accent-soft);color:var(--accent-ink);border-radius:3px;pad
   .dock a{position:relative}
   .dock a:not(:has(.plus)):active{transform:scale(.9)}
   .dock .plus{transition:transform var(--dur-fast) var(--ease)}.dock a:active .plus{transform:scale(.88)}
-  .dock a[aria-current] .plus{box-shadow:0 0 0 3px var(--accent-soft),0 4px 12px rgb(255 74 28/.3)}
+  .dock a[aria-current] .plus{box-shadow:0 0 0 3px var(--accent-soft),0 4px 12px rgb(182 61 75/.3)}
 }
 @media (prefers-reduced-motion:reduce){[aria-busy="true"] .ic,.pending i{animation:none}}
 .publish label .field-msg{grid-column:-2/-1}
