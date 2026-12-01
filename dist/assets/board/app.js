@@ -231,6 +231,12 @@ function weeklyPage(){
   ${ranking.length?`<div class="wk-top">${ranking.slice(0,3).map((p,i)=>item(p,i,false)).join('')}</div>`:`<div class="empty wk-empty">${ic('clock')}<span>집계 없음</span></div>`}
   <div class="wk-columns"><section>${ranking.length>3?`<h3>4위부터</h3>${ranking.slice(3).map((p,i)=>item(p,i+3,true)).join('')}`:''}</section>
   <aside><h3>${past?'이번 주 픽':'지난주 픽'} <small>${weekRange(past?0:-1)}</small></h3>${(past?eligible:last).slice(0,3).map((p,i)=>`<p>${i+1}. ${link('post',{id:p.id},p.title)}</p>`).join('')||`<div class="empty">${ic('clock')}<span>${past?'이번 주':'지난주'} 집계 없음</span></div>`}<a href="${route(field,!past)}">${past?'이번 주':'지난주'} 픽 전체 보기 →</a>${publicBanners()}</aside></div><p role="status"></p>`);
+  const columns=main.querySelector('.wk-columns'),top=main.querySelector('.wk-top');
+  if(top){columns.querySelector('section>h3')?.remove();columns.querySelector('section').prepend(top)}
+  const sidebar=columns.querySelector('aside'),banners=sidebar.querySelector('.public-banners');
+  const history=document.createElement('section');history.className='weekly-history';
+  while(sidebar.firstChild&&sidebar.firstChild!==banners)history.append(sidebar.firstChild);
+  sidebar.prepend(history);
   main.querySelectorAll('[data-week-pick]').forEach(button=>button.onclick=async()=>{
     button.disabled=true;
     try{
