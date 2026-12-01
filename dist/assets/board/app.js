@@ -33,18 +33,17 @@ const tone=p=>[14,235,105,43,280,175,318][Math.max(0,posts.indexOf(p))%7];
 function row(p,i){return `<a class="row" href="${escape(url('post',{id:p.id}))}"><span class="rank">${String(i+1).padStart(2,'0')}</span><span class="score">▴ ${p.picks}</span><span><strong>${escape(p.title)}</strong><small>${escape(p.author)} · ${escape(p.category)}${p.demo?' · 예시':''}</small></span>${platformMark(p)}</a>`}
 function title(a,b=''){return `<div class="section-title"><b>${a}</b><small>${b}</small></div>`}
 function plaza(){
-  return `<section class="metro"><div class="metro-head"><b>BUSAN METAVERSE !!</b><div><button type="button" data-slide="-1" aria-label="이전 맵">‹</button><button type="button" data-slide="1" aria-label="다음 맵">›</button></div></div>
-  <div class="metro-track" aria-label="부산 맵 선택">${maps.map(([id,name,src])=>`<a href="/worlds/busan/index.html?map=${id}" aria-label="${name} 맵 입장"><img src="${src}" alt=""><strong>${name} ↗</strong></a>`).join('')}</div></section>`;
+ return `<section class="metro"><div class="metro-head"><b>BUSAN METAVERSE !!</b></div><div class="metro-banner"><div class="metro-track" aria-label="부산 맵 선택">${maps.map(([id,name,src])=>`<article class="metro-slide"><img src="${src}" alt="${name} 실제 플레이 화면"><div class="metro-caption"><h2>${name}</h2><a class="metro-enter" href="/worlds/busan/index.html?map=${id}">▶ 입장하기</a></div></article>`).join('')}</div><button type="button" class="metro-arrow prev" data-slide="-1" aria-label="이전 맵">‹</button><button type="button" class="metro-arrow next" data-slide="1" aria-label="다음 맵">›</button><div class="metro-dots" aria-label="맵 선택">${maps.map(([,name],i)=>`<button type="button" data-map="${i}" aria-label="${name}" aria-pressed="false"></button>`).join('')}</div></div></section>`;
 }
 function setupMaps(){
-  const rail=main.querySelector('.metro-track');
-  if(!rail)return;
-  const cards=[...rail.children],buttons=main.querySelectorAll('[data-slide]');
-  const index=()=>cards.reduce((best,card,i)=>Math.abs(card.offsetLeft-rail.scrollLeft)<Math.abs(cards[best].offsetLeft-rail.scrollLeft)?i:best,0);
-  function sync(){buttons[0].disabled=rail.scrollLeft<2;buttons[1].disabled=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-2}
-  for(const button of buttons)button.onclick=()=>{const target=Math.max(0,Math.min(cards.length-1,index()+Number(button.dataset.slide)));rail.scrollTo({left:cards[target].offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})};
-  rail.scrollLeft=cards[mapIndex].offsetLeft;
-  rail.addEventListener('scroll',sync,{passive:true});new ResizeObserver(sync).observe(rail);sync();
+ const rail=main.querySelector('.metro-track');if(!rail)return;
+ const cards=[...rail.children],dots=[...main.querySelectorAll('[data-map]')];
+ const index=()=>cards.reduce((best,card,i)=>Math.abs(card.offsetLeft-rail.scrollLeft)<Math.abs(cards[best].offsetLeft-rail.scrollLeft)?i:best,0);
+ const move=i=>rail.scrollTo({left:cards[(i+cards.length)%cards.length].offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ for(const button of main.querySelectorAll('[data-slide]'))button.onclick=()=>move(index()+Number(button.dataset.slide));
+ for(const dot of dots)dot.onclick=()=>move(Number(dot.dataset.map));
+ function sync(){dots.forEach((dot,i)=>dot.setAttribute('aria-pressed',String(i===index())))}
+ rail.scrollLeft=cards[mapIndex].offsetLeft;rail.addEventListener('scroll',sync,{passive:true});new ResizeObserver(sync).observe(rail);sync();
 }
 // Only the five supplied demo entries have illustrative comments and badges.
 const demoComments = [24,18,12,15,9];
