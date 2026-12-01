@@ -1,5 +1,5 @@
 const marks={
-youtube:'<svg class="platform-mark" viewBox="0 0 24 18" aria-label="YouTube" role="img"><rect x="0" y="1" width="24" height="16" rx="5" fill="#B63D4B"/><path d="m10 5 7 4-7 4z" fill="white"/></svg>',
+youtube:'<svg class="platform-mark" viewBox="0 0 24 18" aria-label="YouTube" role="img"><rect x="0" y="1" width="24" height="16" rx="5" fill="#F04432"/><path d="m10 5 7 4-7 4z" fill="white"/></svg>',
 instagram:'<svg class="platform-mark" viewBox="0 0 20 20" aria-label="Instagram" role="img"><rect x="2" y="2" width="16" height="16" rx="5" fill="none" stroke="#ce4c83" stroke-width="2"/><circle cx="10" cy="10" r="4" fill="none" stroke="#ce4c83" stroke-width="2"/><circle cx="15" cy="5" r="1" fill="#ce4c83"/></svg>'};
 
 
@@ -63,7 +63,7 @@ function weeklyMobile(ranked) {
       ${demo ? `<span aria-label="예시 댓글 ${demoComments[demo[1]]}개">댓글 ${demoComments[demo[1]]}</span>` : ''}</div></div>${cover}</a></li>`;
   }).join('');
   return `<div class="weekly-mobile"><div class="weekly-heading"><h2>
-    <svg viewBox="0 0 18 22" width="16" height="20" aria-hidden="true"><path fill="#B63D4B" d="M9 0c2 4 5 5 4 10 1-1 2-2 2-4 6 9 1 16-6 16C2 22-2 15 3 8c0 3 1 4 2 5C3 7 9 5 9 0Z"/><path fill="#ffbf24" d="M10 11c0 3 3 4 3 7 0 5-9 5-9-1 0-2 1-4 2-5 0 3 1 4 2 4 0-2 2-3 2-5Z"/></svg>이번 주 픽</h2>
+    <svg viewBox="0 0 18 22" width="16" height="20" aria-hidden="true"><path fill="#F04432" d="M9 0c2 4 5 5 4 10 1-1 2-2 2-4 6 9 1 16-6 16C2 22-2 15 3 8c0 3 1 4 2 5C3 7 9 5 9 0Z"/><path fill="#ffbf24" d="M10 11c0 3 3 4 3 7 0 5-9 5-9-1 0-2 1-4 2-5 0 3 1 4 2 4 0-2 2-3 2-5Z"/></svg>이번 주 픽</h2>
     <a href="/?view=weekly"><small>전체 보기 ›</small></a></div><ol>${items}</ol></div>`;
 }
 

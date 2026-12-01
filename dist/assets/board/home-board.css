@@ -37,16 +37,16 @@
 .concert-invite::before{content:"";position:absolute;inset:0;z-index:-2;background:url('/assets/board/concert-busan-evening.png') center 57%/cover;opacity:.32}
 .concert-invite::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#fff8f1e8,#fff8f17a 70%,#fff8f154)}
 .concert-invite-copy{display:flex;flex-direction:column;gap:8px}
-.show.concert-invite small{font-size:12px;color:#A83240;font-weight:700}
+.show.concert-invite small{font-size:12px;color:#CD3325;font-weight:700}
 .concert-invite-copy strong{font:700 27px/1.35 BusanDandiMyeongjo,serif;color:#24211f}
 .concert-invite-copy>span{font:500 12px/1.6 'Pretendard Variable',sans-serif;color:#514a43}
 .concert-invite-link{flex:none;font:700 12px/1.5 'Pretendard Variable',sans-serif;color:#43372c}
 .concert section>.concert-artist{display:block}
 @media(max-width:767px){.show.concert-invite{padding:20px;min-height:175px;align-items:flex-start;flex-direction:column;gap:10px}.concert-invite-copy strong{font-size:24px}.concert-invite-link{align-self:flex-end}.concert-invite::before{opacity:.28}}
 .concert>section>h2,.concert>section>small{display:block}.concert>section>h2{margin:12px 0}
-:root{--accent:#B63D4B;--accent-fill:#B63D4B;--accent-ink:#A83240;--accent-soft:#FAECEE}
-.logo{color:#B63D4B}.hero h1 em{color:#B63D4B}
-.sample-check,.dock .plus,.journey .current span{background:#B63D4B!important}
-.hot,.pick,.wk-action button:not(:disabled){background:#B63D4B!important}
-.hot:hover,.pick:hover{background:#A83240!important}
-.show.concert-invite small{color:#A83240}
+:root{--accent:#F04432;--accent-fill:#F04432;--accent-ink:#CD3325;--accent-soft:#FFF0EB}
+.logo{color:#F04432}.hero h1 em{color:#F04432}
+.sample-check,.dock .plus,.journey .current span{background:#F04432!important}
+.hot,.pick,.wk-action button:not(:disabled){background:#F04432!important}
+.hot:hover,.pick:hover{background:#CD3325!important}
+.show.concert-invite small{color:#CD3325}
