@@ -1,3 +1,8 @@
+const marks={
+youtube:'<svg class="platform-mark" viewBox="0 0 24 18" aria-label="YouTube" role="img"><rect x="0" y="1" width="24" height="16" rx="5" fill="#e94b35"/><path d="m10 5 7 4-7 4z" fill="white"/></svg>',
+instagram:'<svg class="platform-mark" viewBox="0 0 20 20" aria-label="Instagram" role="img"><rect x="2" y="2" width="16" height="16" rx="5" fill="none" stroke="#ce4c83" stroke-width="2"/><circle cx="10" cy="10" r="4" fill="none" stroke="#ce4c83" stroke-width="2"/><circle cx="15" cy="5" r="1" fill="#ce4c83"/></svg>'};
+
+
 const main=document.querySelector('main');
 const query=new URLSearchParams(location.search);
 const view=query.get('view')||'home';
@@ -68,8 +73,9 @@ function home(){
   <nav class="mobile-tabs"><a href="/?view=weekly">추천</a><a href="#feed">새 글</a>${link('board',{},'보드')}${link('plaza',{},'METAVERSE')}${link('performance',{},'이달의 공연')}</nav>
   <div class="columns"><section class="left" id="weekly">${weeklyMobile(sorted())}${title(link('weekly',{},'이번 주 픽'),link('weekly',{},'전체 보기 →'))}${sorted().slice(0,7).map(row).join('')}<div class="sub">${title('보드','분야별 게시판')}${fields.map(f=>link('board',{field:f},f+' →')).join('')}</div></section>
   <section class="center">${plaza()}<div class="queue">${title('전광판 다음 순서','시연 예시')}${sorted().slice(1,3).map(row).join('')}</div><a class="show" href="/?view=performance"><img src="/assets/redesign/logo/logo-mark-128.png" width="54" height="54" alt=""><small>이달의 공연 · 예시</small><br>12월, 예시 아티스트 A가 부산 무대에 서요 ↗</a></section>
-  <section class="right">${title('새 글')}${recent().slice(0,9).map(recentRow).join('')}</section>
-  <section class="mobile-feed" id="feed">${title('새 글')}${recent().slice(0,4).map(p=>`<a class="entry" href="${url('post',{id:p.id})}"><b>${escape(p.title)}</b><div class="media gradient" style="--tone:${tone(p)}"><b class="open-post">작품 보기 ↗</b></div><small>${escape(p.author)} · ${p.demo?'예시 작품':escape(p.category)}</small></a>`).join('')}</section></div>`;
+  
+  </div>`;
+  homeBoard();
 }
 function details(heading,html){main.innerHTML=`<section class="detail"><h1>${escape(heading)}</h1>${html}</section>`}
 function player(p){
@@ -237,3 +243,17 @@ function weeklyPage(){
   });
 }
 
+
+function homeBoard(){
+ const left=document.querySelector('#weekly');if(!left)return false;
+ left.innerHTML='<section class="board-preview"><div class="section-title"><b>보드</b><small><a href="/?view=board">전체 보기 →</a></small></div><nav class="preview-tabs"><button class="on" data-sort="recent">새 글</button><button data-sort="pick">이번 주 픽</button></nav><div class="preview-list"></div></section>';
+ function render(sort){
+ const list=[...posts].sort((a,b)=>sort==='pick'?b.picks-a.picks:b.createdAt-a.createdAt);
+ left.querySelector('.preview-list').innerHTML=list.slice(0,7).map((p,i)=>{
+ const platform=p.url?(p.url.includes('instagram')?'instagram':'youtube'):(p.demo?(i%3===1?'instagram':'youtube'):null);
+ return `<a class="preview-post" href="/?view=post&id=${encodeURIComponent(p.id)}"><div class="preview-copy"><strong>${escape(p.title)}</strong>${platform?marks[platform]:''}<small>${escape(p.category)} · ${escape(p.author)} · ${p.demo?'예시':'등록 작품'}</small></div><span class="preview-votes">${p.picks}</span></a>`;
+ }).join('');
+ }
+ left.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{left.querySelectorAll('[data-sort]').forEach(x=>x.classList.toggle('on',x===b));render(b.dataset.sort)});
+ render('recent');return true;
+}
