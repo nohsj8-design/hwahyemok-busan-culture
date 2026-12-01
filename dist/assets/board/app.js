@@ -16,8 +16,19 @@ const tone=p=>[14,235,105,43,280,175,318][Math.max(0,posts.indexOf(p))%7];
 function row(p,i){return `<a class="row" href="${escape(url('post',{id:p.id}))}"><span class="rank">${String(i+1).padStart(2,'0')}</span><span class="score">▴ ${p.picks}</span><span><strong>${escape(p.title)}</strong><small>${escape(p.author)} · ${escape(p.category)}${p.demo?' · 예시':''}</small></span><i class="gradient thumb-mini" style="--tone:${tone(p)}"></i></a>`}
 function title(a,b=''){return `<div class="section-title"><b>${a}</b><small>${b}</small></div>`}
 function plaza(){
-  const [id,name,src]=maps[mapIndex],entry='/worlds/busan/index.html?map='+id;
-  return `<div class="plaza-main">${title('<span class="live-dot"></span> 광장 · '+name,'부산 월드')}<a class="plaza-photo" href="${entry}"><img src="${src}" alt="${name} 실제 플레이 장면"></a><div class="plaza-foot"><div><b>광장</b><small>부산 월드 · ${name}</small></div><a href="${entry}">들어가기 ↗</a></div><div class="tabs">${maps.map(([key,label],i)=>`<a class="${i===mapIndex?'active':''}" href="${url(view,{map:key})}">${label}</a>`).join('')}</div></div>`;}
+  return `<section class="metro"><div class="metro-head"><b>METAVERSE</b><div><button type="button" data-slide="-1" aria-label="이전 맵">‹</button><button type="button" data-slide="1" aria-label="다음 맵">›</button></div></div>
+  <div class="metro-track" aria-label="부산 맵 선택">${maps.map(([id,name,src])=>`<a href="/worlds/busan/index.html?map=${id}" aria-label="${name} 맵 입장"><img src="${src}" alt=""><strong>${name} ↗</strong></a>`).join('')}</div></section>`;
+}
+function setupMaps(){
+  const rail=main.querySelector('.metro-track');
+  if(!rail)return;
+  const cards=[...rail.children],buttons=main.querySelectorAll('[data-slide]');
+  const index=()=>cards.reduce((best,card,i)=>Math.abs(card.offsetLeft-rail.scrollLeft)<Math.abs(cards[best].offsetLeft-rail.scrollLeft)?i:best,0);
+  function sync(){buttons[0].disabled=rail.scrollLeft<2;buttons[1].disabled=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-2}
+  for(const button of buttons)button.onclick=()=>{const target=Math.max(0,Math.min(cards.length-1,index()+Number(button.dataset.slide)));rail.scrollTo({left:cards[target].offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})};
+  rail.scrollLeft=cards[mapIndex].offsetLeft;
+  rail.addEventListener('scroll',sync,{passive:true});new ResizeObserver(sync).observe(rail);sync();
+}
 // Only the five supplied demo entries have illustrative comments and badges.
 const demoComments = [24,18,12,15,9];
 function weeklyMobile(ranked) {
@@ -47,7 +58,7 @@ function recentRow(p) {
 
 function home(){
   main.innerHTML=`<section class="hero"><h1>누구나 예술가가 되는<br>부산 <em>화혜목</em></h1></section>
-  <nav class="mobile-tabs"><a href="/?view=weekly">추천</a><a href="#feed">새 글</a>${link('board',{},'보드')}${link('plaza',{},'광장')}${link('performance',{},'이달의 공연')}</nav>
+  <nav class="mobile-tabs"><a href="/?view=weekly">추천</a><a href="#feed">새 글</a>${link('board',{},'보드')}${link('plaza',{},'METAVERSE')}${link('performance',{},'이달의 공연')}</nav>
   <div class="columns"><section class="left" id="weekly">${weeklyMobile(sorted())}${title(link('weekly',{},'이번 주 픽'),link('weekly',{},'전체 보기 →'))}${sorted().slice(0,7).map(row).join('')}<div class="sub">${title('보드','분야별 게시판')}${fields.map(f=>link('board',{field:f},f+' →')).join('')}</div></section>
   <section class="center">${plaza()}<div class="queue">${title('전광판 다음 순서','시연 예시')}${sorted().slice(1,3).map(row).join('')}</div><a class="show" href="/?view=performance"><img src="/assets/redesign/logo/logo-mark-128.png" width="54" height="54" alt=""><small>이달의 공연 · 예시</small><br>12월, 예시 아티스트 A가 부산 무대에 서요 ↗</a></section>
   <section class="right">${title('새 글','방금 올라온 링크')}${recent().slice(0,9).map(recentRow).join('')}<div class="sub">${title('링크로 올리기','관리자 전용')}${link('upload',{},'YouTube · Instagram 링크 올리기 →')}</div></section>
@@ -161,9 +172,7 @@ function profilePage() {
   <section class="group"><h2>올린 글 ${works.length}</h2><div class="work-grid">${works.map(p=>`<a href="${escape(url('post',{id:p.id}))}">${paper(p)}<strong>${escape(p.title)}</strong><small>${escape(p.category)} · 픽 ${p.picks}</small></a>`).join('')}</div></section>`);
 }
 function plazaPage(){
-  const [id,name,src]=maps[mapIndex];
-  const tabs=maps.map(([map,label])=>`<a class="${map===id?'chosen':''}" href="${escape(url('plaza',{map}))}">${label}</a>`).join('');
-  page('광장','부산 월드',`<p class="intro-line">부산의 네 공간을 걷고, 연주하고, 그림을 남깁니다.</p><div class="split plaza-layout"><section><div class="plaza-frame"><img src="${src}" alt="${name} 실제 플레이 화면"><span><i class="live-dot"></i> ${name} 광장</span><small>전광판 · 이번 주 픽 (예시)</small><a class="hot" href="/worlds/busan/index.html?map=${id}">광장 입장하기 ↗</a></div><nav class="map-tabs">${tabs}</nav><a class="hot mobile-entry" href="/worlds/busan/index.html?map=${id}">광장 입장하기 ↗</a></section><aside>${sideList('전광판 상영 순서 · 시연 예시',sorted().slice(0,4))}${group('이용 방법','<p>광장을 선택해 입장합니다. 월드 안 이동 지점에서도 다른 광장으로 건너갈 수 있습니다.</p>')}</aside></div>`);
+  page('METAVERSE','부산 월드',`<div class="split plaza-layout"><section>${plaza()}</section><aside>${sideList('전광판 상영 순서 · 시연 예시',sorted().slice(0,4))}${group('이용 방법','<p>옆으로 넘겨 맵을 고르고 이미지를 누르면 입장합니다.</p>')}</aside></div>`);
 }
 function performancePage(){
   const artist=posts.find(p=>p.id==='example-0');if(!artist)return page('이달의 공연','공연','<p>공연 안내를 준비하고 있습니다.</p>');
@@ -180,7 +189,7 @@ function render(){
   if(view==='performance')return performancePage();
   details('페이지를 찾을 수 없습니다','<a href="/">홈으로</a>');
 }
-try{posts=await request('/api/posts');render();if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView()}catch(e){details('게시판을 불러올 수 없습니다','<a href="/">다시 시도</a>')}
+try{posts=await request('/api/posts');render();setupMaps();if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView()}catch(e){details('게시판을 불러올 수 없습니다','<a href="/">다시 시도</a>')}
 
 for(const a of document.querySelectorAll('.dock a,header nav a')){const target=new URL(a.href);if(!target.hash&&(target.searchParams.get('view')||'home')===view)a.setAttribute('aria-current','page')}
 
