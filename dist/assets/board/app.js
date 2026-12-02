@@ -23,7 +23,7 @@ const maps=[
 ];
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const url=(page,params={})=>'/?'+new URLSearchParams({view:page,...params});
-const link=(page,params,label)=>`<a href="${escape(url(page,params))}">${escape(label)}</a>`;
+const link=(page,params,label)=>`<a href="${escape(url(page,params))}">${page==='profile'?tierBadge(params.author):''}${escape(label)}</a>`;
 let posts=[],mapIndex=Math.max(0,maps.findIndex(([id])=>id===query.get('map')));
 const sorted=()=>[...posts].sort((a,b)=>b.picks-a.picks||b.createdAt-a.createdAt);
 let toastTimer;
@@ -35,7 +35,7 @@ addEventListener('offline',()=>toast('오프라인'));addEventListener('online',
 function toast(text,num){document.querySelector('.toast')?.remove();clearTimeout(toastTimer);const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=text;if(num!=null){const b=document.createElement('b');b.textContent=num;t.append(b)}document.body.append(t);toastTimer=setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),220)},2400)}
 const recent=()=>[...posts].sort((a,b)=>b.createdAt-a.createdAt);
 const tone=p=>[14,235,105,43,280,175,318][Math.max(0,posts.indexOf(p))%7];
-function row(p,i){return `<a class="row" href="${escape(url('post',{id:p.id}))}"><span class="rank">${String(i+1).padStart(2,'0')}</span><span class="score">▴ ${p.picks}</span><span><strong>${escape(p.title)}</strong><small>${escape(p.author)} · ${escape(p.category)}${p.demo?' · 예시':''}</small></span>${platformMark(p)}</a>`}
+function row(p,i){return `<a class="row" href="${escape(url('post',{id:p.id}))}"><span class="rank">${String(i+1).padStart(2,'0')}</span><span><strong>${escape(p.title)}</strong><small>${authorTag(p.author)} · ${escape(p.category)}${p.demo?' · 예시':''}</small></span>${platformMark(p)}</a>`}
 function title(a,b=''){return `<div class="section-title"><b>${a}</b><small>${b}</small></div>`}
 function plaza(){
  return `<section class="metro"><div class="metro-head"><b>BUSAN METAVERSE !!</b></div><div class="metro-banner"><div class="metro-track" aria-label="부산 맵 선택">${maps.map(([id,name,src])=>`<article class="metro-slide"><img src="${src}" alt="${name} 실제 플레이 화면"><div class="metro-caption"><h2>${name}</h2><a class="metro-enter" href="/worlds/busan/index.html?map=${id}">▶ 입장하기</a></div></article>`).join('')}</div><button type="button" class="metro-arrow prev" data-slide="-1" aria-label="이전 맵">‹</button><button type="button" class="metro-arrow next" data-slide="1" aria-label="다음 맵">›</button><div class="metro-dots" aria-label="맵 선택">${maps.map(([,name],i)=>`<button type="button" data-map="${i}" aria-label="${name}" aria-pressed="false"></button>`).join('')}</div></div></section>`;
@@ -51,26 +51,7 @@ function setupMaps(){
  rail.scrollLeft=cards[mapIndex].offsetLeft;rail.addEventListener('scroll',sync,{passive:true});new ResizeObserver(sync).observe(rail);sync();
 }
 // Only the five supplied demo entries have illustrative comments and badges.
-const demoComments = [24,18,12,15,9];
-function weeklyMobile(ranked) {
-  const items = ranked.slice(0,5).map((p,i) => {
-    const demo = p.demo && /^example-([0-4])$/.exec(p.id);
-    const badge = !demo ? '' : p.id === 'example-3'
-      ? '<span class="pending">확인 중</span>'
-      : '<span class="sample-check" aria-label="예시 인증 표시"></span>';
-    const cover = demo
-      ? `<img class="weekly-cover" src="/assets/board/weekly/${p.id}.png" width="68" height="68" alt="">`
-      : `<span class="weekly-cover gradient" style="--tone:${tone(p)}"></span>`;
-    return `<li><a href="${escape(url('post',{id:p.id}))}">
-      <b class="weekly-rank">${i+1}</b><div class="weekly-copy">
-      <strong>${escape(p.title)}</strong><div class="weekly-author">${escape(p.author)} ${badge} · ${escape(p.category)}</div>
-      <div class="weekly-count"><span aria-label="픽 ${p.picks}개"><i aria-hidden="true"></i> ${p.picks}</span>
-      ${demo ? `<span aria-label="예시 댓글 ${demoComments[demo[1]]}개">댓글 ${demoComments[demo[1]]}</span>` : ''}</div></div>${cover}</a></li>`;
-  }).join('');
-  return `<div class="weekly-mobile"><div class="weekly-heading"><h2>
-    <svg viewBox="0 0 18 22" width="16" height="20" aria-hidden="true"><path fill="#F04432" d="M9 0c2 4 5 5 4 10 1-1 2-2 2-4 6 9 1 16-6 16C2 22-2 15 3 8c0 3 1 4 2 5C3 7 9 5 9 0Z"/><path fill="#ffbf24" d="M10 11c0 3 3 4 3 7 0 5-9 5-9-1 0-2 1-4 2-5 0 3 1 4 2 4 0-2 2-3 2-5Z"/></svg>이번 주 픽</h2>
-    <a href="/?view=weekly"><small>전체 보기 ›</small></a></div><ol>${items}</ol></div>`;
-}
+function weeklyMobile(){return ''}
 
 function recentRow(p) {
   const time = new Intl.DateTimeFormat('ko-KR', {hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Asia/Seoul'}).format(p.createdAt);
@@ -117,14 +98,14 @@ function postPage(){
   page(p.title,link('board',{field:p.category},p.category)+' / 글 보기',`
   <div class="post-byline">${paper(p,'avatar')}<div>${link('profile',{author:p.author},p.author)}<small>${escape(p.category)} · 프로필 보기</small></div>${p.demo?'<small class="pill">예시 작품</small>':''}</div>
   <div class="split"><section class="post-body">${p.demo?demoMedia(p):p.url?'<div class="post-player">'+player(p)+'</div>':''}
-  <p class="post-desc">${p.id==='example-0'?'[예시] 퇴근길에 늘 지나던 계단에서 처음으로 녹음해 봤어요. 바다 쪽 바람 소리도 그대로 뒀어요.':escape(p.description)}</p><small class="hashtags">#화혜목_${escape(p.author)} · ${escape(p.category)}</small><div class="actions"><button class="pick" ${p.picked?'disabled':''}>▴ ${p.picked?'픽 완료':'픽하기'} · ${p.picks}</button>
+  <p class="post-desc">${p.id==='example-0'?'[예시] 퇴근길에 늘 지나던 계단에서 처음으로 녹음해 봤어요. 바다 쪽 바람 소리도 그대로 뒀어요.':escape(p.description)}</p><small class="hashtags">#화혜목_${escape(p.author)} · ${escape(p.category)}</small><div class="actions"><button class="pick" ${p.picked?'disabled':''}>▴ ${p.picked?'픽 완료':'픽하기'}</button>
   ${p.url?`<a href="${escape(p.url)}" target="_blank" rel="noopener noreferrer">원 채널로 가기 ↗</a>`:''}<button class="share">↗ 공유</button></div><p role="status"></p>
   
-  ${p.demo?group('댓글 · 시연 예시',`<div class="replies">${[['물감묻은소매','계단 울림이 그대로 악기 같아요.'],['통기타메모장','다음엔 해 질 때 찍어볼게요.'],['이어폰산책','바람 소리 섞인 부분이 제일 좋아요.']].map(([name,msg])=>'<div><p><b>'+name+'</b><br>'+msg+'</p></div>').join('')}</div>`):link('upload',{id:p.id},'관리자 수정')}</section>
+  ${p.demo?group('댓글 · 시연 예시',`<div class="replies">${[['물감묻은소매','계단 울림이 그대로 악기 같아요.'],['통기타메모장','다음엔 해 질 때 찍어볼게요.'],['이어폰산책','바람 소리 섞인 부분이 제일 좋아요.']].map(([name,msg])=>'<div><p><b>'+authorTag(name)+'</b><br>'+msg+'</p></div>').join('')}</div>`):link('upload',{id:p.id},'관리자 수정')}</section>
   <aside>${group('아티스트',`<div class="artist-tile">${paper(p,'avatar')}${link('profile',{author:p.author},p.author+' →')}</div>`)}
   ${sideList('함께 볼 작품',sorted().filter(x=>x.id!==p.id).slice(0,3))}</aside></div>`);
   const btn=main.querySelector('.pick'),status=main.querySelector('[role=status]');
-  btn.onclick=async()=>{btn.disabled=true;try{Object.assign(p,await request('/api/posts/'+p.id+'/pick',{method:'POST'}));btn.textContent='▴ 픽 완료 · '+p.picks;toast('픽 완료',p.picks)}catch(e){btn.disabled=false;status.textContent=e.message}};
+  btn.onclick=async()=>{btn.disabled=true;try{Object.assign(p,await request('/api/posts/'+p.id+'/pick',{method:'POST'}));btn.textContent='✓ 픽 완료';toast('픽 완료')}catch(e){btn.disabled=false;status.textContent=e.message}};
   main.querySelector('.share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);toast('링크 복사됨')}catch{toast(location.href)}};
 }
 function upload(){ if(demoMode)return uploadDemo();
@@ -132,7 +113,7 @@ function upload(){ if(demoMode)return uploadDemo();
   page(p.id?'글 수정':'링크 올리기','관리자 등록',`<p class="intro-line">YouTube 또는 Instagram 작품 링크와 활동명을 소개합니다.</p>
   <nav class="form-steps" aria-label="등록 순서"><a href="#source">01 링크 붙여넣기</a><a href="#intro">02 소개</a><a href="#tags">03 태그 확인</a></nav>
   <div class="split"><form class="publish"><section id="source"><h2><small>01</small> 링크 붙여넣기</h2><output class="step-summary"></output><label>원본 URL<input name="url" type="url" required value="${escape(p.url)}" placeholder="https://"></label></section>
-  <section id="intro"><h2><small>02</small> 소개</h2><output class="step-summary"></output><label>제목<input name="title" required maxlength="100" value="${escape(p.title)}"></label><label>활동명<input name="author" required maxlength="40" value="${escape(p.author)}"></label><label>분야<select name="category">${fields.map(f=>`<option ${p.category===f?'selected':''}>${f}</option>`).join('')}</select></label><label>소개<textarea name="description" maxlength="1200">${escape(p.description)}</textarea></label></section>
+  <section id="intro"><h2><small>02</small> 소개</h2><output class="step-summary"></output><label>제목<input name="title" required maxlength="100" value="${escape(p.title)}"></label><label>활동명<input name="author" required maxlength="40" value="${authorTag(p.author)}"></label><label>분야<select name="category">${fields.map(f=>`<option ${p.category===f?'selected':''}>${f}</option>`).join('')}</select></label><label>소개<textarea name="description" maxlength="1200">${escape(p.description)}</textarea></label></section>
   <section id="tags"><h2><small>03</small> 태그 확인</h2><p>원본 게시물의 소개 글에서 활동명과 해시태그를 확인해 주세요.</p><div class="tag-preview"></div><label>관리자 키<input name="key" type="password" required autocomplete="off"></label></section>
   <div class="form-buttons"><button type="button" class="previous">이전</button><button type="button" class="next hot">다음</button><button type="submit" class="submit hot">게시하기</button></div><p role="status"></p></form><aside class="preview-side">${group('게시물 미리보기',paper({demo:false})+'<h3 class="live-title"></h3><p class="live-author"></p>')}</aside></div>`);
   const form=main.querySelector('form');
@@ -160,7 +141,7 @@ function page(heading, trail, body) {
 function paper(){return ''}
 
 function listItem(p, i) {
-  return `<a class="story-line" href="${escape(url('post',{id:p.id}))}"><span class="ordinal">${i+1}</span><span><strong>${hl(p.title)}</strong><small>${hl(p.author)} · ${escape(p.category)}${p.demo?' · 예시':''}</small><small class="votes">▴ ${p.picks}</small></span>${platformMark(p)}</a>`;
+  return `<a class="story-line" href="${escape(url('post',{id:p.id}))}"><span class="ordinal ${query.get('sort')==='pick'?'rank-medal':''}">${i+1}</span><span><strong>${hl(p.title)}</strong><small>${authorTag(p.author)} · ${escape(p.category)}${p.demo?' · 예시':''}</small></span>${platformMark(p)}</a>`;
 }
 function group(label, body) { return `<section class="group"><h2>${label}</h2>${body}</section>`; }
 function sideList(label, items) {return group(label,items.map(listItem).join('')||'<p>아직 등록된 글이 없습니다.</p>');}
@@ -176,27 +157,27 @@ function boardPage() {
   const filters=['',...fields].map(f=>`<a class="${f===field?'chosen':''}" href="${escape(url(view,{field:f,sort:order,q:search}))}">${f||'전체'}</a>`).join('');
   const musicTabs=['','자작곡','연주','커버','합주','질문'].map(t=>`<a class="${t===topic?'chosen':''}" href="${escape(url(view,{field,topic:t,sort:order,q:search}))}">${t||'전체'}</a>`).join('');
   const best=[...list].sort((a,b)=>b.picks-a.picks)[0];
-  page(view==='search'?'검색':field||'게시판','분야별 게시판',`<div class="split"><section><nav class="chips">${field==='음악'?musicTabs:filters}</nav>${best?`<a class="board-highlight" href="${escape(url('post',{id:best.id}))}">▴ 이번 주 픽 · ${escape(best.title)} · 픽 ${best.picks}</a>`:''}
+  page(view==='search'?'검색':field||'게시판','분야별 게시판',`<div class="split"><section><nav class="chips">${field==='음악'?musicTabs:filters}</nav>${best?`<a class="board-highlight" href="${escape(url('post',{id:best.id}))}">▴ 이번 주 픽 · ${escape(best.title)}</a>`:''}
   <form class="finder"><input type="hidden" name="view" value="${escape(view)}"><input type="hidden" name="field" value="${escape(field)}"><input type="hidden" name="sort" value="${escape(order)}"><input name="q" aria-label="작품명 또는 활동명" value="${escape(search)}" placeholder="작품명 또는 활동명"><button>검색</button></form>
-  <div class="list-head"><b>${list.length}개 글</b><span>${link(view,{field,topic,q:search,sort:'recent'},'새 글순')} · ${link(view,{field,topic,q:search,sort:'pick'},'픽 많은 순')}</span></div>${list.map(listItem).join('')||`<div class="empty search-empty">${ic('search-x')}<b>결과 없음</b>${search?`<span>“${escape(search)}”</span>`:''}<a class="ghost" href="/?view=board">게시판 전체</a></div>`}</section>
+  <div class="list-head"><b>게시글 목록</b><span>${link(view,{field,topic,q:search,sort:'recent'},'새 글순')} · ${link(view,{field,topic,q:search,sort:'pick'},'인기순')}</span></div>${list.map(listItem).join('')||`<div class="empty search-empty">${ic('search-x')}<b>결과 없음</b>${search?`<span>“${escape(search)}”</span>`:''}<a class="ghost" href="/?view=board">게시판 전체</a></div>`}</section>
   <aside>${sideList('이번 주 픽',sorted().slice(0,3))}${group('분야별 게시판',filters)}${publicBanners()}</aside></div>`);
 }
 function profilePage() {
   const author=query.get('author');
-  if(!author)return page('활동명 프로필','프로필',`<div class="artist-grid">${[...new Set(posts.map(p=>p.author))].map(a=>`<a class="artist-tile" href="${escape(url('profile',{author:a}))}">${paper(posts.find(p=>p.author===a),'avatar')}<b>${escape(a)}</b></a>`).join('')}</div>`);
+  if(!author)return page('활동명 프로필','프로필',`<div class="artist-grid">${[...new Set(posts.map(p=>p.author))].map(a=>`<a class="artist-tile" href="${escape(url('profile',{author:a}))}">${paper(posts.find(p=>p.author===a),'avatar')}<b>${authorTag(a)}</b></a>`).join('')}</div>`);
   const works=recent().filter(p=>p.author===author);
   if(!works.length)return page('활동명을 찾을 수 없습니다','프로필',link('profile',{},'활동명 목록'));
   const p=works[0];
-  page(author,'활동명 프로필',`<div class="profile-head">${paper(p,'avatar')}<div><h2>${escape(author)}</h2><b>${escape(p.category)}${p.demo?' · 예시 프로필':''}</b><p>${escape(p.description)}</p></div><div class="stats"><div><b>${works.length}</b>올린 글</div><div><b>${works.reduce((s,p)=>s+p.picks,0)}</b>이번 주 받은 픽</div><div><b>${p.author==='계단위의여섯줄'?1:0}</b>이달의 공연</div></div></div>
+  page(author,'활동명 프로필',`<div class="profile-head">${paper(p,'avatar')}<div><h2>${authorTag(author)}</h2><b>${escape(p.category)}${p.demo?' · 예시 프로필':''}</b><p>${escape(p.description)}</p></div></div>
   
-  <section class="group"><h2>올린 글 ${works.length}</h2><div class="work-grid">${works.map(p=>`<a href="${escape(url('post',{id:p.id}))}">${paper(p)}<strong>${escape(p.title)}</strong><small>${escape(p.category)} · 픽 ${p.picks}</small></a>`).join('')}</div></section>`);
+  <section class="group"><h2>올린 글</h2><div class="work-grid">${works.map(p=>`<a href="${escape(url('post',{id:p.id}))}">${paper(p)}<strong>${escape(p.title)}</strong><small>${escape(p.category)}</small></a>`).join('')}</div></section>`);
 }
 function plazaPage(){
   page('BUSAN METAVERSE !!','부산 월드',`<div class="split plaza-layout"><section>${plaza()}</section><aside>${sideList('전광판 상영 순서 · 시연 예시',sorted().slice(0,4))}</aside></div>`);
 }
 function performancePage(){
  const artist=posts.find(p=>p.id==='example-0');if(!artist)return page('이달의 공연','공연','<p>공연 안내를 준비하고 있습니다.</p>');
- page('이달의 공연','',`<section class="performance-overview"><header class="performance-title"><small>12월 · 공연 예시</small><h2>겨울 바다, 골목 라이브</h2><a href="${url('profile',{author:artist.author})}">${escape(artist.author)} ↗</a></header><div class="performance-info"><dl><dt>일시</dt><dd>12월 20일 오후 6시</dd><dt>장소</dt><dd>부산 서면 예시 공연장</dd><dt>입장</dt><dd>무료 · 선착순</dd></dl><div class="performance-links"><a class="hot" href="${url('post',{id:artist.id})}">대표작 보기 ↗</a><a href="${url('profile',{author:artist.author})}">아티스트 프로필</a></div></div></section><div class="performance-details"><section class="performance-support"><h2>함께하는 상점 <small>가상 후원</small></h2><div><strong>물결다방</strong><span>부산 영도구 · 음료 지원</span></div><div><strong>사이드비 레코드</strong><span>부산 부산진구 · 음악 큐레이션</span></div><div><strong>소소한 흙</strong><span>부산 수영구 · 기념 소품 지원</span></div></section>${sideList('다음 달 후보 · 예시',sorted().filter(p=>p.demo&&p.id!==artist.id).slice(0,3))}</div>`);
+ page('이달의 공연','',`<section class="performance-overview"><header class="performance-title"><small>12월 · 공연 예시</small><h2>겨울 바다, 골목 라이브</h2><a href="${url('profile',{author:artist.author})}">${authorTag(artist.author)} ↗</a></header><div class="performance-info"><dl><dt>일시</dt><dd>12월 20일 오후 6시</dd><dt>장소</dt><dd>부산 서면 예시 공연장</dd><dt>입장</dt><dd>무료 · 선착순</dd></dl><div class="performance-links"><a class="hot" href="${url('post',{id:artist.id})}">대표작 보기 ↗</a><a href="${url('profile',{author:artist.author})}">아티스트 프로필</a></div></div></section><div class="performance-details"><section class="performance-support"><h2>함께하는 상점 <small>가상 후원</small></h2><div><strong>물결다방</strong><span>부산 영도구 · 음료 지원</span></div><div><strong>사이드비 레코드</strong><span>부산 부산진구 · 음악 큐레이션</span></div><div><strong>소소한 흙</strong><span>부산 수영구 · 기념 소품 지원</span></div></section>${sideList('다음 달 후보 · 예시',sorted().filter(p=>p.demo&&p.id!==artist.id).slice(0,3))}</div>`);
 }
 
 function render(){
@@ -228,11 +209,11 @@ function weeklyPage(){
   const ranking=past?last:eligible;
   function item(p,i,compact){
     const action=past?'':`<button type="button" data-week-pick="${escape(p.id)}" ${p.picked?'disabled':''}>${p.picked?'✓ 픽함':'▴ 픽하기'}</button>`;
-    return `<div class="weekly-text-row"><b class="ordinal">${i+1}</b><div class="weekly-text-copy"><a href="${escape(url('post',{id:p.id}))}"><strong>${escape(p.title)}</strong></a><small>${escape(p.author)} · ${escape(p.category)}${p.demo?' · 예시':''}</small></div>${platformMark(p)}<div class="wk-action"><b>▴ ${past?p.lastPicks:p.picks}</b>${action}</div></div>`;
+    return `<div class="weekly-text-row"><b class="ordinal rank-medal rank-${i+1}">${i+1}<small>위</small></b><div class="weekly-text-copy"><a href="${escape(url('post',{id:p.id}))}"><strong>${escape(p.title)}</strong></a><small>${authorTag(p.author)} · ${escape(p.category)}${p.demo?' · 예시':''}</small></div>${platformMark(p)}<div class="wk-action">${action}</div></div>`;
   }
 
   page(heading,heading,`<div class="wk-heading"><div><h2>${past?'지난주':'이번 주'} <em>픽</em></h2></div><b>${weekRange(past?-1:0)}</b></div>
-  <nav class="wk-filters" aria-label="분야">${['전체',...fields].map(f=>`<a href="${route(f,past)}" ${field===f?'aria-current="page"':''}>${f}</a>`).join('')}</nav>
+  <p class="demo-grade-note">시연용 예시 순위</p><nav class="wk-filters" aria-label="분야">${['전체',...fields].map(f=>`<a href="${route(f,past)}" ${field===f?'aria-current="page"':''}>${f}</a>`).join('')}</nav>
   ${ranking.length?`<div class="wk-top">${ranking.slice(0,3).map((p,i)=>item(p,i,false)).join('')}</div>`:`<div class="empty wk-empty">${ic('clock')}<span>집계 없음</span></div>`}
   <div class="wk-columns"><section>${ranking.length>3?`<h3>4위부터</h3>${ranking.slice(3).map((p,i)=>item(p,i+3,true)).join('')}`:''}</section>
   <aside><h3>${past?'이번 주 픽':'지난주 픽'} <small>${weekRange(past?0:-1)}</small></h3>${(past?eligible:last).slice(0,3).map((p,i)=>`<p>${i+1}. ${link('post',{id:p.id},p.title)}</p>`).join('')||`<div class="empty">${ic('clock')}<span>${past?'이번 주':'지난주'} 집계 없음</span></div>`}<a href="${route(field,!past)}">${past?'이번 주':'지난주'} 픽 전체 보기 →</a>${publicBanners()}</aside></div><p role="status"></p>`);
@@ -248,7 +229,7 @@ function weeklyPage(){
       const p=await request('/api/posts/'+encodeURIComponent(button.dataset.weekPick)+'/pick',{method:'POST',body:'{}'});
       posts=posts.map(x=>x.id===p.id?p:x);
       weeklyPage();
-      toast('픽 완료',p.picks);
+      toast('픽 완료');
     }catch(e){button.disabled=false;main.querySelector('[role=status]').textContent=e.message}
   });
 }
@@ -256,12 +237,12 @@ function weeklyPage(){
 
 function homeBoard(){
  const left=document.querySelector('#weekly');if(!left)return false;
- left.innerHTML='<section class="board-preview"><div class="section-title"><b>게시판</b><small><a href="/?view=board">전체 보기 →</a></small></div><nav class="preview-tabs"><button class="on" data-sort="recent">새 글</button><button data-sort="pick">이번 주 픽</button></nav><div class="preview-list"></div></section>';
+ left.innerHTML='<section class="board-preview"><div class="section-title"><b>게시판</b><small><a href="/?view=board">전체 보기 →</a></small></div><nav class="preview-tabs"><button class="on" data-sort="recent">새 글</button><button data-sort="pick">인기글</button></nav><p class="demo-grade-note">활동 등급·인기 순위는 시연용 예시입니다.</p><div class="preview-list"></div></section>';
  function render(sort){
  const list=[...posts].sort((a,b)=>sort==='pick'?b.picks-a.picks:b.createdAt-a.createdAt);
  left.querySelector('.preview-list').innerHTML=list.slice(0,7).map((p,i)=>{
  const platform=p.url?(p.url.includes('instagram')?'instagram':'youtube'):(p.demo?(i%3===1?'instagram':'youtube'):null);
- return `<a class="preview-post" href="/?view=post&id=${encodeURIComponent(p.id)}"><div class="preview-copy"><strong>${escape(p.title)}</strong><small>${escape(p.category)} · ${escape(p.author)} · ${p.demo?'예시':'등록 작품'}</small></div>${platformMark(p)}<span class="preview-votes">${p.picks}</span></a>`;
+ return `<a class="preview-post ${sort==='pick'?'is-ranked':''}" href="/?view=post&id=${encodeURIComponent(p.id)}"><span class="post-order ${sort==='pick'?'rank-medal':''}">${i+1}${sort==='pick'?'<small>위</small>':''}</span><div class="preview-copy"><strong>${escape(p.title)}</strong><small>${escape(p.category)} · ${authorTag(p.author)} · ${p.demo?'예시':'등록 작품'}</small></div>${platformMark(p)}</a>`;
  }).join('');
  }
  left.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{left.querySelectorAll('[data-sort]').forEach(x=>x.classList.toggle('on',x===b));render(b.dataset.sort)});
@@ -301,3 +282,11 @@ function localSponsors(host){
  section.innerHTML=`<div class="sponsors-heading"><h2>함께 만드는 부산</h2><span>가상 후원 배너</span></div><div class="sponsor-banner sponsor-banner-cafe"><span>영도 · 커피</span><strong>물결다방</strong><p>당신의 다음 무대에, 커피 한 잔.</p><small>부산 영도구</small></div><div class="sponsor-banner sponsor-banner-records"><span>전포 · 레코드</span><strong>SIDE B RECORDS</strong><p>새로운 음악을, 더 가까이.</p><small>부산 부산진구</small></div><div class="sponsor-banner sponsor-banner-craft"><span>망미 · 도자기</span><strong>소소한 흙</strong><p>만드는 사람을 응원합니다.</p><small>부산 수영구</small></div>`;
  host.append(section);
 }
+
+function tierBadge(author){
+ const tiers=[['bronze','브론즈'],['silver','실버'],['gold','골드'],['platinum','플래티넘'],['diamond','다이아']];
+ let hash=0;for(const ch of String(author||''))hash=(hash+ch.codePointAt(0))%5;
+ const [key,name]=tiers[hash];
+ return `<span class="activity-tier tier-${key}" title="${name} · 시연용 활동 등급" aria-label="시연용 ${name} 등급">${name}</span>`;
+}
+function authorTag(author){return tierBadge(author)+escape(author)}
