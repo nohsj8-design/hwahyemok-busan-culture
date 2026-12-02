@@ -160,7 +160,7 @@ function boardPage() {
   page(view==='search'?'검색':field||'게시판','분야별 게시판',`<div class="split"><section><nav class="chips">${field==='음악'?musicTabs:filters}</nav>${best?`<a class="board-highlight" href="${escape(url('post',{id:best.id}))}">▴ 이번 주 픽 · ${escape(best.title)}</a>`:''}
   <form class="finder"><input type="hidden" name="view" value="${escape(view)}"><input type="hidden" name="field" value="${escape(field)}"><input type="hidden" name="sort" value="${escape(order)}"><input name="q" aria-label="작품명 또는 활동명" value="${escape(search)}" placeholder="작품명 또는 활동명"><button>검색</button></form>
   <div class="list-head"><b>게시글 목록</b><span>${link(view,{field,topic,q:search,sort:'recent'},'새 글순')} · ${link(view,{field,topic,q:search,sort:'pick'},'인기순')}</span></div>${list.map(listItem).join('')||`<div class="empty search-empty">${ic('search-x')}<b>결과 없음</b>${search?`<span>“${escape(search)}”</span>`:''}<a class="ghost" href="/?view=board">게시판 전체</a></div>`}</section>
-  <aside>${sideList('이번 주 픽',sorted().slice(0,3))}${group('분야별 게시판',filters)}${publicBanners()}</aside></div>`);
+  <aside>${sideList('이번 주 픽',sorted().slice(0,3))}${group('분야별 게시판',categoryMenu())}${publicBanners()}</aside></div>`);
 }
 function profilePage() {
   const author=query.get('author');
@@ -287,6 +287,11 @@ function tierBadge(author){
  const tiers=[['bronze','브론즈'],['silver','실버'],['gold','골드'],['platinum','플래티넘'],['diamond','다이아']];
  let hash=0;for(const ch of String(author||''))hash=(hash+ch.codePointAt(0))%5;
  const [key,name]=tiers[hash];
- return `<span class="activity-tier tier-${key}" title="${name} · 시연용 활동 등급" aria-label="시연용 ${name} 등급">${name}</span>`;
+ return `<span class="tier-icon" role="img" title="${name} · 시연용 활동 등급" aria-label="시연용 ${name} 등급"><img src="/assets/board/ui-icons/${key}.png" alt="" width="20" height="20"></span>`;
 }
-function authorTag(author){return tierBadge(author)+escape(author)}
+function authorTag(author){return `<span class="author-identity">${tierBadge(author)}<span>${escape(author)}</span></span>`}
+
+function categoryMenu(){
+ const items=[['','전체','all'],['음악','음악','music'],['퍼포먼스','퍼포먼스','performance'],['비주얼','비주얼','visual'],['크래프트','크래프트','craft'],['영상','영상','film'],['자유','자유','free']];
+ return '<nav class="category-menu" aria-label="분야별 게시판">'+items.map(([field,label,icon])=>`<a href="${escape(url('board',{field}))}"><span>${label}</span><img src="/assets/board/ui-icons/${icon}.png" alt="" width="25" height="25"></a>`).join('')+'</nav>';
+}
